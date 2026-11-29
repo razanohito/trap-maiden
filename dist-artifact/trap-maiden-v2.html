@@ -802,6 +802,14 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .chapnav button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
 /* ---------- 館の見取り図でステージを選ぶ（2026-11-29）: 断面図の部屋を押す＝部屋を選ぶ、右（縦持ちは下）の時刻を押す＝挑戦する夜 ---------- */
 .smap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:14px;align-items:stretch}
+.mapcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.mapcol .mapwrap{flex:1}
+.ftabs{flex:none;display:flex;gap:6px}
+.ftab{position:relative;flex:1;min-height:34px;padding:4px 6px;border-radius:999px;cursor:pointer;font:800 14px var(--f-display);color:var(--ink);background:linear-gradient(180deg,#fef8ec,#e9dcc0);border:2px solid var(--edge);box-shadow:0 2px 0 var(--edge)}
+.ftab.on{color:#fcf3db;background:linear-gradient(180deg,var(--wine1),var(--wine2) 60%,var(--wine3));box-shadow:inset 0 0 0 1px var(--gold),0 2px 0 var(--edge)}
+.ftab.sel:not(.on){box-shadow:inset 0 0 0 2px var(--gold),0 2px 0 var(--edge)}
+.ftab.here::after{content:"";position:absolute;top:-4px;right:6px;width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#b05264;border:1.5px solid #250c11}
+.ftab:active{transform:translateY(2px);box-shadow:none}
 .smap .mapwrap{position:relative;min-width:0;min-height:0;border-radius:10px;box-shadow:0 0 0 2px var(--edge),0 0 0 4px var(--gold-dk),0 8px 18px rgba(12,8,12,.35);overflow:hidden;background:#efe6d2}
 #mansionCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation;background:#efe6d2}
 .sroom{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0;overflow:auto;padding:2px 2px 6px}
@@ -834,7 +842,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 #ovStages .chapnav{display:none}
 @media (orientation:portrait){
   .smap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:10px}
-  .smap .mapwrap{aspect-ratio:1000/620}
+  .smap .mapwrap{aspect-ratio:1000/620;flex:none}
   .sroom .sthumb{display:none}
 }
 @media (orientation:landscape) and (max-height:560px){
@@ -843,6 +851,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 @media (orientation:landscape) and (max-height:500px){
   .smap{grid-template-columns:minmax(0,1fr) minmax(250px,280px);gap:10px}
   .sroom{gap:4px}
+  .ftabs{gap:4px}.ftab{min-height:26px;font-size:12px;padding:2px 4px}
   .sroomhead{padding:3px 8px;gap:8px}.sroomhead > i{width:24px;height:24px;font-size:12px}.sroomhead h3{font-size:15px}.sroomhead p{font-size:10px}
   .tslots{gap:4px}.tslotcap{display:none}
   .tslot{padding:2px 10px 2px 8px;grid-template-rows:auto;border-radius:9px}.tslot > small{display:none}.tslot > b{font-size:15px}.tslot > span{font-size:12px}
@@ -7659,7 +7668,7 @@ function showOv(id) {
   if (id === 'ovOver') resultFx();
 }
 // ---------- ソシャゲ風の手ごたえ（2026-11-22）: 押したところの金の輪と小さな音、結果の★と数え上げ、得点の弾み ----------
-const TAP_SEL = '.btn, .back, .slot, .pick, .cpick, .stg, .up, .lesson, .tminor button, .hbtn, .langbtn, .chapnav button, .comicbtn, .achlist li, .go, .tslot';
+const TAP_SEL = '.btn, .back, .slot, .pick, .cpick, .stg, .up, .lesson, .tminor button, .hbtn, .langbtn, .chapnav button, .comicbtn, .achlist li, .go, .tslot, .ftab';
 document.addEventListener('pointerdown', e => {
   const el = e.target.closest && e.target.closest(TAP_SEL);
   if (!el || el.disabled) return;
@@ -9107,25 +9116,47 @@ function drawRoomThumb(c, mi) { // 部屋の見取り図を、盤面と同じド
   x2.fillStyle = '#ebd99e'; x2.beginPath(); x2.arc(cx, cy, 2.5, 0, 7); x2.fill();
 }
 // ---------- 館の見取り図でステージを選ぶ（2026-11-29） ----------
-// 館の断面図に8つの部屋を描き、部屋を押すとその部屋を選ぶ。1つの部屋の5ステージは夜の時刻（20時〜4時）として選び、遅い時刻ほど侵入者が強い。
+// 階ごとの間取り図（真上から見た図）に部屋・廊下・階段を描き、部屋を押すとその部屋を選ぶ。階は上のタブか、図の階段で切り替える。1つの部屋の5ステージは夜の時刻（20時〜4時）として選び、遅い時刻ほど侵入者が強い。
 // 新しい部屋が開いたときは、逃げる子の印が前の部屋から次の部屋へ動いて見せる（最初は大広間に印が降りる）。
 const ROOM_WHERE = [$t`1階・館の中央`, $t`2階・東側`, $t`2階・西側`, $t`1階・西の離れ`, $t`地下`, $t`1階・東の離れ`, $t`3階・屋根の下`, $t`時計塔のてっぺん`]; // MAPS の順
 const PLAN_W = 1000, PLAN_H = 620;
-const PLAN = [[360, 360, 280, 116], [560, 250, 200, 110], [240, 250, 320, 110], [84, 386, 156, 90], [290, 494, 420, 96], [775, 334, 160, 142], [298, 172, 252, 78], [585, 70, 110, 90]]; // MAPS の順。断面図（幅1000×高さ620）での [x, y, 幅, 高さ]
+// 真上から見た階ごとの間取り図（2026-11-29 改）。部屋は盤面と同じ 15×10 の向きで、中に部屋のドット絵を見せる
+const ROOM_FLOOR = [1, 2, 2, 1, 0, 1, 3, 3]; // MAPS の順。0=地下 1=1階 2=2階 3=3階
+const PLAN = [[350, 110, 300, 207], [570, 110, 330, 227], [100, 110, 330, 227], [60, 140, 220, 152], [320, 100, 360, 248], [720, 140, 220, 152], [110, 110, 330, 227], [620, 150, 240, 165]]; // MAPS の順。[x, y, 幅, 高さ]（幅1000×高さ620）
+const FLOOR_NAMES = [$t`地下`, $t`1階`, $t`2階`, $t`3階`];
+const FLOORS = [ // 外壁・廊下・部屋と廊下をつなぐ口・階段・飾りの小部屋
+  { wall: [[40, 80, 920, 500]], hall: [[60, 380, 880, 60]], link: [[480, 348, 40, 32], [150, 350, 40, 30], [820, 440, 40, 30]], stairs: [{ r: [770, 470, 140, 80], to: 1 }],
+    deco: [{ t: 'cell', r: [80, 110, 180, 110] }, { t: 'cell', r: [80, 240, 180, 110] }, { t: 'cellar', r: [740, 110, 190, 240] }, { t: 'room', r: [260, 470, 180, 90] }] },
+  { wall: [[40, 80, 920, 500]], hall: [[60, 380, 880, 60]], link: [[480, 317, 40, 63], [150, 292, 40, 88], [810, 292, 40, 88], [140, 440, 40, 30], [820, 440, 40, 30], [480, 440, 40, 10]], stairs: [{ r: [90, 470, 140, 80], to: 2 }, { r: [770, 470, 140, 80], to: 0 }],
+    deco: [{ t: 'entry', r: [430, 450, 140, 110] }, { t: 'room', r: [250, 460, 160, 100] }, { t: 'room', r: [590, 460, 160, 100] }] },
+  { wall: [[40, 80, 920, 500]], hall: [[60, 380, 880, 60]], link: [[245, 337, 40, 43], [715, 337, 40, 43], [140, 440, 40, 30], [820, 440, 40, 30]], stairs: [{ r: [90, 470, 140, 80], to: 1 }, { r: [770, 470, 140, 80], to: 3 }],
+    deco: [{ t: 'void', r: [430, 450, 140, 110] }, { t: 'room', r: [250, 460, 160, 100] }, { t: 'room', r: [590, 460, 160, 100] }] },
+  { wall: [[40, 80, 600, 500]], tower: [740, 232, 152], hall: [[60, 380, 720, 60]], link: [[255, 337, 40, 43], [140, 440, 40, 30], [720, 372, 40, 10]], stairs: [{ r: [90, 470, 140, 80], to: 2 }],
+    deco: [{ t: 'beam', r: [460, 100, 160, 260] }, { t: 'room', r: [260, 460, 220, 100] }] },
+];
 const NIGHT_HOURS = ['20:00', '22:00', '0:00', '2:00', '4:00'], NIGHT_NAMES = [$t`宵の口`, $t`夜更け`, $t`真夜中`, $t`丑三つ時`, $t`夜明け前`]; // 部屋の1〜5番目のステージ
 const nightOf = n => (n - 1) % 5;
 let mapSeen = -1; try { const v = localStorage.getItem('trapoflily-mapseen'); if (v !== null) mapSeen = +v; } catch (e) {}
-let mapView = { here: 0, from: -1, to: -1, t0: 0, arrived: true }, mapRaf = 0, mapHover = -1;
+let mapView = { here: 0, from: -1, to: -1, t0: 0, arrived: true }, mapRaf = 0, mapHover = -1, mapFloor = 1;
 const planThumb = {};
 const chOpen = ch => ch * 5 + 1 <= curRec().open; // 裏40 のときは裏の記録
+const chFloor = ch => ROOM_FLOOR[STAGE_MAPS[ch]];
 function chStars(ch) { const R = curRec(); let s = 0; for (let n = ch * 5 + 1; n <= ch * 5 + 5; n++) s += (R.rec[n] && R.rec[n].stars) || 0; return s; }
 function thumbOf(mi) { if (!planThumb[mi]) { const c = document.createElement('canvas'); drawRoomThumb(c, mi); planThumb[mi] = c; } return planThumb[mi]; }
 function planFit(cv) { const cw = cv.clientWidth, chh = cv.clientHeight, sc = Math.min(cw / PLAN_W, chh / PLAN_H); return { cw, chh, sc, ox: (cw - PLAN_W * sc) / 2, oy: (chh - PLAN_H * sc) / 2 }; }
-function planHit(cv, ev) { // 押した所の部屋（章の番号）。部屋の外なら -1
-  const r = cv.getBoundingClientRect(), f = planFit(cv); if (!f.sc) return -1;
-  const px = (ev.clientX - r.left - f.ox) / f.sc, py = (ev.clientY - r.top - f.oy) / f.sc;
-  for (let ch = 0; ch < STAGE_MAPS.length; ch++) { const [x, y, w, h] = PLAN[STAGE_MAPS[ch]]; if (px >= x - 8 && px <= x + w + 8 && py >= y - 8 && py <= y + h + 8) return ch; }
-  return -1;
+function planHit(cv, ev) { // 押した所: 部屋なら { ch }、階段なら { floor }
+  const r = cv.getBoundingClientRect(), f = planFit(cv); if (!f.sc) return null;
+  const px = (ev.clientX - r.left - f.ox) / f.sc, py = (ev.clientY - r.top - f.oy) / f.sc, inR = ([x, y, w, h], p = 8) => px >= x - p && px <= x + w + p && py >= y - p && py <= y + h + p;
+  for (let ch = 0; ch < STAGE_MAPS.length; ch++) if (chFloor(ch) === mapFloor && inR(PLAN[STAGE_MAPS[ch]])) return { ch };
+  for (const s of FLOORS[mapFloor].stairs) if (inR(s.r)) return { floor: s.to };
+  return null;
+}
+function setMapFloor(fl) { if (fl === mapFloor) return; mapFloor = fl; renderFloorTabs(); }
+function renderFloorTabs() {
+  const box = $('#floorTabs'); if (!box) return;
+  const here = chFloor(furthestCh()), selF = chFloor(chapter);
+  box.innerHTML = [3, 2, 1, 0].map(fl => `<button type="button" class="ftab${fl === mapFloor ? ' on' : ''}${fl === here ? ' here' : ''}${fl === selF ? ' sel' : ''}" data-f="${fl}">${FLOOR_NAMES[fl]}</button>`).join('');
+  box.querySelectorAll('.ftab').forEach(b => b.onclick = () => { sfx.place(); setMapFloor(+b.dataset.f); });
 }
 function drawMansion(cv, now = performance.now()) {
   const f = planFit(cv); if (!f.sc) return;
@@ -9133,113 +9164,113 @@ function drawMansion(cv, now = performance.now()) {
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const x = cv.getContext('2d'), k = f.sc * dpr, u = 1 / f.sc; // u = 画面の1ピクセルが図の何単位か
   const m = mapView, el = (now - m.t0) / 1000, prog = m.to >= 0 ? Math.min(1, Math.max(0, (el - .5) / 1.5)) : 1;
-  const INK = '#372b23', PAPER = '#efe6d2', WINE = '#7e2a39', GOLD = '#c1a25e', GOLDHI = '#e7d9ab';
+  const INK = '#372b23', PAPER = hardMode ? '#e6d3c8' : '#efe6d2', WINE = '#7e2a39', GOLD = '#c1a25e', GOLDHI = '#e7d9ab', FLOOR = hardMode ? '#f0e1d6' : '#f6f0e0';
   const font = (wt, px) => `${wt} ${px}px ${FF},sans-serif`;
   const fz = px => Math.max(px, 11 * u); // 小さい画面でも 11px より小さくしない
-  // 紙と方眼（枠いっぱい）
-  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = hardMode ? '#e6d3c8' : PAPER; x.fillRect(0, 0, w, h); // 裏40 は紙を少し赤く
+  const FL = FLOORS[mapFloor];
+  // 紙と方眼（枠いっぱい。裏40 は紙を少し赤く）
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = PAPER; x.fillRect(0, 0, w, h);
   const vg = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.hypot(w, h) * .6); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(113,85,51,.3)'); x.fillStyle = vg; x.fillRect(0, 0, w, h);
   const gs = 25 * k, gx = (f.ox * dpr) % gs, gy = (f.oy * dpr) % gs;
   x.strokeStyle = 'rgba(55,43,35,.07)'; x.lineWidth = Math.max(1, dpr * .8); x.beginPath();
   for (let i = gx; i < w; i += gs) { x.moveTo(i, 0); x.lineTo(i, h); }
   for (let j = gy; j < h; j += gs) { x.moveTo(0, j); x.lineTo(w, j); }
   x.stroke();
-  x.setTransform(k, 0, 0, k, f.ox * dpr, f.oy * dpr); x.lineJoin = 'round'; x.lineCap = 'round'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  const poly = (pts, fill, lw = 3) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } x.strokeStyle = INK; x.lineWidth = lw; x.stroke(); };
-  const hatch = (rx, ry, rw, rh, gap, col) => { x.save(); x.beginPath(); x.rect(rx, ry, rw, rh); x.clip(); x.strokeStyle = col; x.lineWidth = 1.4; x.beginPath(); for (let i = -rh; i < rw; i += gap) { x.moveTo(rx + i, ry + rh); x.lineTo(rx + i + rh, ry); } x.stroke(); x.restore(); };
-  // 月
-  x.fillStyle = 'rgba(193,162,94,.22)'; x.beginPath(); x.arc(110, 92, 40, 0, 7); x.fill(); x.strokeStyle = GOLD; x.lineWidth = 2; x.stroke();
-  x.fillStyle = PAPER; x.beginPath(); x.arc(126, 82, 34, 0, 7); x.fill();
-  // 地面と地下
-  const L = -f.ox / f.sc, R = PLAN_W + f.ox / f.sc, B = PLAN_H + f.oy / f.sc; x.fillStyle = 'rgba(87,65,50,.14)'; x.fillRect(L, 478, R - L, B - 478); hatch(L, 478, R - L, B - 478, 16, 'rgba(87,65,50,.18)');
-  x.strokeStyle = INK; x.lineWidth = 3.5; x.beginPath(); x.moveTo(L, 478); x.lineTo(R, 478); x.stroke();
-  // 温室のガラス屋根（骨組みつき）
-  x.beginPath(); x.moveTo(84, 386); x.quadraticCurveTo(162, 322, 240, 386); x.closePath(); x.fillStyle = 'rgba(127,166,151,.3)'; x.fill(); x.strokeStyle = INK; x.lineWidth = 3; x.stroke();
-  x.lineWidth = 1.5; x.beginPath(); for (let i = 1; i < 6; i++) { const t = i / 6; x.moveTo(84 + 156 * t, 386); x.lineTo(84 + 156 * t, 386 - 128 * t * (1 - t)); } x.stroke();
-  // 礼拝堂の切妻と十字
-  poly([[775, 334], [855, 262], [935, 334]], '#e0d3b8');
-  x.lineWidth = 3; x.beginPath(); x.moveTo(855, 262); x.lineTo(855, 226); x.moveTo(843, 238); x.lineTo(867, 238); x.stroke();
-  x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.arc(855, 305, 13, 0, 7); x.stroke(); // ばら窓
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; x.beginPath(); x.moveTo(855 + Math.cos(a) * 13, 305 + Math.sin(a) * 13); x.lineTo(855 - Math.cos(a) * 13, 305 - Math.sin(a) * 13); x.stroke(); }
-  // 本館の屋根（マンサード）と瓦の線
-  poly([[222, 250], [280, 160], [720, 160], [778, 250]], '#d9c9ab');
-  x.strokeStyle = 'rgba(55,43,35,.35)'; x.lineWidth = 1.5; x.beginPath(); for (const yy of [190, 220]) { const d = (250 - yy) * 58 / 90; x.moveTo(222 + d, yy); x.lineTo(778 - d, yy); } x.stroke();
-  // 本館
-  x.fillStyle = '#f4eedf'; x.fillRect(240, 250, 520, 228); x.strokeStyle = INK; x.lineWidth = 3.5; x.strokeRect(240, 250, 520, 228);
-  x.lineWidth = 2.5; x.beginPath(); x.moveTo(240, 360); x.lineTo(760, 360); x.stroke();
-  // 1階の左（階段）と右（台所）の小部屋
-  x.strokeStyle = 'rgba(55,43,35,.55)'; x.lineWidth = 2; x.beginPath(); x.moveTo(252, 472); for (let i = 0; i < 7; i++) { x.lineTo(252 + i * 15, 472 - (i + 1) * 15); x.lineTo(252 + (i + 1) * 15, 472 - (i + 1) * 15); } x.stroke();
-  x.beginPath(); x.moveTo(300, 478); x.lineTo(300, 494); x.moveTo(320, 478); x.lineTo(320, 494); x.stroke(); // 地下へ下りる口
-  for (const wx of [668, 712]) { x.beginPath(); x.moveTo(wx, 440); x.lineTo(wx, 405); x.arc(wx + 14, 405, 14, Math.PI, 0); x.lineTo(wx + 28, 440); x.closePath(); x.fillStyle = 'rgba(193,162,94,.25)'; x.fill(); x.stroke(); }
-  // 時計塔
-  x.fillStyle = '#ece2cb'; x.fillRect(585, 70, 110, 180); x.strokeStyle = INK; x.lineWidth = 3.5; x.strokeRect(585, 70, 110, 180);
-  poly([[572, 70], [640, 6], [708, 70]], '#d9c9ab');
-  x.fillStyle = GOLD; x.beginPath(); x.arc(640, 8, 5, 0, 7); x.fill();
-  x.fillStyle = '#faf4e8'; x.beginPath(); x.arc(640, 205, 24, 0, 7); x.fill(); x.strokeStyle = INK; x.lineWidth = 2.5; x.stroke(); // 大時計の文字盤
-  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.beginPath(); x.moveTo(640 + Math.cos(a) * 19, 205 + Math.sin(a) * 19); x.lineTo(640 + Math.cos(a) * 22, 205 + Math.sin(a) * 22); x.stroke(); }
-  const hr = (sel => sel >= 0 ? [8, 10, 0, 2, 4][sel] : 9)(stageSelNight), ha = (hr % 12) / 12 * Math.PI * 2 - Math.PI / 2;
-  x.lineWidth = 3; x.beginPath(); x.moveTo(640, 205); x.lineTo(640 + Math.cos(ha) * 12, 205 + Math.sin(ha) * 12); x.moveTo(640, 205); x.lineTo(640, 187); x.stroke();
-  // 階の目印と東西
-  x.fillStyle = 'rgba(55,43,35,.7)'; x.font = font(800, fz(20)); x.textAlign = 'left';
-  [[$t`3階`, 211], [$t`2階`, 305], [$t`1階`, 432], [$t`地下`, 542]].forEach(([s, yy]) => x.fillText(s, 22, yy));
-  x.textAlign = 'center'; x.font = font(800, fz(18));
+  x.setTransform(k, 0, 0, k, f.ox * dpr, f.oy * dpr); x.lineJoin = 'round'; x.lineCap = 'butt'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const hatch = (rx, ry, rw, rh, gap, col, lw = 1.4) => { x.save(); x.beginPath(); x.rect(rx, ry, rw, rh); x.clip(); x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); for (let i = -rh; i < rw; i += gap) { x.moveTo(rx + i, ry + rh); x.lineTo(rx + i + rh, ry); } x.stroke(); x.restore(); };
+  const rr = (rx, ry, rw, rh, rad) => { x.beginPath(); x.roundRect ? x.roundRect(rx, ry, rw, rh, rad) : x.rect(rx, ry, rw, rh); };
+  // 外壁（厚い壁）と床
+  for (const [rx, ry, rw, rh] of FL.wall) { x.fillStyle = 'rgba(55,43,35,.08)'; x.fillRect(rx + 8, ry + 10, rw, rh); x.fillStyle = FLOOR; x.fillRect(rx, ry, rw, rh); }
+  if (FL.tower) { const [tx, ty, tr] = FL.tower; x.fillStyle = FLOOR; x.beginPath(); x.arc(tx, ty, tr, 0, 7); x.fill(); }
+  hatch(40, 80, 920, 500, 22, 'rgba(55,43,35,.05)');
+  // 廊下（赤い敷物つき）と、部屋へつながる口
+  for (const [rx, ry, rw, rh] of FL.hall.concat(FL.link)) { x.fillStyle = '#ece2cb'; x.fillRect(rx, ry, rw, rh); }
+  for (const [rx, ry, rw, rh] of FL.hall) { x.fillStyle = 'rgba(126,42,57,.18)'; x.fillRect(rx + 10, ry + rh / 2 - 9, rw - 20, 18); x.strokeStyle = 'rgba(126,42,57,.45)'; x.lineWidth = 1.5; x.strokeRect(rx + 10, ry + rh / 2 - 9, rw - 20, 18); }
+  x.strokeStyle = 'rgba(55,43,35,.55)'; x.lineWidth = 2; for (const [rx, ry, rw, rh] of FL.hall) x.strokeRect(rx, ry, rw, rh);
+  // 飾りの小部屋（牢・酒蔵・玄関・吹き抜け・梁）
+  for (const d of FL.deco) {
+    const [rx, ry, rw, rh] = d.r; x.fillStyle = '#ede4d1'; x.fillRect(rx, ry, rw, rh);
+    if (d.t === 'cell') { x.strokeStyle = 'rgba(55,43,35,.6)'; x.lineWidth = 2; x.beginPath(); for (let i = rx + 14; i < rx + rw; i += 14) { x.moveTo(i, ry + rh - 26); x.lineTo(i, ry + rh); } x.stroke(); }
+    else if (d.t === 'cellar') { x.strokeStyle = 'rgba(55,43,35,.55)'; x.lineWidth = 2; for (let yy = ry + 30; yy < ry + rh - 10; yy += 42) for (let xx = rx + 30; xx < rx + rw - 10; xx += 44) { x.fillStyle = 'rgba(113,85,51,.25)'; x.beginPath(); x.arc(xx, yy, 15, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.arc(xx, yy, 7, 0, 7); x.stroke(); } }
+    else if (d.t === 'entry') { x.strokeStyle = INK; x.lineWidth = 2; const cx = rx + rw / 2, by = ry + rh; x.beginPath(); x.moveTo(cx - 30, by); x.arc(cx - 30, by, 30, -Math.PI / 2, 0); x.moveTo(cx + 30, by); x.arc(cx + 30, by, 30, Math.PI, Math.PI * 1.5); x.stroke(); x.fillStyle = 'rgba(126,42,57,.2)'; x.fillRect(cx - 9, ry, 18, rh - 30); }
+    else if (d.t === 'void') hatch(rx, ry, rw, rh, 10, 'rgba(55,43,35,.35)', 1.2);
+    else if (d.t === 'beam') { x.strokeStyle = 'rgba(113,85,51,.45)'; x.lineWidth = 6; x.beginPath(); for (let yy = ry + 30; yy < ry + rh; yy += 55) { x.moveTo(rx + 10, yy); x.lineTo(rx + rw - 10, yy); } x.stroke(); }
+    x.strokeStyle = 'rgba(55,43,35,.75)'; x.lineWidth = 3; x.strokeRect(rx, ry, rw, rh);
+  }
+  // 階段（押すとその階へ）
+  for (const s of FL.stairs) {
+    const [rx, ry, rw, rh] = s.r, up = s.to > mapFloor;
+    x.fillStyle = '#e5d8bc'; x.fillRect(rx, ry, rw, rh); x.strokeStyle = 'rgba(55,43,35,.6)'; x.lineWidth = 1.6; x.beginPath();
+    for (let i = 1; i < 9; i++) { const xx = rx + rw * i / 9; x.moveTo(xx, ry + 4); x.lineTo(xx, ry + rh - 4); } x.stroke();
+    x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(rx, ry, rw, rh);
+    const lab = FLOOR_NAMES[s.to], fs = fz(17); x.font = font(800, fs); const tw = x.measureText(lab).width, aw = fs * .9, pw = tw + aw + fs * 1.2, cy = ry + rh / 2;
+    x.fillStyle = 'rgba(40,31,26,.85)'; rr(rx + rw / 2 - pw / 2, cy - fs * .75, pw, fs * 1.5, fs * .75); x.fill();
+    const ax = rx + rw / 2 - pw / 2 + fs * .5 + aw / 2; x.fillStyle = GOLDHI; x.beginPath(); // 上り▲・下り▼
+    if (up) { x.moveTo(ax, cy - aw / 2); x.lineTo(ax + aw / 2, cy + aw / 2.6); x.lineTo(ax - aw / 2, cy + aw / 2.6); } else { x.moveTo(ax, cy + aw / 2); x.lineTo(ax + aw / 2, cy - aw / 2.6); x.lineTo(ax - aw / 2, cy - aw / 2.6); }
+    x.fill(); x.fillText(lab, ax + aw / 2 + fs * .3 + tw / 2, cy + 1);
+  }
+  // 時計塔の丸い壁と大時計
+  if (FL.tower) {
+    const [tx, ty, tr] = FL.tower; x.strokeStyle = INK; x.lineWidth = 9; x.beginPath(); x.arc(tx, ty, tr, 0, 7); x.stroke();
+    const cy = ty - tr + 34; x.fillStyle = '#faf4e8'; x.beginPath(); x.arc(tx, cy, 22, 0, 7); x.fill(); x.lineWidth = 2.5; x.stroke();
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.beginPath(); x.moveTo(tx + Math.cos(a) * 17, cy + Math.sin(a) * 17); x.lineTo(tx + Math.cos(a) * 20, cy + Math.sin(a) * 20); x.stroke(); }
+    const hr = stageSelNight >= 0 ? [8, 10, 0, 2, 4][stageSelNight] : 9, ha = (hr % 12) / 12 * Math.PI * 2 - Math.PI / 2;
+    x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(tx, cy); x.lineTo(tx + Math.cos(ha) * 11, cy + Math.sin(ha) * 11); x.moveTo(tx, cy); x.lineTo(tx, cy - 16); x.stroke(); x.lineCap = 'butt';
+  }
+  for (const [rx, ry, rw, rh] of FL.wall) { x.strokeStyle = INK; x.lineWidth = 9; x.strokeRect(rx, ry, rw, rh); }
+  // 階の名前と東西
+  x.textAlign = 'left'; x.font = font(900, fz(30)); x.fillStyle = 'rgba(55,43,35,.8)'; x.fillText(FLOOR_NAMES[mapFloor], 44, 44);
+  x.textAlign = 'center'; x.font = font(800, fz(18)); x.fillStyle = 'rgba(55,43,35,.7)';
   x.fillText($t`西`, 828, 40); x.fillText($t`東`, 968, 40);
   x.strokeStyle = 'rgba(55,43,35,.7)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(848, 40); x.lineTo(948, 40); x.moveTo(858, 33); x.lineTo(848, 40); x.lineTo(858, 47); x.moveTo(938, 33); x.lineTo(948, 40); x.lineTo(938, 47); x.stroke();
-  // 部屋
+  // 部屋（この階のものだけ）
   const center = ch => { const [rx, ry, rw, rh] = PLAN[STAGE_MAPS[ch]]; return [rx + rw / 2, ry + rh / 2]; };
-  const badge = ch => { const [rx, ry, , rh] = PLAN[STAGE_MAPS[ch]]; return [rx + 4, ry + rh - 4]; }; // 部屋の左下
   const isOpen = ch => chOpen(ch) && !(ch === m.to && m.from >= 0 && prog < 1); // 前の部屋から動くあいだは、着くまで鍵のまま
   for (let ch = 0; ch < STAGE_MAPS.length; ch++) {
+    if (chFloor(ch) !== mapFloor) continue;
     const mi = STAGE_MAPS[ch], [rx, ry, rw, rh] = PLAN[mi], open = isOpen(ch), on = ch === chapter;
     x.save(); x.beginPath(); x.rect(rx, ry, rw, rh); x.clip();
     const th = thumbOf(mi), s = Math.max(rw / th.width, rh / th.height);
     x.imageSmoothingEnabled = false; x.drawImage(th, rx + (rw - th.width * s) / 2, ry + (rh - th.height * s) / 2, th.width * s, th.height * s);
     if (!open) { x.fillStyle = 'rgba(40,31,26,.82)'; x.fillRect(rx, ry, rw, rh); hatch(rx, ry, rw, rh, 12, 'rgba(239,230,210,.12)'); }
-    else if (!on) { x.fillStyle = ch === mapHover ? 'rgba(239,230,210,.22)' : 'rgba(239,230,210,.48)'; x.fillRect(rx, ry, rw, rh); }
+    else if (!on) { x.fillStyle = ch === mapHover ? 'rgba(239,230,210,.15)' : 'rgba(239,230,210,.4)'; x.fillRect(rx, ry, rw, rh); }
     if (ch === m.to && prog >= 1) { const fl = 1 - (el - 2) / .9; if (fl > 0) { x.fillStyle = `rgba(231,217,171,${(.75 * fl).toFixed(3)})`; x.fillRect(rx, ry, rw, rh); } }
     x.restore();
     if (on) {
-      x.save(); x.shadowColor = 'rgba(231,217,171,.95)'; x.shadowBlur = (10 + 6 * Math.sin(now / 260)) * k; x.strokeStyle = GOLD; x.lineWidth = 7; x.strokeRect(rx, ry, rw, rh); x.restore();
-      x.strokeStyle = WINE; x.lineWidth = 2; x.strokeRect(rx + 4.5, ry + 4.5, rw - 9, rh - 9);
-    } else { x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(rx, ry, rw, rh); }
+      x.save(); x.shadowColor = 'rgba(231,217,171,.95)'; x.shadowBlur = (10 + 6 * Math.sin(now / 260)) * k; x.strokeStyle = GOLD; x.lineWidth = 8; x.strokeRect(rx, ry, rw, rh); x.restore();
+      x.strokeStyle = WINE; x.lineWidth = 2; x.strokeRect(rx + 5, ry + 5, rw - 10, rh - 10);
+    } else { x.strokeStyle = INK; x.lineWidth = 6; x.strokeRect(rx, ry, rw, rh); }
     if (!open) { // 錠前
-      const lx = rx + rw / 2, ly = ry + rh / 2 - fz(12) * .9, sz = Math.min(1.4, Math.max(1, 10 * u / 9));
+      const lx = rx + rw / 2, ly = ry + rh / 2 - fz(12) * .9, sz = Math.min(1.6, Math.max(1.1, 10 * u / 9));
       x.save(); x.translate(lx, ly); x.scale(sz, sz); x.strokeStyle = '#b8aa95'; x.lineWidth = 3; x.beginPath(); x.arc(0, -6, 7, Math.PI, 0); x.stroke();
       x.fillStyle = '#b8aa95'; x.fillRect(-11, -6, 22, 17); x.fillStyle = '#281f1a'; x.fillRect(-1.5, 0, 3, 6); x.restore();
     }
     // 部屋の名前の札
-    const name = MAPS[mi].name; let fs = fz(21); x.font = font(800, fs); let tw = x.measureText(name).width;
+    const name = MAPS[mi].name; let fs = fz(22); x.font = font(800, fs); let tw = x.measureText(name).width;
     if (tw > rw - 14) { fs = Math.max(9 * u, fs * (rw - 14) / tw); x.font = font(800, fs); tw = x.measureText(name).width; }
-    const py = open ? ry + rh - fs * .55 - 7 : ry + rh / 2 + fs * .9, pw = tw + fs * .9, ph = fs * 1.4;
-    x.fillStyle = on ? WINE : open ? 'rgba(250,244,232,.95)' : 'rgba(29,22,19,.85)';
-    x.beginPath(); x.roundRect ? x.roundRect(rx + rw / 2 - pw / 2, py - ph / 2, pw, ph, ph / 2) : x.rect(rx + rw / 2 - pw / 2, py - ph / 2, pw, ph); x.fill();
+    const py = open ? ry + rh - fs * .55 - 9 : ry + rh / 2 + fs * .9, pw = tw + fs * .9, ph = fs * 1.4;
+    x.fillStyle = on ? WINE : open ? 'rgba(250,244,232,.95)' : 'rgba(29,22,19,.85)'; rr(rx + rw / 2 - pw / 2, py - ph / 2, pw, ph, ph / 2); x.fill();
     if (on) { x.strokeStyle = GOLDHI; x.lineWidth = 1.5; x.stroke(); }
     x.fillStyle = on ? '#fcf3db' : open ? INK : '#b8aa95'; x.fillText(name, rx + rw / 2, py + fs * .04);
     if (open) { // 星の数
       const st = `★${chStars(ch)}`; x.font = font(800, fz(15)); const sw = x.measureText(st).width + fz(15) * .7, sh = fz(15) * 1.35;
-      x.fillStyle = 'rgba(40,31,26,.78)'; x.beginPath(); x.roundRect ? x.roundRect(rx + rw - sw - 5, ry + 5, sw, sh, sh / 2) : x.rect(rx + rw - sw - 5, ry + 5, sw, sh); x.fill();
-      x.fillStyle = GOLDHI; x.fillText(st, rx + rw - sw / 2 - 5, ry + 5 + sh / 2 + 1);
+      x.fillStyle = 'rgba(40,31,26,.78)'; rr(rx + rw - sw - 7, ry + 7, sw, sh, sh / 2); x.fill();
+      x.fillStyle = GOLDHI; x.fillText(st, rx + rw - sw / 2 - 7, ry + 7 + sh / 2 + 1);
     }
-  }
-  // 部屋をめぐる順の道すじ
-  x.setLineDash([10, 9]);
-  for (let ch = 1; ch < STAGE_MAPS.length; ch++) {
-    const [ax, ay] = badge(ch - 1), [bx, by] = badge(ch), done = isOpen(ch);
-    x.strokeStyle = done ? 'rgba(126,42,57,.8)' : 'rgba(55,43,35,.3)'; x.lineWidth = done ? 3.5 : 2.5;
-    x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo((ax + bx) / 2, Math.min(ay, by) - 30, bx, by); x.stroke();
-  }
-  x.setLineDash([]);
-  for (let ch = 0; ch < STAGE_MAPS.length; ch++) { // 部屋の番号
-    const [bx, by] = badge(ch), r = fz(15), open = isOpen(ch);
+    const r = fz(16), bx = rx + 4, by = ry + 4; // 部屋の番号（めぐる順）
     x.fillStyle = open ? WINE : '#6a5d50'; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill(); x.strokeStyle = open ? GOLDHI : '#b8aa95'; x.lineWidth = 2.5; x.stroke();
     x.fillStyle = '#fcf3db'; x.font = font(900, r * 1.15); x.fillText(String(ch + 1), bx, by + r * .06);
   }
-  // 逃げる子の印（いまの部屋）。新しい部屋が開いたときは前の部屋から動き、最初は上から降りる
-  const ease = p => p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2, e = ease(prog);
-  let [px, py] = center(m.to >= 0 ? m.to : furthestCh()), drop = 0;
-  if (m.to >= 0 && m.from >= 0 && prog < 1) { const [ax, ay] = center(m.from), [bx, by] = center(m.to); px = ax + (bx - ax) * e; py = ay + (by - ay) * e - Math.sin(Math.PI * e) * 90; }
-  else if (m.to >= 0 && m.from < 0 && prog < 1) drop = (1 - e) * 260;
+  // 逃げる子の印（いまの部屋）。同じ階の前の部屋から動くか、上から降りる
+  const target = m.to >= 0 ? m.to : furthestCh();
   if (m.to >= 0 && prog >= 1 && !m.arrived) { m.arrived = true; sfx.place(); }
+  if (chFloor(target) !== mapFloor) return;
+  const ease = p => p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2, e = ease(prog);
+  let [px, py] = center(target), drop = 0;
+  if (m.to >= 0 && prog < 1) {
+    if (m.from >= 0 && chFloor(m.from) === mapFloor) { const [ax, ay] = center(m.from); px = ax + (px - ax) * e; py = ay + (py - ay) * e - Math.sin(Math.PI * e) * 90; }
+    else drop = (1 - e) * 300;
+  }
   const ps = Math.max(1, .62 * u), bob = prog >= 1 ? Math.abs(Math.sin(now / 380)) * 5 : 0;
   x.save(); x.translate(px, py - drop - bob); x.scale(ps, ps);
   x.fillStyle = 'rgba(28,19,16,.3)'; x.beginPath(); x.ellipse(0, 3 + bob / ps + drop / ps, 13, 4, 0, 0, 7); x.fill();
@@ -9248,7 +9279,6 @@ function drawMansion(cv, now = performance.now()) {
   x.fillStyle = GOLDHI; x.beginPath(); x.arc(0, -33, 8, 0, 7); x.fill(); x.strokeStyle = '#725f3b'; x.lineWidth = 2; x.stroke();
   x.fillStyle = '#725f3b'; x.beginPath(); x.arc(0, -33, 3, 0, 7); x.fill();
   x.restore();
-
 }
 let stageSelNight = -1; // 時刻のボタンに指を乗せているとき、大時計の針をその時刻にする
 function mapLoop() {
@@ -9269,13 +9299,14 @@ function renderStages() {
   let total = 0; for (const r of Object.values(stageRec.rec)) total += r.stars || 0;
   const g = $('#stageGrid'), first = chapter * 5 + 1, mi = stageMap(first), open = first <= stageRec.open;
   if (!g.querySelector('.smap')) {
-    g.innerHTML = `<div class="smap"><div class="mapwrap"><canvas id="mansionCv" role="img"></canvas></div><div class="sroom"></div></div>`;
+    g.innerHTML = `<div class="smap"><div class="mapcol"><div class="ftabs" id="floorTabs"></div><div class="mapwrap"><canvas id="mansionCv" role="img"></canvas></div></div><div class="sroom"></div></div>`;
     const cv = $('#mansionCv');
-    cv.addEventListener('click', ev => { const ch = planHit(cv, ev); if (ch < 0 || ch === chapter) return; chapter = ch; sfx.place(); renderStages(); });
-    cv.addEventListener('pointermove', ev => { const ch = planHit(cv, ev); mapHover = ch; cv.style.cursor = ch >= 0 ? 'pointer' : 'default'; });
+    cv.addEventListener('click', ev => { const hit = planHit(cv, ev); if (!hit) return; sfx.place(); if (hit.floor !== undefined) { setMapFloor(hit.floor); return; } if (hit.ch === chapter) return; chapter = hit.ch; renderStages(); });
+    cv.addEventListener('pointermove', ev => { const hit = planHit(cv, ev); mapHover = hit && hit.ch !== undefined ? hit.ch : -1; cv.style.cursor = hit ? 'pointer' : 'default'; });
     cv.addEventListener('pointerleave', () => { mapHover = -1; });
   }
   $('#mansionCv').setAttribute('aria-label', $t`館の見取り図`);
+  mapFloor = chFloor(chapter); renderFloorTabs(); // 選んでいる部屋の階を見せる
   const side = g.querySelector('.sroom'); side.classList.toggle('lock', !open);
   side.innerHTML = `<div class="sroomhead${open ? '' : ' lock'}"><i>${chapter + 1}</i><div><h3>${MAPS[mi].name}</h3><p>${ROOM_WHERE[mi]}</p></div></div><canvas class="sthumb"></canvas>`
     + (open ? `<p class="tslotcap"><span>${$t`夜の時刻を選ぶ`}</span><span>${$t`遅いほど手ごわい`}</span></p>` : `<p class="lockmsg">${$t`前の部屋をクリアすると開く`}</p>`) + `<div class="tslots"></div>`;
