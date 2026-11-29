@@ -860,6 +860,54 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
   .tslot > em{flex-direction:row;align-items:center;gap:5px;font-size:11px}.tslot .pow{gap:2px}.tslot .pow u{width:6px;height:6px}
 }
 @media (prefers-reduced-motion:reduce){.tslot.next{animation:none}}
+/* ---------- 一夜通し（2026-11-29）: 4つの部屋をひと晩で。使った子と罠はもう使えない ---------- */
+#ovTour .pbody{display:flex;flex-direction:column;gap:8px;overflow:auto}
+#ovTour .tourtabs .ftab:disabled{cursor:not-allowed;opacity:.6;font-size:12px}
+.tourrule{margin:0;padding:6px 10px;font:700 13px/1.55 var(--f-body);color:var(--ink);background:rgba(58,42,32,.07);border-radius:10px}
+.tourrule b{color:var(--berry,#8e2a3a)}
+.tourroute{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.troom{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:6px 10px;border-radius:12px;color:var(--parch);
+  background:linear-gradient(180deg,#4a3028,#22160f);border:2px solid var(--gold);box-shadow:inset 0 0 0 2px rgba(193,162,94,.25),0 3px 0 var(--edge)}
+.troom > b{font:900 clamp(17px,2.4vmin,21px)/1 var(--f-latin,var(--f-display));color:var(--gold-hi);font-variant-numeric:tabular-nums;min-width:3.1em}
+.troom .tr-n{display:flex;flex-direction:column;min-width:0}
+.troom .tr-n span{font:800 15px/1.2 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.troom .tr-n small{font:700 11px/1.2 var(--f-body);color:#cdb98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.troom .tr-s{display:flex;align-items:center;gap:8px}
+.troom .tr-s em{font:800 12px/1.25 var(--f-display);font-style:normal;color:#e0c47e;text-align:right;white-space:nowrap}
+.troom .tr-s em.wait{color:#978b80}
+.troom.next{border-color:var(--gold-hi);box-shadow:inset 0 0 0 2px rgba(235,217,158,.55),0 0 14px 3px rgba(235,217,158,.5),0 3px 0 var(--edge);animation:tslotglow 1.8s ease-in-out infinite}
+.troom.next .tr-s em.wait{color:var(--gold-hi)}
+.troom.done{background:linear-gradient(180deg,#3c3a2a,#1d1a10)}
+.tface{position:relative;display:inline-flex;flex-direction:column;align-items:center;width:44px;flex:none}
+.tface img{width:40px;height:40px;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#f3e3c0;box-shadow:0 0 0 2px var(--edge),0 0 0 3px var(--gold-dk)}
+.tface i{font:800 10px/1.2 var(--f-display);font-style:normal;white-space:nowrap}
+.tface.off{filter:grayscale(1) brightness(.6);opacity:.55}
+.tface.off::after{content:"";position:absolute;left:4px;right:4px;top:19px;height:3px;background:#b13b4f;transform:rotate(-30deg);border-radius:2px}
+.ticons{display:inline-flex;flex-wrap:wrap;gap:3px}
+.ticons canvas{width:24px;height:24px;border-radius:6px;background:rgba(12,8,13,.35)}
+.ticons canvas.off{filter:grayscale(1) brightness(.5);opacity:.4}
+.tourpool{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:rgba(58,42,32,.08)}
+.tourpool small{display:block;width:100%;margin-bottom:3px;font:800 12px var(--f-display);color:var(--ink-soft)}
+.tourpool .tp-c{display:flex;flex-wrap:wrap;gap:2px;max-width:200px}
+.tourpool .tp-c .tface i{color:var(--ink)}
+.tourpool .tp-t .ticons canvas{width:28px;height:28px;background:rgba(12,8,13,.7)}
+#tourFoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end}
+#tourFoot .note{flex:1;min-width:0;font:700 12px/1.3 var(--f-body);color:var(--ink-soft)}
+.cpick.used,.pick.used{cursor:not-allowed;filter:grayscale(1) brightness(.7);opacity:.6;transform:none!important}
+.cpick .usedtag,.pick .usedtag{position:absolute;left:50%;bottom:4px;transform:translateX(-50%) rotate(-6deg);z-index:3;padding:1px 7px;border-radius:999px;white-space:nowrap;font:900 11px/16px var(--f-display);color:#fff3d4;background:#8e2a3a;box-shadow:0 0 0 2px var(--edge)}
+.pick .usedtag{bottom:auto;top:36%}
+.tourhint{color:#8e2a3a;font-weight:800}
+@media (orientation:portrait){body.tour3 .palette{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (orientation:portrait) and (max-width:520px){
+  .troom{grid-template-columns:auto minmax(0,1fr);row-gap:4px}.troom .tr-s{grid-column:1/3;justify-content:flex-end}
+  .tourpool{grid-template-columns:1fr}.tourpool .tp-c{max-width:none}
+  #tourFoot .note{flex-basis:100%;text-align:center}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .troom{padding:3px 8px}.troom > b{font-size:15px}.troom .tr-n span{font-size:13px}.tface img{width:30px;height:30px}.tface{width:36px}
+  .tourrule{font-size:11px;padding:4px 8px}.tourpool{padding:4px 8px}
+}
+@media (prefers-reduced-motion:reduce){.troom.next{animation:none}}
 
 /* ---- ショップ・育成・トレーニング・実績のカード ---- */
 .up,.lesson{border-radius:14px;border:0;box-shadow:0 0 0 2px var(--edge),inset 0 0 0 1px rgba(201,162,74,.55),inset 0 1px 0 rgba(255,255,255,.12),0 4px 0 var(--edge),0 7px 12px rgba(0,0,0,.3);transition:transform .12s var(--pop)}
@@ -1046,7 +1094,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
       </svg>
       <i class="tfog"></i><i class="tfog f2"></i></div>
     <div class="tart" id="titleArt" aria-hidden="true"></div>
-    <span class="tver" translate="no" aria-hidden="true">build 2026.11.29-d</span><div class="tlogo"><span class="tflour" aria-hidden="true">❦</span><h1>トラップオブリリー</h1><span class="latin">Trap of Lily</span></div>
+    <span class="tver" translate="no" aria-hidden="true">build 2026.11.29-e</span><div class="tlogo"><span class="tflour" aria-hidden="true">❦</span><h1>トラップオブリリー</h1><span class="latin">Trap of Lily</span></div>
     <div class="tmenu">
       <button class="btn" id="btnStage" type="button">ステージ<small>部屋を順に守る　全40</small></button>
       <button class="btn" id="btnStart" type="button">チャレンジ<small>10夜を続けて守り、ハイスコアを競う</small></button>
@@ -1068,9 +1116,17 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 <style>#ovStages.hardmode .panel{box-shadow:0 0 0 3px #8e2a3a inset,0 0 42px rgba(177,59,79,.5)}#ovStages.hardmode h2{color:#f2a0a8}#btnHard{margin-right:6px}#ovStages .hardrules{margin:10px 4px 0;font-size:13px;line-height:1.6;color:#8e2a3a;font-weight:700;text-align:center}.stg.boss::after{content:"頭目"}:lang(en) .stg.boss::after{content:"BOSS"}:lang(zh-Hans) .stg.boss::after{content:"头目"}:lang(zh-Hant) .stg.boss::after{content:"頭目"}</style>
 <div class="overlay" id="ovStages" hidden>
   <div class="panel">
-    <div class="phead"><button class="back" id="btnStagesBack" type="button">タイトルへ</button><h2>ステージ</h2><span class="meta"><button class="comicbtn" id="btnHard" type="button" hidden>裏40</button><button class="comicbtn growbtn" id="btnStagesGrow" type="button">育成</button><span id="stageInfo"></span></span></div>
+    <div class="phead"><button class="back" id="btnStagesBack" type="button">タイトルへ</button><h2>ステージ</h2><span class="meta"><button class="comicbtn" id="btnTour" type="button">一夜通し</button><button class="comicbtn" id="btnHard" type="button" hidden>裏40</button><button class="comicbtn growbtn" id="btnStagesGrow" type="button">育成</button><span id="stageInfo"></span></span></div>
     <div class="pbody" id="stageGrid"></div>
     <div class="chapnav" id="chapNav"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovTour" hidden>
+  <div class="panel">
+    <div class="phead"><button class="back" id="btnTourBack" type="button">見取り図へ</button><h2>一夜通し</h2><span class="meta"><span id="tourInfo"></span></span></div>
+    <div class="pbody" id="tourBody"></div>
+    <div class="pfoot" id="tourFoot"></div>
   </div>
 </div>
 
@@ -4178,7 +4234,7 @@ function updateHud() {
   el.manaFill.style.width = (G.mana / mm * 100) + '%';
   el.manaText.textContent = `${Math.floor(G.mana)}/${mm}`;
   const wb = $('#sWaveBox'), wk = runMode + runStage;
-  if (wb.dataset.k !== wk) { wb.dataset.k = wk; wb.innerHTML = runMode === 'stage' ? $t`ステージ<b id="sWave">${runStage}</b><small>／全40</small>` : runMode === 'edit' ? $t`<b id="sWave">自作</b><small>の部屋</small>` : runMode === 'training' ? $t`<b id="sWave">トレーニング</b>` : runMode === 'endless' ? $t`<b id="sWave">無限の夜</b>` : $t`第<b id="sWave">1</b>夜<small>／全10夜</small>`; el.wave = $('#sWave'); }
+  if (wb.dataset.k !== wk) { wb.dataset.k = wk; wb.innerHTML = runMode === 'tour' ? tourHud() : runMode === 'stage' ? $t`ステージ<b id="sWave">${runStage}</b><small>／全40</small>` : runMode === 'edit' ? $t`<b id="sWave">自作</b><small>の部屋</small>` : runMode === 'training' ? $t`<b id="sWave">トレーニング</b>` : runMode === 'endless' ? $t`<b id="sWave">無限の夜</b>` : $t`第<b id="sWave">1</b>夜<small>／全10夜</small>`; el.wave = $('#sWave'); }
   if (runMode === 'challenge') el.wave.textContent = Math.max(1, G.wave);
   el.score.textContent = G.score.toLocaleString(NUM);
   el.soul.textContent = G.soul.toLocaleString(NUM);
@@ -4247,7 +4303,7 @@ buildPalette();
 
 // ---------- 画面切り替え ----------
 const stage = $('#stage');
-const OVS = ['ovTitle', 'ovSelect', 'ovHelp', 'ovShop', 'ovOver', 'ovPause', 'ovStages', 'ovAch', 'ovTrain', 'ovSettings', 'ovCredits', 'ovStoryList', 'ovGrow', 'ovRank'];
+const OVS = ['ovTitle', 'ovSelect', 'ovHelp', 'ovShop', 'ovOver', 'ovPause', 'ovStages', 'ovAch', 'ovTrain', 'ovSettings', 'ovCredits', 'ovStoryList', 'ovGrow', 'ovRank', 'ovTour'];
 function showOv(id) {
   OVS.forEach(o => $('#' + o).hidden = o !== id);
   if (id === 'ovTitle') refreshTitle();
@@ -4255,7 +4311,7 @@ function showOv(id) {
   if (id === 'ovOver') resultFx();
 }
 // ---------- ソシャゲ風の手ごたえ（2026-11-22）: 押したところの金の輪と小さな音、結果の★と数え上げ、得点の弾み ----------
-const TAP_SEL = '.btn, .back, .slot, .pick, .cpick, .stg, .up, .lesson, .tminor button, .hbtn, .langbtn, .chapnav button, .comicbtn, .achlist li, .go, .tslot, .ftab';
+const TAP_SEL = '.btn, .back, .slot, .pick, .cpick, .stg, .up, .lesson, .tminor button, .hbtn, .langbtn, .chapnav button, .comicbtn, .achlist li, .go, .tslot, .ftab, .troom';
 document.addEventListener('pointerdown', e => {
   const el = e.target.closest && e.target.closest(TAP_SEL);
   if (!el || el.disabled) return;
@@ -4481,19 +4537,20 @@ function renderSelect() {
     b.addEventListener('click', () => {
       trapInfoId = id;
       if (on) sel.traps = sel.traps.filter(t => t !== id);
-      else if (sel.traps.length >= 4) { $('#selNote').textContent = $t`罠は4つまで。外したい罠をもう一度押してから選ぶ`; return; }
+      else if (sel.traps.length >= trapNeed()) { $('#selNote').textContent = trapNeed() === 4 ? $t`罠は4つまで。外したい罠をもう一度押してから選ぶ` : $t`一夜通しの罠は3つまで。外したい罠をもう一度押してから選ぶ`; return; }
       else sel.traps.push(id);
       $('#selNote').textContent = ''; renderSelect(); showTrapInfo(id);
     });
     tg.append(b);
   }
   renderCharDetail();
-  $('#pickCount').textContent = `${sel.traps.length}/4`;
-  $('#btnNext2').disabled = sel.traps.length !== 4;
-  $('#btnNext2').textContent = sel.traps.length === 4 ? $t`支度を確かめる` : $t`罠をあと${4 - sel.traps.length}つ選ぶ`;
+  $('#pickCount').textContent = `${sel.traps.length}/${trapNeed()}`;
+  $('#btnNext2').disabled = sel.traps.length !== trapNeed();
+  $('#btnNext2').textContent = sel.traps.length === trapNeed() ? $t`支度を確かめる` : $t`罠をあと${trapNeed() - sel.traps.length}つ選ぶ`;
   $('#btnNext1').textContent = $t`${CHARS[sel.char].name}で罠を選ぶ`;
   const fc = CHARS[sel.char];
   $('#favHint').innerHTML = $t`★は${fc.name}の得意な罠（<b>${TRAPS[fc.fav].name}</b>）。持っていくと「${fc.passive.name}」でとても強くなる`;
+  tourDecorate();
 }
 // ---------- 導入マンガ ----------
 // ページの絵（687x1024）の上の、コマの範囲と吹き出しの範囲（絵の座標）。読む順は日本の漫画と同じ。
@@ -5508,24 +5565,25 @@ function renderConfirm() {
   box.innerHTML = `<div class="cf-ph">${pic ? `<img alt="" src="${pic}">` : ''}<div class="nm">${ch.name}</div></div><div><p class="say">${ch.ready}</p><ul>${items}</ul>${fvline}${fusline}</div>`;
   box.querySelectorAll('li').forEach(li => li.prepend(trapIconCanvas(li.dataset.t, 30)));
 }
-function openSelect() { audio(); renderSelect(); showOv('ovSelect'); setSelStep(1); $('#selMode').textContent = runMode === 'stage' ? $t`ステージ${runStage}（${MAPS[stageMap(runStage)].name}）` : runMode === 'edit' ? $t`自作の部屋を試す` : runMode === 'training' ? $t`トレーニング` : runMode === 'endless' ? $t`無限の夜` : $t`チャレンジ（全10夜）`; $('#btnBack1').textContent = runMode === 'stage' ? $t`ステージ一覧` : runMode === 'edit' ? $t`部屋づくり` : runMode === 'training' ? $t`練習の一覧` : $t`タイトルへ`; }
+function openSelect() { audio(); tourSelPrep(); renderSelect(); showOv('ovSelect'); setSelStep(1); $('#selMode').textContent = runMode === 'tour' ? tourLabel(runStage) : runMode === 'stage' ? $t`ステージ${runStage}（${MAPS[stageMap(runStage)].name}）` : runMode === 'edit' ? $t`自作の部屋を試す` : runMode === 'training' ? $t`トレーニング` : runMode === 'endless' ? $t`無限の夜` : $t`チャレンジ（全10夜）`; $('#btnBack1').textContent = runMode === 'tour' ? $t`一夜の道順` : runMode === 'stage' ? $t`ステージ一覧` : runMode === 'edit' ? $t`部屋づくり` : runMode === 'training' ? $t`練習の一覧` : $t`タイトルへ`; }
 function startRun(char = sel.char, loadout = sel.traps, noSave = false) {
   audio();
   const lo = TRAP_ORDER.filter(t => loadout.includes(t)); // 罠ボタンは図鑑の順に並べる
   if (!noSave) try { localStorage.setItem('wanakan-loadout', JSON.stringify({ char, traps: lo })); } catch (e) {}
-  const mi = runMode === 'stage' ? stageMap(runStage) : runMode === 'edit' ? CUSTOM_MAP : runMode === 'training' ? trainingMap : runMode === 'endless' ? 7 : 0;
+  const mi = runMode === 'stage' || runMode === 'tour' ? stageMap(runStage) : runMode === 'edit' ? CUSTOM_MAP : runMode === 'training' ? trainingMap : runMode === 'endless' ? 7 : 0;
   setMap(mi);
   G = makeRun('play', char, lo); paused = false; hudCache = '';
-  if (runMode === 'stage') { // ステージが進むほど、館の備えも少し強くしておく
+  if (runMode === 'stage' || runMode === 'tour') { // ステージが進むほど、館の備えも少し強くしておく
     const k = runStage - 1;
     Object.assign(G.up, { limit: Math.min(3, Math.floor(k / 8)), smart: Math.min(5, Math.floor(k / 6)), regen: Math.min(3, Math.floor(k / 9)), power: Math.min(2, Math.floor(k / 14)), hp: k >= 16 && k < 24 ? 1 : 0 }); // 書庫（16〜20）は少し体力を足す
     for (const u of UPS) G.up[u.id] = Math.min(u.max, G.up[u.id] + (growth.up[u.id] || 0)); // 育成で振った分を上乗せ
-    G.hard = hardMode ? hardRule(runStage).id : null; if (G.hard === 'traps') G.up.limit -= 2;
+    G.hard = hardMode && runMode === 'stage' ? hardRule(runStage).id : null; if (G.hard === 'traps') G.up.limit -= 2;
     G.hp = stat.maxHp();
     G.mana = stat.maxMana();
   }
   $('#editBar').hidden = true; buildPalette(); showOv(null);
-  if (runMode === 'stage') { startWave(hardMode ? Math.min(10, stageWave(runStage) + 3) : stageWave(runStage), { map: mi, stage: runStage, hard: hardMode, intro: (runStage - 1) % 5 === 0 }); const kept = restoreLayout(); if (kept && !hardMode) banner(stageLabel(runStage), $t`${MAPS[mi].name}・前の罠の並びをそのまま置いた（動かすのも自由）`); }
+  if (runMode === 'tour') startWave(stageWave(runStage), { map: mi, stage: runStage, intro: true });
+  else if (runMode === 'stage') { startWave(hardMode ? Math.min(10, stageWave(runStage) + 3) : stageWave(runStage), { map: mi, stage: runStage, hard: hardMode, intro: (runStage - 1) % 5 === 0 }); const kept = restoreLayout(); if (kept && !hardMode) banner(stageLabel(runStage), $t`${MAPS[mi].name}・前の罠の並びをそのまま置いた（動かすのも自由）`); }
   else if (runMode === 'edit') startWave(editLv, { map: mi, intro: true });
   else if (runMode === 'training') { G.up.limit = 3; startWave(4, { map: lesson ? 0 : mi, training: true }); G.prepT = Infinity; $('#goText').textContent = $t`侵入者を呼ぶ`; endGuide(); if (lesson) { banner(lesson.name, $t`目標: ${lesson.goal}`); $('#dockHint').textContent = $t`目標: ${lesson.goal}`; if (lesson.kind === 'guide') { G.banner = 0; initGuide(); } } }
   else if (runMode === 'endless') {
@@ -5535,6 +5593,7 @@ function startRun(char = sel.char, loadout = sel.traps, noSave = false) {
   else startWave(1);
   if (runMode !== 'training') { lesson = null; endGuide(); $('#goText').textContent = $t`侵入者を迎える`; $('#dockHint').textContent = $t`罠を選んで、マスを押して置く`; }
   document.body.classList.toggle('training', runMode === 'training');
+  document.body.classList.toggle('tour3', G.loadout.length === 3);
 }
 function openShop() {
   G.state = 'shop';
@@ -5610,6 +5669,7 @@ function clearedBy() { // 4人全員でクリアした実績
 }
 // ステージ（と自作の部屋）の結果
 function stageResult(won) {
+  if (runMode === 'tour') { tourResult(won); return; }
   const stageRec = curRec(); // 裏のときは裏の記録
   if (runMode === 'endless') { endlessResult(); return; }
   G.state = 'over'; $('#btnGo').hidden = true;
@@ -5985,6 +6045,154 @@ function renderStages() {
   if (hardMode) md.insertAdjacentHTML('afterend', $t`<p class="hardrules">裏の決まり（ステージごとに順番）: ${HARD_RULES.map(r => r.name).join(' → ')}<br>侵入者は強く多く、結界騎士も最初から来る</p>`);
 }
 function openStages() { audio(); refreshGrowBtns(); chapter = furthestCh(); mapTravel(); renderStages(); showOv('ovStages'); stageSelNight = -1; mapLoop(); }
+// ---------- 一夜通し（2026-11-29）: 見取り図の4つの部屋を、ひと晩で順に守る ----------
+// 部屋ごとに逃げる子1人と罠3つを選ぶ。一度使った子と罠は、その夜のあいだ別の部屋では使えない（4人×3つ＝12、罠は13あるので1つ余る）。
+// 時刻は部屋ごとに進む（20:00 → 22:00 → 0:00 → 2:00）。負けたらその部屋だけやり直せる（子と罠も選び直せる）。4部屋の合計点が記録。
+const TOUR_ROOMS = 4, TOUR_TRAPS = 3;
+const TOUR_COURSES = [{ chs: [0, 1, 2, 3], need: 1 }, { chs: [4, 5, 6, 7], need: 21 }]; // need: ステージで開いている必要のあるステージ番号
+const tourStage = (c, k) => TOUR_COURSES[c].chs[k] * 5 + 1 + k; // k 番目の部屋は、その部屋の k 番目の時刻（宵の口・夜更け・真夜中・丑三つ時）
+let tourRun = null, tourRec = { best: [0, 0], clears: [0, 0], last: [null, null] }, tourView = 0;
+try { const v = JSON.parse(localStorage.getItem('trapoflily-tour-run') || 'null'); if (v && TOUR_COURSES[v.c] && Array.isArray(v.rooms)) tourRun = v; } catch (e) {}
+try { const v = JSON.parse(localStorage.getItem('trapoflily-tour') || 'null'); if (v && Array.isArray(v.best)) tourRec = Object.assign(tourRec, v); } catch (e) {}
+function tourSave() { try { localStorage.setItem('trapoflily-tour-run', JSON.stringify(tourRun)); localStorage.setItem('trapoflily-tour', JSON.stringify(tourRec)); } catch (e) {} }
+const tourOpen = c => stageRec.open >= TOUR_COURSES[c].need;
+const tourName = c => c ? $t`奥の館（5〜8の部屋）` : $t`表の館（1〜4の部屋）`;
+const tourK = n => nightOf(n); // ステージ番号 → 何部屋目か
+function tourLabel(n) { return $t`一夜通し ${NIGHT_HOURS[tourK(n)]} ${MAPS[stageMap(n)].name}`; }
+function tourShort(n) { return $t`${tourK(n) + 1}部屋目 ${NIGHT_HOURS[tourK(n)]}`; }
+function tourHud() { return $t`一夜通し<b id="sWave">${tourK(runStage) + 1}</b><small>／4部屋</small>`; }
+const tourUsedChars = () => tourRun ? tourRun.rooms.map(r => r.char) : [];
+const tourUsedTraps = () => tourRun ? tourRun.rooms.flatMap(r => r.traps) : [];
+function trapNeed() { return runMode === 'tour' ? TOUR_TRAPS : 4; }
+// 支度の画面を開く前: 一夜通しなら使える子と罠だけにそろえる。ほかのモードに戻ったら、いつもの支度（罠4つ）に戻す
+function tourSelPrep() {
+  $('#selNote').textContent = '';
+  $('#selSteps').children[1].textContent = runMode === 'tour' ? $t`罠を3つ` : $t`罠を4つ`;
+  if (runMode !== 'tour') {
+    if (sel.traps.length !== 4) { let sv = null; try { sv = JSON.parse(localStorage.getItem('wanakan-loadout') || 'null'); } catch (e) {} sel = sv && CHARS[sv.char] && Array.isArray(sv.traps) && sv.traps.length === 4 && sv.traps.every(t => TRAPS[t]) ? sv : { char: sel.char, traps: DEFAULT_LOADOUT.slice() }; }
+    return;
+  }
+  const uc = tourUsedChars(), ut = tourUsedTraps();
+  if (uc.includes(sel.char)) sel.char = CHAR_ORDER.find(id => !uc.includes(id)) || sel.char;
+  sel.traps = sel.traps.filter(t => !ut.includes(t)).slice(0, TOUR_TRAPS);
+}
+// 支度の画面で、もう使った子と罠を押せなくする
+function tourDecorate() {
+  if (runMode !== 'tour') return;
+  const uc = tourUsedChars(), ut = tourUsedTraps(), at = k => $t`${NIGHT_HOURS[k]}に使った`;
+  tourRun.rooms.forEach((r, k) => {
+    const b = $('#pick-' + r.char); if (b) { b.disabled = true; b.classList.add('used'); b.insertAdjacentHTML('beforeend', `<span class="usedtag">${at(k)}</span>`); }
+    for (const t of r.traps) { const p = $('#pickt-' + t); if (p) { p.disabled = true; p.classList.add('used'); p.classList.remove('on'); p.insertAdjacentHTML('beforeend', `<span class="usedtag">${at(k)}</span>`); } }
+  });
+  const left = TRAP_ORDER.filter(t => !ut.includes(t)).length;
+  $('#favHint').innerHTML += `<br><span class="tourhint">${$t`一夜通し: 使った子と罠は、この夜はもう使えない（残りの罠 ${left}つ）`}</span>`;
+  if (uc.includes(sel.char)) $('#btnNext1').disabled = true;
+}
+function tourStart(c) { tourRun = { c, rooms: [], miss: 0 }; tourSave(); }
+function enterTourRoom() { if (!tourRun) return; runMode = 'tour'; runStage = tourStage(tourRun.c, tourRun.rooms.length); openSelect(); }
+function openTour() { audio(); cancelAnimationFrame(mapRaf); if (tourRun) tourView = tourRun.c; else if (!tourOpen(tourView)) tourView = 0; renderTour(); showOv('ovTour'); }
+function tourIcons(traps) { const d = document.createElement('span'); d.className = 'ticons'; traps.forEach(t => d.append(trapIconCanvas(t, 22))); return d; }
+function renderTour() {
+  const c = tourView, run = tourRun && tourRun.c === c ? tourRun : null, last = !run && tourRec.last[c], rooms = run ? run.rooms : last || [];
+  const body = $('#tourBody'); body.innerHTML = '';
+  // 1. 館の選択
+  const tabs = document.createElement('div'); tabs.className = 'ftabs tourtabs';
+  TOUR_COURSES.forEach((co, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ftab' + (i === c ? ' on' : ''); b.disabled = !tourOpen(i);
+    b.textContent = tourOpen(i) ? tourName(i) : $t`ステージ${co.need}まで進むと開く`;
+    b.addEventListener('click', () => {
+      if (i === c) return;
+      if (tourRun && tourRun.c !== i && tourRun.rooms.length) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = $t`もう一度押すと、今の夜をやめて移る`; setTimeout(() => { delete b.dataset.sure; if (b.isConnected) b.textContent = tourName(i); }, 2500); return; } }
+      if (tourRun && tourRun.c !== i) tourRun = null, tourSave();
+      tourView = i; sfx.place(); renderTour();
+    });
+    tabs.append(b);
+  });
+  body.append(tabs);
+  body.insertAdjacentHTML('beforeend', `<p class="tourrule">${$t`見取り図の4つの部屋を、ひと晩で順に守る。部屋ごとに逃げる子1人と罠3つを選ぶ。<b>一度使った子と罠は、この夜はもう使えない</b>。負けたら、その部屋だけやり直せる。`}</p>`);
+  // 2. 道順（4つの部屋）
+  const list = document.createElement('ol'); list.className = 'tourroute';
+  for (let k = 0; k < TOUR_ROOMS; k++) {
+    const n = tourStage(c, k), mi = stageMap(n), r = rooms[k], cur = run && k === run.rooms.length;
+    const li = document.createElement('li'); li.className = 'troom' + (r ? ' done' : '') + (cur ? ' next' : '');
+    li.innerHTML = `<b translate="no">${NIGHT_HOURS[k]}</b><div class="tr-n"><span>${MAPS[mi].name}</span><small>${NIGHT_NAMES[k]}・${ROOM_WHERE[mi]}</small></div><div class="tr-s"></div>`;
+    const s = li.querySelector('.tr-s');
+    if (r) {
+      const ch = CHARS[r.char], pic = ch.art && selFace(ch.art);
+      s.innerHTML = `<span class="tface">${pic ? `<img alt="" src="${pic}">` : ''}<i>${ch.name}</i></span>`;
+      s.append(tourIcons(r.traps));
+      s.insertAdjacentHTML('beforeend', `<em>${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}<br>${r.score.toLocaleString(NUM)}</em>`);
+    } else s.innerHTML = `<em class="wait">${cur ? $t`次はここ` : run ? $t`まだ` : '—'}</em>`;
+    list.append(li);
+  }
+  body.append(list);
+  // 3. 残っている子と罠
+  const uc = run ? tourUsedChars() : [], ut = run ? tourUsedTraps() : [];
+  const pool = document.createElement('div'); pool.className = 'tourpool';
+  const cl = document.createElement('div'); cl.className = 'tp-c';
+  cl.innerHTML = `<small>${$t`残っている子`}</small>`;
+  CHAR_ORDER.forEach(id => { const ch = CHARS[id], pic = ch.art && selFace(ch.art); cl.insertAdjacentHTML('beforeend', `<span class="tface${uc.includes(id) ? ' off' : ''}" title="${ch.name}">${pic ? `<img alt="" src="${pic}">` : ''}<i>${ch.name}</i></span>`); });
+  const tl = document.createElement('div'); tl.className = 'tp-t';
+  tl.innerHTML = `<small>${$t`残っている罠`}</small>`;
+  const ti = document.createElement('span'); ti.className = 'ticons';
+  TRAP_ORDER.forEach(t => { const ic = trapIconCanvas(t, 22); ic.title = TRAPS[t].name; if (ut.includes(t)) ic.classList.add('off'); ti.append(ic); });
+  tl.append(ti); pool.append(cl, tl); body.append(pool);
+  // 4. 記録とボタン
+  const total = rooms.reduce((a, r) => a + r.score, 0);
+  $('#tourInfo').textContent = $t`最高 ${(tourRec.best[c] || 0).toLocaleString(NUM)}点`;
+  const foot = $('#tourFoot'); foot.innerHTML = '';
+  const note = document.createElement('span'); note.className = 'note';
+  note.textContent = run ? $t`この夜の合計 ${total.toLocaleString(NUM)}点` + (run.miss ? $t`・やり直し ${run.miss}回` : '') : last ? $t`前の夜の合計 ${total.toLocaleString(NUM)}点・夜明けまで${tourRec.clears[c] || 0}回守った` : $t`4部屋の合計点を競う`;
+  foot.append(note);
+  if (run && run.rooms.length) {
+    const rs = document.createElement('button'); rs.type = 'button'; rs.className = 'btn sub'; rs.textContent = $t`はじめから`;
+    rs.addEventListener('click', () => { if (!rs.dataset.sure) { rs.dataset.sure = 1; rs.textContent = $t`もう一度押すとやり直す`; setTimeout(() => { delete rs.dataset.sure; if (rs.isConnected) rs.textContent = $t`はじめから`; }, 2500); return; } sfx.bad(); tourStart(c); renderTour(); });
+    foot.append(rs);
+  }
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'btn'; go.id = 'btnTourGo';
+  const nk = run ? run.rooms.length : 0;
+  go.textContent = run ? $t`${NIGHT_HOURS[nk]} ${MAPS[stageMap(tourStage(c, nk))].name}の支度へ` : last ? $t`もう一度、一夜通し` : $t`この夜をはじめる`;
+  go.disabled = !tourOpen(c);
+  go.addEventListener('click', () => { if (!tourRun || tourRun.c !== c) tourStart(c); enterTourRoom(); });
+  foot.append(go);
+}
+// 部屋の結果
+function tourResult(won) {
+  G.state = 'over'; $('#btnGo').hidden = true;
+  const T = tourRun, n = runStage, k = tourK(n), mi = stageMap(n);
+  const stars = won ? Math.max(1, 1 + (G.hpLost ? 0 : 1) + (G.bestCombo >= 8 + Math.floor(n / 5) ? 1 : 0)) : 0;
+  let done = false, total = 0, newBest = false;
+  if (T) {
+    if (won) { T.rooms.push({ char: G.char, traps: G.loadout.slice(), score: G.score, stars }); clearedBy(); } else T.miss = (T.miss || 0) + 1;
+    total = T.rooms.reduce((a, r) => a + r.score, 0);
+    done = won && T.rooms.length >= TOUR_ROOMS;
+    if (done) { newBest = total > (tourRec.best[T.c] || 0); tourRec.best[T.c] = Math.max(tourRec.best[T.c] || 0, total); tourRec.clears[T.c] = (tourRec.clears[T.c] || 0) + 1; tourRec.last[T.c] = T.rooms; tourView = T.c; tourRun = null; }
+    tourSave();
+  }
+  setKv($('#kvOver'), kvFace(won));
+  $('#kvOver').classList.toggle('joy', !!won);
+  $('#rSay').textContent = won ? (done ? CH().win : pick(CH().joy)) : CH().lose;
+  $('#rTitle').textContent = done ? $t`一夜通し　夜明けまで守り抜いた！` : won ? $t`${NIGHT_HOURS[k]} ${MAPS[mi].name}を守った！` : $t`${NIGHT_HOURS[k]} ${MAPS[mi].name}　鍵束を取られた…`;
+  $('#rWaveL').textContent = $t`評価`; $('#rWave').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '—';
+  const sec = Math.floor(G.time);
+  $('#rTime').textContent = $t`${Math.floor(sec / 60)}分${sec % 60}秒`;
+  $('#rScore').textContent = G.score.toLocaleString(NUM);
+  $('#rCombo').textContent = G.bestCombo;
+  $('#rComboBest').textContent = ''; $('#rComboBest').className = '';
+  $('#rOiuchi').textContent = $t`${G.oiuchi || 0}回`; $('#rMulti').textContent = $t`${G.multiHits || 0}回`; $('#rCrash').textContent = $t`${G.crashes || 0}回`; $('#rItems').textContent = $t`${G.itemsGot || 0}個`;
+  $('#rKills').textContent = G.kills;
+  const left = T && !done ? CHAR_ORDER.filter(id => !tourUsedChars().includes(id)).map(id => CHARS[id].name).join($t`・`) : '';
+  $('#rBest').textContent = done ? $t`4部屋の合計 ${total.toLocaleString(NUM)}点` + (newBest ? $t`　一夜通しの最高得点を更新！` : $t`　これまでの最高 ${tourRec.best[tourView].toLocaleString(NUM)}点`)
+    : won ? $t`ここまでの合計 ${total.toLocaleString(NUM)}点　次は${NIGHT_HOURS[k + 1]}の${MAPS[stageMap(tourStage(T ? T.c : 0, k + 1))].name}。残りの子: ${left}`
+    : rewindLine() + '　' + $t`この部屋だけやり直せる（子と罠も選び直せる）`;
+  $('#btnGrow').hidden = true; $('#btnRank').hidden = true;
+  G.goNext = false; G.tourWon = won;
+  $('#btnRetry').textContent = done ? $t`一夜の道順を見る` : won ? $t`次の部屋へ（${NIGHT_HOURS[k + 1]}）` : $t`この部屋をやり直す`;
+  $('#btnRetry2').hidden = false; $('#btnRetry2').textContent = $t`一夜の道順`;
+  if (bgmBuf[won ? 'dawn' : 'over']) { if (!won || bgmKey !== 'dawn') { bgmKey = null; playBgm(won ? 'dawn' : 'over'); } } else if (won) sfx.dawn(); else sfx.lose();
+  setTimeout(() => showOv('ovOver'), won ? 300 : 700);
+}
+function tourRetry() { if (G && G.tourWon === false && tourRun) { enterTourRoom(); return; } openTour(); }
 // ---------- 追加: 章の頭目（ステージ5・10・…・40）・部屋ごとの仕掛け・裏40 ----------
 // 頭目は FOES に足す（boss = 章の番号）。look は見た目に借りる侵入者、armor は弱点以外の効き、weak は弱点（hitSrc か crash・device・pit）
 Object.assign(FOES, {
@@ -6225,7 +6433,7 @@ var HARD_RULES = [
 const hardRec = () => stageRec.hard || (stageRec.hard = { open: 1, rec: {} });
 const hardOpen = () => !!(stageRec.rec && stageRec.rec[40]);
 function curRec() { return hardMode ? hardRec() : stageRec; }
-const stageLabel = n => hardMode && runMode === 'stage' ? $t`裏ステージ${n}` : $t`ステージ${n}`;
+const stageLabel = n => runMode === 'tour' ? tourShort(n) : hardMode && runMode === 'stage' ? $t`裏ステージ${n}` : $t`ステージ${n}`;
 const hardRule = n => HARD_RULES[(n - 1) % HARD_RULES.length];
 function stagesChrome() {
   if (hardMode && !hardOpen()) hardMode = false;
@@ -6399,13 +6607,16 @@ function refreshTitle() { $('#btnEndless').hidden = !endlessOpen(); $('#btnRankT
 refreshTitle();
 $('#ovTitle').classList.add('tintro'); setTimeout(() => $('#ovTitle').classList.remove('tintro'), 3200); // 起動したときだけの登場演出
 $('#btnRetry').addEventListener('click', () => {
+  if (runMode === 'tour') { tourRetry(); return; }
   if (runMode === 'edit') { openEditor(); return; }
   if (runMode === 'stage' && G.goNext) { enterStage(runStage + 1, 3); return; } // 同じ支度で確認画面へ（章のはじめならおはなしを先に）
   openSelect(); setSelStep(3); // 同じ支度で確認画面へ（変えたいときは上の段から戻る）
 });
-$('#btnRetry2').addEventListener('click', () => { if (runMode === 'stage') openStages(); else { G = makeRun('title'); showOv('ovTitle'); } });
+$('#btnRetry2').addEventListener('click', () => { if (runMode === 'tour') openTour(); else if (runMode === 'stage') openStages(); else { G = makeRun('title'); showOv('ovTitle'); } });
 $('#btnStage').addEventListener('click', () => { audio(); if (!storySeen.intro1 && STORY_AUTO) startIntro0(); else openStages(); }); // はじめてなら導入のおはなしから
 $('#btnStagesBack').addEventListener('click', () => showOv('ovTitle'));
+$('#btnTour').addEventListener('click', openTour);
+$('#btnTourBack').addEventListener('click', openStages);
 $('#btnGrow').addEventListener('click', () => openGrow('ovOver'));
 $('#btnStagesGrow').addEventListener('click', () => openGrow('ovStages'));
 const closeGrow = () => { if (growBack === 'ovStages') renderStages(); showOv(growBack || 'ovTitle'); };
@@ -6415,15 +6626,15 @@ $('#btnGrowReset').addEventListener('click', () => { growth.up = {}; saveGrowth(
 $('#btnAch').addEventListener('click', () => { renderAch(); showOv('ovAch'); });
 $('#btnAchBack').addEventListener('click', () => showOv('ovTitle'));
 $('#btnRetry').textContent = $t`支度をして、もう一度`;
-$('#btnBegin').addEventListener('click', () => { if (sel.traps.length === 4) startRun(); });
+$('#btnBegin').addEventListener('click', () => { if (sel.traps.length === trapNeed()) startRun(sel.char, sel.traps, runMode === 'tour'); });
 $('#btnNext1').addEventListener('click', () => { audio(); setSelStep(2); });
-$('#btnNext2').addEventListener('click', () => { if (sel.traps.length === 4) { audio(); setSelStep(3); } });
+$('#btnNext2').addEventListener('click', () => { if (sel.traps.length === trapNeed()) { audio(); setSelStep(3); } });
 $('#btnBack2').addEventListener('click', () => setSelStep(1));
 $('#charDlgClose').addEventListener('click', closeCharDlg);
 $('#btnComic').addEventListener('click', () => openComic());
 $('#btnComic').hidden = !COMIC_ON;
 $('#charDlg').addEventListener('click', e => { if (e.target === e.currentTarget) closeCharDlg(); }); // 小窓の外を押すと閉じる
-$('#btnBack1').addEventListener('click', () => { if (runMode === 'stage') openStages(); else if (runMode === 'edit') openEditor(); else if (runMode === 'training') openTrain(); else showOv('ovTitle'); });
+$('#btnBack1').addEventListener('click', () => { if (runMode === 'tour') openTour(); else if (runMode === 'stage') openStages(); else if (runMode === 'edit') openEditor(); else if (runMode === 'training') openTrain(); else showOv('ovTitle'); });
 addEventListener('keydown', e => { // 支度画面は Escape で前の段へ
   if (e.code !== 'Escape' || $('#ovSelect').hidden || !$('#ovHelp').hidden) return;
   e.preventDefault(); if (!$('#charDlg').hidden) closeCharDlg(); else if (selStep > 1) setSelStep(selStep - 1); else $('#btnBack1').click();
