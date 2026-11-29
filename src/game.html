@@ -1392,17 +1392,18 @@ const TRAPS = {
   bear:   { name:$t`トラバサミ`, cost:20, cd:4, desc:$t`挟んで2秒ほど足止め。抜け出すと前へ1歩よろける` },
   spring: { name:$t`跳ね床`,     cost:20, cd:3, desc:$t`矢印の向きへ3マス飛ばす（重装兵は2マス）`, dir:true },
   rock:   { name:$t`落石`,       cost:35, cd:5, desc:$t`少し遅れて真上から大ダメージ。当たると1歩後ずさる` },
-  fire:   { name:$t`火柱`,       cost:40, cd:6, desc:$t`十字の5マスを焼く。踏んだ侵入者は1歩前へ、周りは外へ飛びのく` },
+  fire:   { name:$t`火柱`,       cost:40, cd:6, desc:$t`十字の5マスを焼く。踏んだ侵入者は1歩前へ、周りは外へ飛びのく。炎が届いた火薬樽に火がつく` },
   ice:    { name:$t`氷床`,       cost:20, cd:4, desc:$t`踏んだ侵入者が、進んでいた向きへ滑る。壁か、途中にある罠まで滑って、その罠にかかる` },
   warp:   { name:$t`送り返しの陣`, cost:20, cd:7, desc:$t`踏んだ侵入者を、入ってきた扉まで送り返す。扉の前で止まったあと、館の中へ1歩よろけ出る` },
   blade:  { name:$t`振り子刃`,   cost:35, cd:5, desc:$t`矢印の向きへ4マスを一直線に斬り、1マス押し出す`, dir:true },
-  bell:   { name:$t`誘いの鈴`,   cost:20, cd:10, desc:$t`鳴ると侵入者がしばらく鈴へ向かう` },
+  bell:   { name:$t`誘いの鈴`,   cost:20, cd:10, desc:$t`踏むと、矢印の先（4マス先まで）で鈴が鳴る。侵入者はしばらく鳴った場所へ向かう。踏ませる所と集める所を分けられる`, dir:true },
   caltrop: { name:$t`まきびし`, cost:10, cd:2, desc:$t`侵入者の足もとにも直接置ける。置いた瞬間に刺さり、痛くて足が止まり、3秒ほど歩みが遅くなる。安くてすぐ置ける`, direct:true },
   vortex: { name:$t`つむじ風の陣`, cost:25, cd:6, desc:$t`踏まれると周り5マスの侵入者を陣の上まで吸い寄せ、少しのあいだ目を回させる。集めたところに火柱や落石を` },
   cage:   { name:$t`捕獲の檻`, cost:25, cd:8, desc:$t`踏んだ侵入者を4秒閉じ込める（ダメージなし）。閉じ込めている間は連続が途切れない。檻の侵入者に、飛ばした侵入者や振り子刃を当てると、檻ごと転がって「大玉突き」になる。檻が開くと前へ1歩転がり出る` },
-  keg:    { name:$t`火薬樽`, cost:30, cd:7, desc:$t`踏まれて0.8秒あとに爆発し、周り3x3を2マス吹き飛ばす（踏んだ侵入者は前へ）。踏んだ侵入者は樽につまずいて足が止まる。逃げる子も巻き込まれると体力が減る`, delay:.8 },
+  keg:    { name:$t`火薬樽`, cost:30, cd:7, desc:$t`踏まれて0.8秒あとに爆発し、周り3x3を2マス吹き飛ばす（踏んだ侵入者は前へ）。踏んだ侵入者は樽につまずいて足が止まる。爆風は周りの火薬樽に誘爆し、倒れた侵入者も吹き飛ばして別の侵入者にぶつける。逃げる子も巻き込まれると体力が減る`, delay:.8 },
+  mirror: { name:$t`さかさ鏡`, cost:15, cd:6, desc:$t`ダメージはないが、踏んだ侵入者は4秒のあいだ向きがさかさまになり、逃げる子から遠ざかる。来た道を戻って後ろの罠をもう一度踏み、後ろの侵入者と鉢合わせしてぶつかる` },
 };
-const TRAP_ORDER = ['bear','spring','rock','fire','ice','warp','blade','bell','caltrop','vortex','keg','cage'];
+const TRAP_ORDER = ['bear','spring','rock','fire','ice','warp','blade','bell','caltrop','vortex','keg','cage','mirror'];
 const DEFAULT_LOADOUT = ['bear','spring','rock','fire'];
 // 逃げる子。数値は自動ボットで全員の到達夜・得点が近くなるように調整した
 const CHARS = {
@@ -1435,7 +1436,7 @@ const CHAR_ORDER = ['lily','mina','noel','cecil'];
 // 新しい絵柄（Nano Banana の絵を tools/import_v2.py で取り込んだもの）。ビルドで data URI に埋め込む。絵の無い子は今までどおりキャンバスで描く
 const ART = { portrait_lily: '../art/bust/portrait_lily.webp', portrait_mina: '../art/bust/portrait_mina.webp', portrait_noel: '../art/bust/portrait_noel.webp',
   fx_warp: '../art/fx/warp.png', fx_soul: '../art/fx/soul.png',
-  icon_bear: '../art/icons/bear.png', icon_spring: '../art/icons/spring.png', icon_rock: '../art/icons/rock.png', icon_fire: '../art/icons/fire.png', icon_ice: '../art/icons/ice.png', icon_warp: '../art/icons/warp.png', icon_blade: '../art/icons/blade.png', icon_bell: '../art/icons/bell.png', icon_caltrop: '../art/icons/caltrop.png', icon_vortex: '../art/icons/vortex.png', icon_keg: '../art/icons/keg.png', icon_cage: '../art/icons/cage.png',
+  icon_bear: '../art/icons/bear.png', icon_spring: '../art/icons/spring.png', icon_rock: '../art/icons/rock.png', icon_fire: '../art/icons/fire.png', icon_ice: '../art/icons/ice.png', icon_warp: '../art/icons/warp.png', icon_blade: '../art/icons/blade.png', icon_bell: '../art/icons/bell.png', icon_caltrop: '../art/icons/caltrop.png', icon_vortex: '../art/icons/vortex.png', icon_keg: '../art/icons/keg.png', icon_cage: '../art/icons/cage.png', icon_mirror: '../art/icons/mirror.png',
   fx_bell: '../art/fx/bell.png', fx_caltrop: '../art/fx/caltrop.png', fx_vortex: '../art/fx/vortex.png', fx_slash: '../art/fx/slash.png', fx_spear: '../art/fx/spear.png', fx_spike: '../art/fx/spike.png', fx_pit: '../art/fx/pit.png', fx_chandelier: '../art/fx/chandelier.png', fx_bomb: '../art/fx/bomb.png', fx_hurt: '../art/fx/hurt.png', fx_keys: '../art/fx/keys.png', fx_mana: '../art/fx/mana.png',
   portrait_lily_teary: '../art/bust/portrait_lily_teary.webp', portrait_mina_teary: '../art/bust/portrait_mina_teary.webp', portrait_noel_teary: '../art/bust/portrait_noel_teary.webp', portrait_cecil_teary: '../art/bust/portrait_cecil_teary.webp',
   comic_1: '../art/comic/page01.webp', comic_2: '../art/comic/page02.webp', comic_3: '../art/comic/page03.webp',
@@ -1591,6 +1592,8 @@ const LESSONS = [
     text: $t`誘いの鈴で侵入者を集め、その列に向けて跳ね床で飛ばす。ぶつけられた方も飛んで、次の罠へ。` },
   { id: 'keg', short: $t`爆発を3回`, name: $t`火薬樽で先回り`, goal: $t`火薬樽の爆発を3回当てる`, kind: 'kegHits', n: 3, traps: ['keg', 'bear', 'ice', 'caltrop'], keep: 4,
     text: $t`火薬樽は踏まれて0.8秒後に爆発する。踏んだ侵入者はつまずいて止まるので、侵入者が列になって来る通路に置こう。` },
+  { id: 'boom', short: $t`誘爆を2回`, name: $t`巻き込んでドーン！`, goal: $t`火薬樽を誘爆させる（爆風や火柱で別の火薬樽に火をつける）を2回`, kind: 'chainBlasts', n: 2, traps: ['keg', 'fire', 'bell', 'bear'], keep: 5,
+    text: $t`火薬樽を2つ並べて置くと、片方の爆風でもう片方も爆発する（誘爆）。火柱の炎が届く所の火薬樽にも火がつく。倒した侵入者も爆風で吹き飛んで、ほかの侵入者にぶつかる。` },
 ];
 let lesson = null, lessonDoneRec = {};
 try { lessonDoneRec = JSON.parse(localStorage.getItem('trapoflily-lessons') || '{}') || {}; } catch (e) {}
@@ -1686,7 +1689,7 @@ try { const v = JSON.parse(localStorage.getItem('trapoflily-endless') || 'null')
 const endlessOpen = () => !!(stageRec.rec && stageRec.rec[40]);
 // ---------- ランキング（無限の夜の得点を Steam のリーダーボードに送る。Steam 版だけ） ----------
 // 名前は Steam の名前。得点のほかに、最大連続・逃げる子・罠ごとの作動回数などを「詳細」として一緒に送り、調整に使う
-const RANK_LAYOUT = 1; // details の並びの版。並びを変えたら上げる（steam/leaderboard.md に並びを書いてある）
+const RANK_LAYOUT = 2; // details の並びの版。並びを変えたら上げる（steam/leaderboard.md に並びを書いてある）
 const rankOn = () => !!(host && host.steam && host.board);
 let rankPending = null, rankBack = 'ovTitle', rankKind = 'global';
 function rankDetails() { // [版, 最大連続, 逃げる子, 撃退, 奈落, 玉突き, 連鎖, ダブルヒット, 秒, 持っていった罠(ビット), 罠ごとの作動回数 × TRAP_ORDER]
@@ -2289,7 +2292,7 @@ function placeTrap(x, y, type) {
   if (def.direct && under && !old && rmCd <= 0) { G.traps.get(key).cd = 0; triggerAt(x, y, under, false); G.directHits = (G.directHits || 0) + 1; } // 足もとに直接置いたら、すぐ刺さる（撤去したばかりの場所は再装填を待つ）
   sfx.place();
   if (!G.placed) G.placed = {};
-  const firstTip = { caltrop: $t`まきびし: 侵入者の足もとに直接置ける。置いた瞬間に刺さる`, vortex: $t`つむじ風の陣: 踏まれると周りの侵入者を吸い寄せる。吸い寄せる先に罠を`, bell: $t`誘いの鈴: 踏まれると侵入者が鈴に集まる。周りに罠を置こう`, ice: $t`氷床: 踏んだ侵入者は進んでいた向きへ壁まで滑る`, warp: $t`送り返しの陣: 踏んだ侵入者を入ってきた扉へ戻す`, spring: $t`跳ね床: 置くとき向けたい方向へフリック（ドラッグ）。飛ぶ先に罠か奈落を`, blade: $t`振り子刃: 置くとき斬りたい方向へフリック（ドラッグ）` };
+  const firstTip = { caltrop: $t`まきびし: 侵入者の足もとに直接置ける。置いた瞬間に刺さる`, vortex: $t`つむじ風の陣: 踏まれると周りの侵入者を吸い寄せる。吸い寄せる先に罠を`, bell: $t`誘いの鈴: 置くとき鳴らしたい方向へフリック。踏まれると矢印の先で鳴り、侵入者がそこへ集まる`, mirror: $t`さかさ鏡: 踏んだ侵入者が4秒さかさまに歩く。後ろの罠や侵入者にぶつけよう`, ice: $t`氷床: 踏んだ侵入者は進んでいた向きへ壁まで滑る`, warp: $t`送り返しの陣: 踏んだ侵入者を入ってきた扉へ戻す`, spring: $t`跳ね床: 置くとき向けたい方向へフリック（ドラッグ）。飛ぶ先に罠か奈落を`, blade: $t`振り子刃: 置くとき斬りたい方向へフリック（ドラッグ）` };
   if (firstTip[type] && !G.placed[type]) say(firstTip[type], 3.5);
   G.placed[type] = true;
 }
@@ -2652,12 +2655,28 @@ function multiHit(list) {
 function foeCrash(f, g, fl) {
   const dir = DIRS.findIndex(([dx, dy]) => dx === Math.sign(Math.round(fl.tx - fl.fx)) && dy === Math.sign(Math.round(fl.ty - fl.fy)));
   if (dir < 0) return;
+  if ((g.crashBy === f || f.crashBy === g) && G.time - (g.crashT ?? -9) < 1.2) return; // 同じ2体が追い越し合って何度もぶつかるのを防ぐ
+  f.crashBy = g; g.crashBy = f; f.crashT = g.crashT = G.time;
   trapSuccess(); G.score += 200 * Math.min(10, Math.max(1, G.combo)); G.crashes = (G.crashes || 0) + 1; G.nightCrash = (G.nightCrash || 0) + 1; if (G.nightCrash >= 5) achieve('crash');
   const big = f.caged > 0 || g.caged > 0; // 檻が絡むと大玉突き
   addText(g.x, g.y - 1.3, big ? $t`大玉突き！` : $t`玉突き！`, '#ffb38a', big ? 24 : 20); G.shake = Math.max(G.shake, big ? 8 : 5); sfx.crash();
   burst(g.x, g.y, '#ffd9a0', big ? 20 : 12, 140); if (big) G.score += 300 * Math.min(10, Math.max(1, G.combo));
+  const depth = (fl.depth || 0) + 1; // 何体目の玉突きか（飛ばされた方がさらに別の侵入者にぶつかると増える）
+  if (depth >= 2) { // 玉突きの連なり: ぶつけられた方がまた別の侵入者にぶつかった
+    G.score += 150 * depth * Math.min(10, Math.max(1, G.combo)); G.crashChain = Math.max(G.crashChain || 0, depth + 1);
+    addText(g.x, g.y - 2, $t`${depth + 1}連玉突き！`, '#ffd06a', 20 + Math.min(10, depth * 3)); G.shake = Math.max(G.shake, 6 + depth); burst(g.x, g.y, '#ffd06a', 10 + depth * 4, 160);
+  }
   G.hitTag = 'crash'; hitFoe(g, big ? 26 : 12); hitFoe(f, 6); G.hitTag = null;
-  if (!g.dead) shove(g, dir, 2);
+  if (!g.dead) shove(g, dir, 2, { body: true, depth }); // 倒れている侵入者も弾き飛ばされて、次の侵入者や罠を巻き込む
+}
+// さかさまの侵入者が、ほかの侵入者と鉢合わせしてぶつかる（どちらもよろけて止まる。連続に数える）
+function foeBump(f, g) {
+  f.bumpT = G.time; g.bumpT = G.time; (f.bumped ||= []).push(g); // 1回の鏡で同じ相手とは1度だけ
+  trapSuccess(); G.bumps = (G.bumps || 0) + 1; G.score += 120 * Math.min(10, Math.max(1, G.combo));
+  addText((f.x + g.x) / 2, (f.y + g.y) / 2 - 1.2, $t`鉢合わせ！`, '#cfe6f5', 19); G.shake = Math.max(G.shake, 4); sfx.crash();
+  burst((f.x + g.x) / 2, (f.y + g.y) / 2, '#cfe6f5', 12, 120);
+  hitFoe(f, 8); hitFoe(g, 8);
+  for (const o of [f, g]) if (!o.dead && !(o.down > 0)) { o.stun = Math.max(o.stun, .9 * FOES[o.type].stunMul); o.moving = false; o.prog = 0; o.x = o.tx; o.y = o.ty; o.dizzy = .9; }
 }
 // 爆風で飛ばす向き: 真ん中なら進んでいた向き、斜めなら床が続く方（どちらも続けば遠い方の軸）
 function blastDir(g, x, y) {
@@ -2671,8 +2690,9 @@ function blastDir(g, x, y) {
   return Math.random() < .5 ? h : v;
 }
 // 罠に当たった侵入者をよろけさせて n マス動かす。着地したマスの罠も連鎖で発動し、奈落なら落ちる
-function shove(f, dir, n = 1) {
-  if (f.dead || f.down > 0 || f.fly || dir == null || !DIRS[dir]) return; // 倒れた侵入者はその場から動かない
+function shove(f, dir, n = 1, o = {}) {
+  if (f.dead || f.fly || dir == null || !DIRS[dir]) return;
+  if (f.down > 0 && !o.body) return; // 倒れた侵入者は、爆風と玉突きでだけ飛ぶ（ほかではその場から動かない）
   if (f.caged > 0) n += 2; // 檻ごと転がる
   const [dx, dy] = DIRS[dir]; let cx = Math.round(f.x), cy = Math.round(f.y), k = 0, fall = false;
   while (k < n) {
@@ -2682,13 +2702,14 @@ function shove(f, dir, n = 1) {
   }
   if (!k) return;
   f.moving = false; f.stun = 0; f.lurch = null; f.lastDir = dir;
-  f.fly = { fx: f.x, fy: f.y, tx: cx, ty: cy, t: 0, dur: .14 + .06 * k, slam: false, fall, hop: true };
+  f.fly = { fx: f.x, fy: f.y, tx: cx, ty: cy, t: 0, dur: .14 + .06 * k, slam: false, fall, hop: !o.body || !(f.down > 0), depth: o.depth || 0, body: f.down > 0 };
 }
 // 少しあとに実行する（盤面の時間で数えるので、一時停止中は止まる）
 function later(t, fn) { G.later.push({ t, fn }); }
 function triggerAt(x, y, f, chained) {
   const tr = G.traps.get(x + ',' + y);
   if (!tr || tr.cd > 0 || f.dead) return;
+  if (f.down > 0 && (tr.type === 'fusion' ? tr.parts : [tr.type]).some(t => t === 'cage' || t === 'warp' || t === 'bell' || t === 'mirror')) return; // 倒れた体では動かない罠
   tr.cdMax = tr.cd = tr.type === 'fusion' ? Math.max(trapCd(tr.parts[0]), trapCd(tr.parts[1])) * 1.15 : trapCd(tr.type); tr.anim = .35;
   if (chained) {
     G.score += 50 * Math.max(1, G.combo); G.chains = (G.chains || 0) + 1; addText(x, y - 1.1, $t`連鎖！`, '#f1d98e', 22);
@@ -2724,23 +2745,43 @@ function hurtHero(line) {
   if (G.hp <= 0) { gameOver(); return true; }
   return false;
 }
+// 爆風や火柱が、まだ作動していない火薬樽（合成の火薬樽も）に火をつける。lv は何発目の爆発か
+// 誘いの鈴が鳴る場所: 矢印の向きに4マス先まで（壁の手前で止まる）
+function bellSpot(x, y, dir) {
+  const [dx, dy] = DIRS[dir ?? 1] || DIRS[1]; let cx = x, cy = y;
+  for (let i = 0; i < 4 && isFloor(cx + dx, cy + dy); i++) { cx += dx; cy += dy; }
+  return [cx, cy];
+}
+function igniteKeg(x, y, delay, lv) {
+  const tr = G.traps.get(x + ',' + y);
+  if (!tr || tr.cd > 0 || !(tr.type === 'keg' || (tr.type === 'fusion' && tr.parts.includes('keg')))) return false;
+  tr.cdMax = tr.cd = tr.type === 'fusion' ? Math.max(trapCd(tr.parts[0]), trapCd(tr.parts[1])) * 1.15 : trapCd('keg'); tr.anim = .35;
+  if (tr.free) G.traps.delete(x + ',' + y);
+  G.chainBlasts = (G.chainBlasts || 0) + 1; G.score += 120 * lv * Math.min(10, Math.max(1, G.combo));
+  addText(x, y - 1.2, lv >= 3 ? $t`${lv}連爆！` : $t`誘爆！`, '#ffb35a', 18 + Math.min(10, lv * 2));
+  const src = G.hitSrc, mul = G.hitMul; G.igniteDelay = delay; G.igniteLv = lv; // 呼んだ側の罠の倍率を残す
+  try { fireTrap(tr, 'keg', x, y, null, tr.type === 'fusion' ? 1.3 : 1); } finally { G.igniteDelay = 0; G.igniteLv = 0; G.hitSrc = src; G.hitMul = mul; }
+  return true;
+}
 function fireTrapBody(tr, ty, x, y, f) {
   const fav = isFav(ty);
   G.fired ||= {}; G.fired[ty] = (G.fired[ty] || 0) + 1; masteryAdd(ty); // 罠ごとの作動回数（ランキングと一緒に送って、調整に使う）
   if (fav && G.time - (tr.favT ?? -99) > 6) { tr.favT = G.time; favText(x, y); }
   if (ty === 'keg') { // 火薬樽: 導火線が燃えてから爆発
-    sfx.place(); G.fx.push({ type: 'fuse', x, y, t: 0, dur: TRAPS.keg.delay });
+    const delay = G.igniteDelay || TRAPS.keg.delay, lv = G.igniteLv || 1; // 誘爆・引火のときは導火線が短い
+    sfx.place(); G.fx.push({ type: 'fuse', x, y, t: 0, dur: delay });
     if (f && !f.dead && !(f.down > 0) && !f.fly) { f.stun = Math.max(f.stun, (TRAPS.keg.delay + .15) * FOES[f.type].stunMul); f.moving = false; } // 樽につまずく addText(x, y - 1, $t`ジジ…`, '#ffb35a', 14);
     const mul = G.hitMul;
-    later(TRAPS.keg.delay, () => {
+    later(delay, () => {
       G.hitSrc = 'keg'; G.hitMul = mul;
       try {
-        sfx.bomb(); spr('bomb', x, y, .7, 2.4); G.shake = Math.max(G.shake, 8); burst(x, y, '#ffb35a', 22, 180);
+        sfx.bomb(); spr('bomb', x, y, .7, 2.4 + .3 * Math.min(3, lv - 1)); G.shake = Math.max(G.shake, 8 + 2 * Math.min(3, lv - 1)); burst(x, y, '#ffb35a', 22 + 8 * Math.min(3, lv - 1), 180);
         const hits = G.foes.filter(g => !g.dead && g.z <= 6 && Math.max(Math.abs(g.x - x), Math.abs(g.y - y)) <= 1.4);
         if (hits.length) { trapSuccess(); multiHit(hits); G.kegHits = (G.kegHits || 0) + 1; } else addText(x, y - .5, $t`外れた`, '#a99cb0', 15);
         const h = G.hero; // 爆風は逃げる子も巻き込む
         if (G.state === 'play' && h.inv <= 0 && runMode !== 'training' && Math.max(Math.abs(h.x - x), Math.abs(h.y - y)) <= 1.4) { addText(h.x, h.y - 1.7, $t`爆風！`, '#ffb35a', 18); if (hurtHero($t`けほっ……！`)) return; }
-        for (const g of hits) { hitFoe(g, 45); if (!g.dead) shove(g, blastDir(g, x, y), 2); }
+        for (const g of hits) { const body = g.down > 0; hitFoe(g, 45); if (!g.dead) shove(g, blastDir(g, x, y), body || g.down > 0 ? 3 : 2, { body: true }); } // 倒した侵入者も吹き飛んで、ほかの侵入者や罠を巻き込む
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) igniteKeg(x + dx, y + dy, .25, lv + 1); // 周りの火薬樽に誘爆
       } finally { G.hitSrc = null; G.hitMul = 1; }
     });
     return;
@@ -2750,7 +2791,7 @@ function fireTrapBody(tr, ty, x, y, f) {
     if (!f.dead) { f.stun = Math.max(f.stun, 2.2 * FOES[f.type].stunMul); tr.snap = f.stun; f.lurch = f.lastDir; }
   } else if (ty === 'spring') {
     sfx.spring(); spr('spring', x, y, .5, 1, -8); trapSuccess(); hitFoe(f, 6);
-    if (f.dead || f.down > 0) return;
+    if (f.dead) return; // 倒れた侵入者も飛ぶ（玉突きの弾になる）
     const [dx, dy] = DIRS[tr.dir]; let cx = x, cy = y, steps = 0, slam = false;
     let fall = false;
     while (steps < FOES[f.type].push + (f.caged > 0 ? 2 : 0)) { // 檻ごとなら遠くまで転がる
@@ -2760,7 +2801,7 @@ function fireTrapBody(tr, ty, x, y, f) {
     }
     f.moving = false; f.stun = 0;
     f.lastDir = tr.dir;
-    f.fly = { fx: x, fy: y, tx: cx, ty: cy, t: 0, dur: .16 + .07 * Math.max(1, steps), slam, fall };
+    f.fly = { fx: x, fy: y, tx: cx, ty: cy, t: 0, dur: .16 + .07 * Math.max(1, steps), slam, fall, body: f.down > 0 };
   } else if (ty === 'rock') {
     G.fx.push({ type: 'rock', x, y, t: 0, dur: .3, boom: fav, mul: G.hitMul });
     f.stun = Math.max(f.stun, .45); // 物音に気づいて見上げる
@@ -2776,6 +2817,7 @@ function fireTrapBody(tr, ty, x, y, f) {
       const gx = Math.round(g.x), gy = Math.round(g.y);
       shove(g, gx === x && gy === y ? g.lastDir : DIRS.findIndex(([dx, dy]) => dx === Math.sign(gx - x) && dy === Math.sign(gy - y)));
     }
+    for (const [a, b] of tiles) igniteKeg(a, b, .35, 2); // 炎が届いた火薬樽に引火
   } else if (ty === 'ice') { // 進んでいた向きのまま、壁か奈落まで滑る
     sfx.ice(); spr('ice', x, y, .6);
     trapSuccess(); hitFoe(f, 8); burst(x, y, '#bfe6f2', 14, 110);
@@ -2818,12 +2860,17 @@ function fireTrapBody(tr, ty, x, y, f) {
     later(CAGE_FALL, () => { sfx.cage(); G.shake = Math.max(G.shake, 5); burst(x, y, '#cfcbd8', 18, 140); burst(x, y, '#8c857e', 10, 70); G.fx.push({ type: 'cagering', x, y, t: 0, dur: .45 }); });
     f.caged = 4; f.stun = Math.max(f.stun, 4); f.moving = false; f.lurch = f.lastDir ?? null; G.captures = (G.captures || 0) + 1;
     addText(x, y - 1.1, $t`捕獲！`, '#e8e4f4', 18);
-  } else if (ty === 'bell') {
-    sfx.handbell(); spr('bell', x, y, .7, 1.4);
+  } else if (ty === 'bell') { // 踏んだ場所ではなく、矢印の先で鳴る（スイッチと鳴る場所が別）
+    const [bx, by] = bellSpot(x, y, tr.dir);
+    sfx.handbell(); spr('bell', bx, by, .7, 1.4);
     trapSuccess();
-    G.lure = { x, y, t: 3 };
-    for (const g of G.foes) if (!g.dead && !g.fly && Math.abs(g.x - x) + Math.abs(g.y - y) <= 4) g.stun = Math.max(g.stun, .3 * FOES[g.type].stunMul); // 音に気を取られる
-    addText(x, y - 1, $t`鈴の音`, '#f1d98e', 16);
+    G.lure = { x: bx, y: by, t: 3 };
+    if (bx !== x || by !== y) G.fx.push({ type: 'link', x0: x, y0: y, x: bx, y: by, t: 0, dur: .55 });
+    for (const g of G.foes) if (!g.dead && !g.fly && Math.abs(g.x - bx) + Math.abs(g.y - by) <= 4) g.stun = Math.max(g.stun, .3 * FOES[g.type].stunMul); // 音に気を取られる
+    addText(bx, by - 1, $t`鈴の音`, '#f1d98e', 16);
+  } else if (ty === 'mirror') { // さかさ鏡: ダメージなし。しばらく逃げる子から遠ざかる
+    sfx.warp(); trapSuccess(); burst(x, y, '#cfe6f5', 16, 120); G.fx.push({ type: 'warp', x, y, t: 0, dur: .45 });
+    if (!f.dead && !(f.down > 0)) { f.rev = 4 * (mBranch('mirror', 'rev') || 1); f.bumped = []; f.moving = false; f.stun = Math.max(f.stun, .25); f.bumpT = -9; addText(x, y - 1, $t`さかさま！`, '#cfe6f5', 17); }
   } else if (ty === 'caltrop') { // 弱いが安くてすぐ置ける
     sfx.caltrop(); spr('caltrop', x, y, .45);
     trapSuccess(); hitFoe(f, 12); burst(x, y, '#c9c3b5', 10, 90);
@@ -3076,6 +3123,11 @@ function updateFoe(f, dt) {
   if (f.caged > 0) f.caged -= dt;
   if (f.cageIn > 0) f.cageIn -= dt;
   if (f.dizzy > 0) f.dizzy -= dt;
+  if (f.rev > 0) f.rev -= dt;
+  if (f.rev > 0 && !f.fly && !(f.down > 0) && G.time - (f.bumpT ?? -9) > .8) { // さかさまに歩いて、ほかの侵入者とぶつかる
+    const g = G.foes.find(o => o !== f && !o.dead && !(o.down > 0) && !o.fly && G.time - (o.bumpT ?? -9) > .8 && !(f.bumped && f.bumped.includes(o)) && Math.abs(o.x - f.x) + Math.abs(o.y - f.y) < .8);
+    if (g) { foeBump(f, g); return; }
+  }
   if (f.drink > 0) f.drink -= dt;
   if (f.poison > 0) {
     f.poison -= dt; f.ptick -= dt;
@@ -3137,11 +3189,18 @@ function updateFoe(f, dt) {
   const here = G.field[f.tx + f.ty * COLS]; let bestD = -1, bd = here < 0 ? 9999 : here;
   const gp = G.guide && G.guide.i <= 4 && G.guide.path, gk = gp ? gp.findIndex(([a, b]) => a === f.tx && b === f.ty) : -1; // チュートリアル中は決めた道を通る
   if (gk >= 0 && gk < gp.length - 1) { const [nx, ny] = gp[gk + 1]; bestD = DIRS.findIndex(([dx, dy]) => dx === nx - f.tx && dy === ny - f.ty); bd = -1; }
+  const rev = f.rev > 0 && bd >= 0; let rv = -1; // さかさ鏡: いちばん遠ざかるマスへ
   for (const d of bd < 0 ? [] : shuffled()) {
     const x = f.tx + DIRS[d][0], y = f.ty + DIRS[d][1];
     if (!foeWalk(x, y)) continue;
     const v = G.field[x + y * COLS];
+    if (rev) { const w = (G.runField || G.field)[x + y * COLS]; if (w >= 0 && w > rv) { rv = w; bestD = d; } continue; }
     if (v >= 0 && v < bd) { bd = v; bestD = d; }
+  }
+  if (rev && bestD >= 0 && G.time - (f.bumpT ?? -9) > .8) { // 前から来る侵入者と鉢合わせ
+    const nx = f.tx + DIRS[bestD][0], ny = f.ty + DIRS[bestD][1];
+    const g = G.foes.find(o => o !== f && !o.dead && !(o.down > 0) && !o.fly && ((Math.round(o.x) === nx && Math.round(o.y) === ny) || (o.moving && o.nx === nx && o.ny === ny)));
+    if (g && !(f.bumped && f.bumped.includes(g))) { foeBump(f, g); return; }
   }
   if (bestD >= 0) {
     f.nx = f.tx + DIRS[bestD][0]; f.ny = f.ty + DIRS[bestD][1]; f.moving = true; f.prog = 0;
@@ -3159,6 +3218,7 @@ function update(dt) {
   updateItems(dt);
   const h = G.hero;
   G.field = G.lure ? bfs(G.lure.x, G.lure.y, foeWalk) : bfs(Math.round(h.x), Math.round(h.y), foeWalk); // 鈴が鳴っている間は鈴へ向かう
+  G.runField = G.lure && G.foes.some(f => f.rev > 0) ? bfs(Math.round(h.x), Math.round(h.y), foeWalk) : G.field; // さかさ鏡は鈴が鳴っていても逃げる子から遠ざかる
 
   if (G.phase > 0 && G.clearT < 0 && G.spawnQueue.length) {
     G.spawnT -= dt;
@@ -3179,6 +3239,7 @@ function update(dt) {
       const hits = G.foes.filter(f => !f.dead && f.z <= 6 && Math.max(Math.abs(f.x - fx.x), Math.abs(f.y - fx.y)) <= 1.2);
       if (hits.length) { trapSuccess(); multiHit(hits); G.deviceHits = (G.deviceHits || 0) + 1; } else addText(fx.x, fx.y - .5, $t`外れた`, '#a99cb0', 15);
       G.hitTag = 'device'; for (const f of hits) { hitFoe(f, 35); if (!f.dead) f.stun = Math.max(f.stun, 1 * FOES[f.type].stunMul); } G.hitTag = null;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) igniteKeg(fx.x + dx, fx.y + dy, .25, 2); // 落ちたシャンデリアの火が火薬樽に移る
     }
     if (fx.type === 'rock' && !fx.done && fx.t >= fx.dur) {
       G.hitSrc = 'rock'; G.hitMul = fx.mul || 1;
@@ -3190,6 +3251,7 @@ function update(dt) {
       for (const f of hits) { hitFoe(f, fx.boom ? 45 : 30); if (!f.dead) { f.stun = Math.max(f.stun, .8 * FOES[f.type].stunMul); f.lurch = ((f.lastDir ?? 1) + 2) % 4; } }
       for (const f of near) { hitFoe(f, 22); if (!f.dead) f.stun = Math.max(f.stun, .5 * FOES[f.type].stunMul); }
       G.hitSrc = null; G.hitMul = 1;
+      if (fx.boom) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) igniteKeg(fx.x + dx, fx.y + dy, .25, 2); // セシルの爆薬仕込みも誘爆する
     }
   }
   G.fx = G.fx.filter(fx => fx.t < fx.dur + .4);
@@ -3314,6 +3376,13 @@ function drawTrapIcon(c, type, cx, cy, s, dir, t, closed) {
     c.fillStyle = '#7d5f22'; c.fillRect(-13, 6, 26, 3.5);
     c.fillStyle = '#f1d98e'; c.beginPath(); c.arc(0, 12, 2.6, 0, 7); c.fill();
     c.fillStyle = '#7d5f22'; c.fillRect(-1.5, -17, 3, 4);
+    if (dir != null) { c.rotate(dir * Math.PI / 2); c.fillStyle = '#f1d98e'; c.beginPath(); c.moveTo(0, -24); c.lineTo(6, -17); c.lineTo(-6, -17); c.closePath(); c.fill(); } // 鳴る場所の向き
+  } else if (type === 'mirror') { // さかさ鏡（金の枠の手鏡）
+    c.fillStyle = '#7d5f22'; c.fillRect(-3, 8, 6, 10); c.fillStyle = '#c9a24a'; c.fillRect(-2, 8, 4, 10);
+    c.fillStyle = '#c9a24a'; c.beginPath(); c.ellipse(0, -3, 11, 13, 0, 0, 7); c.fill();
+    c.fillStyle = '#6e96ba'; c.beginPath(); c.ellipse(0, -3, 8.5, 10.5, 0, 0, 7); c.fill();
+    c.fillStyle = '#a9cde4'; c.beginPath(); c.ellipse(-3, -7, 3, 5, -.4, 0, 7); c.fill();
+    c.strokeStyle = '#eef6fb'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-5, -3); c.lineTo(5, -3); c.moveTo(-2, -6); c.lineTo(-5, -3); c.lineTo(-2, 0); c.moveTo(2, -6); c.lineTo(5, -3); c.lineTo(2, 0); c.stroke();
   } else if (type === 'caltrop') {
     for (const [ox, oy] of [[-7, -5], [6, -6], [-4, 6], [7, 5], [0, 0]]) {
       c.fillStyle = '#8e857b'; c.beginPath(); c.moveTo(ox, oy - 5); c.lineTo(ox + 4.5, oy + 3); c.lineTo(ox - 4.5, oy + 3); c.closePath(); c.fill();
@@ -3369,6 +3438,16 @@ function drawTraps() {
     } else pxShape(cx, cy, 80, (c, x, y, k) => drawTrapIcon(c, tr.type, x, y, pop * k * (tr.free ? .8 : 1), tr.dir, G.time, tr.snap > 0));
     ctx.globalAlpha = 1;
     if (tr.free) { const a = G.time * 3 + tr.x; ctx.fillStyle = `rgba(240,250,255,${.5 + .4 * Math.sin(a * 2)})`; ctx.fillRect(cx + Math.cos(a) * 12 - 1.5, cy + Math.sin(a) * 8 - 1.5, 3, 3); } // きらり
+    const hasBell = tr.type === 'bell' || (tr.type === 'fusion' && tr.parts.includes('bell'));
+    if (hasBell) { // 鈴が鳴る場所
+      const [bx, by] = bellSpot(tr.x, tr.y, tr.dir), qx = bx * T + T / 2, qy = by * T + T / 2;
+      if (bx !== tr.x || by !== tr.y) {
+        ctx.save(); ctx.globalAlpha = armed ? .7 : .3; ctx.strokeStyle = '#f1d98e'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(qx, qy); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(241,217,142,.8)'; ctx.beginPath(); ctx.arc(qx, qy, 13 + 2 * Math.sin(G.time * 3), 0, 7); ctx.stroke();
+        drawTrapIcon(ctx, 'bell', qx, qy, .5, null, G.time, false); ctx.restore();
+      }
+    }
     if (!armed && !tr.free) { // 再装填の残り
       ctx.strokeStyle = 'rgba(241,217,142,.85)'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(cx, cy, 19, -Math.PI / 2, -Math.PI / 2 + 6.283 * (1 - tr.cd / tr.cdMax)); ctx.stroke();
@@ -3468,7 +3547,9 @@ function drawPreview() {
     ctx.fillStyle = 'rgba(255,120,60,.14)';
     for (const [dx, dy] of DIRS) if (isFloor(hv.x + dx, hv.y + dy)) ctx.fillRect((hv.x + dx) * T + 4, (hv.y + dy) * T + 4, T - 8, T - 8);
   }
-  ctx.globalAlpha = .55; drawTrapIcon(ctx, G.selected, hv.x * T + T / 2, hv.y * T + T / 2, 1, G.springDir, G.time, false); ctx.globalAlpha = 1;
+  ctx.globalAlpha = .55; drawTrapIcon(ctx, G.selected, hv.x * T + T / 2, hv.y * T + T / 2, 1, G.springDir, G.time, false);
+  if (G.selected === 'bell') { const [bx, by] = bellSpot(hv.x, hv.y, flick && flick.dir >= 0 ? flick.dir : G.springDir); if (bx !== hv.x || by !== hv.y) drawTrapIcon(ctx, 'bell', bx * T + T / 2, by * T + T / 2, .6, null, G.time, false); }
+  ctx.globalAlpha = 1;
 }
 
 const WALK_STEP = .34; // 1コマで進む距離（マス）。速さ 3.4 マス/秒で 1コマ約 100ms
@@ -3673,6 +3754,11 @@ function drawWard(f, px, cy, D, hy) {
   ctx.restore();
 }
 const CAGE_FALL = .22; // 檻が上から落ちてくる時間
+function drawRev(px, y, t) { // さかさまの侵入者の頭の上の、左右の矢印
+  ctx.save(); ctx.globalAlpha = Math.min(1, t * 2) * (.7 + .3 * Math.sin(G.time * 8)); ctx.fillStyle = '#cfe6f5'; ctx.strokeStyle = '#2a3a4c'; ctx.lineWidth = 1.5;
+  ctx.font = `900 13px ${FF}`; ctx.textAlign = 'center'; ctx.strokeText('⇔', px, y); ctx.fillText('⇔', px, y);
+  ctx.restore();
+}
 function drawDizzy(px, y, t) { // 目を回した侵入者の頭の上を回る星
   ctx.save(); ctx.fillStyle = '#ebd99e';
   for (let i = 0; i < 3; i++) { const a = G.time * 7 + i * 2.09; ctx.globalAlpha = Math.min(1, t * 3); ctx.beginPath(); ctx.arc(px + Math.cos(a) * 12, y + Math.sin(a) * 4, 2.6, 0, 7); ctx.fill(); }
@@ -3717,6 +3803,7 @@ function drawFoeBase(f) {
     drawWard(f, px, top + D * .58, D, hy);
     if (f.caged > 0 && !f.dead && !(f.down > 0)) drawCage(px, footY - f.z - (f.cageIn > 0 ? (f.cageIn / CAGE_FALL) ** 2 * 120 : 0), D, f.caged / 4);
     if (f.dizzy > 0 && !f.dead && !(f.down > 0)) drawDizzy(px, hy + 4, f.dizzy);
+    if (f.rev > 0 && !f.dead && !(f.down > 0)) drawRev(px, hy - 4, f.rev);
     if (!f.dead && f.slow > 0) { ctx.fillStyle = 'rgba(168,220,239,.8)'; ctx.fillRect(px - 14, hy + 12, 4, 4); ctx.fillRect(px + 10, hy + 16, 4, 4); }
     if (!f.dead && f.stun > 0 && !f.fly) {
       ctx.fillStyle = '#ffe58a';
@@ -4215,7 +4302,7 @@ function miniTile(g, x, y, kind) {
 const HELP = [
   { t: $t`ねらい`, d: $t`夜になると、侵入者が扉から入ってきて逃げる子を追いかける。逃げる子は自分で動くので、あなたは侵入者の通り道に罠を置いて守る。全10夜を守り抜けばクリア。`,
     draw() { const g = miniGrid(9, 3); miniTile(g, 0, 1, 'door'); miniFoe(g, 1, 1); miniTrap(g, 'bear', 4, 1); miniGirl(g, 8, 1); miniArrow(g, [1, 1], [7, 1], '#d0503f', true); } },
-  { t: $t`罠の置き方`, d: $t`下の罠ボタンを選んでから床を押すと置ける（魔力を使う）。同じ罠をもう一度押すと撤去して、魔力が半分戻る。侵入者の足もとには置けないが、まきびしだけは直接置けて、置いた瞬間に刺さる。矢印のある罠（跳ね床・振り子刃）は、置きたいマスから向けたい方向へ指を払う（フリック。PC はドラッグ）と、その向きで置ける。置いた罠の上でフリックすると向きだけ変わる。ボタンをもう一度押すか Q / E でも回せる。`,
+  { t: $t`罠の置き方`, d: $t`下の罠ボタンを選んでから床を押すと置ける（魔力を使う）。同じ罠をもう一度押すと撤去して、魔力が半分戻る。侵入者の足もとには置けないが、まきびしだけは直接置けて、置いた瞬間に刺さる。矢印のある罠（跳ね床・振り子刃・誘いの鈴）は、置きたいマスから向けたい方向へ指を払う（フリック。PC はドラッグ）と、その向きで置ける。置いた罠の上でフリックすると向きだけ変わる。ボタンをもう一度押すか Q / E でも回せる。`,
     draw() { const g = miniGrid(7, 3); miniTrap(g, 'spring', 2, 1, 1); miniTrap(g, 'blade', 4, 1, 2); miniLabel(g, 2, 0, $t`向き →`); miniLabel(g, 4, 0, $t`向き ↓`); miniLabel(g, 6, 1, $t`押して置く`, '#fff4e0'); } },
   { t: $t`連続で得点アップ`, d: $t`罠を3秒半以内に続けて当てると「連続」。続くほど得点と魂が増え、3連続からは魔力も少し戻る。罠に当たった侵入者はよろけて動く（火柱・まきびしは1歩前、落石は1歩後ろ、トラバサミは抜け出したあと1歩前、振り子刃は刃の向き、槍の石像は外へ）。動いた先に罠を置いておけば連鎖する。侵入者が飛んでいる・滑っている間、檻に入っている間、火薬樽や落石を待つ間は、連続の時計が止まる。5連続ごとにごほうび、5連続以上で途切れるとしめくくりのボーナス。`,
     draw() { const g = miniGrid(7, 3); miniFoe(g, 1, 1); miniTrap(g, 'bear', 3, 1); miniTrap(g, 'rock', 5, 1); miniArrow(g, [1, 1], [3, 1]); miniArrow(g, [3, 1], [5, 1]); miniLabel(g, 3, 0, '1'); miniLabel(g, 5, 0, $t`2連続！`); } },
@@ -4227,13 +4314,17 @@ const HELP = [
     draw() { drawFusionTable(); } },
   { t: $t`巻き込み・玉突き・追い打ち`, d: $t`1回の罠で2体以上に当てると「ダブルヒット」（3体なら「トリプル」）。2体目からは連続にも数える。跳ね床や氷床などで飛ばした侵入者を、他の侵入者にぶつけると「玉突き」。ぶつけられた方も2マス飛んで、その先の罠や奈落につながる。ダブルヒットと玉突きは得点が大きく増える。倒した侵入者も3秒ほどその場に倒れたまま残り、罠に当てると「追い打ち」で連続が続く（逃げる子には当たらない）。捕獲の檻で閉じ込めた侵入者に、飛ばした侵入者や振り子刃を当てると、檻ごと遠くまで転がって「大玉突き」になる（威力も得点も大きい）。`,
     draw() { const g = miniGrid(9, 3); miniTrap(g, 'spring', 1, 1, 1); miniFoe(g, 1, 1); miniFoe(g, 4, 1); miniTile(g, 7, 1, 'pit'); miniArrow(g, [1, 1], [4, 1]); miniArrow(g, [4, 1], [7, 1], '#ffb38a'); miniLabel(g, 4, 0, $t`玉突き！`, '#ffb38a'); miniLabel(g, 7, 0, $t`奈落へ！`); miniLabel(g, 2.5, 2, $t`飛ばして、ぶつける`, '#fff4e0'); } },
+  { t: $t`巻き込んでドーン！（誘爆）`, d: $t`火薬樽の爆風が、まだ作動していない別の火薬樽に届くと「誘爆」してすぐに爆発する。並べて置けば、爆発が次々につながる（3つ目からは「3連爆！」）。火柱の炎、落ちたシャンデリア、セシルの爆薬仕込みの落石も火薬樽に火をつける。爆風と玉突きは、倒れた侵入者も吹き飛ばす。飛んだ体がほかの侵入者にぶつかると玉突きになり、ぶつけられた方がまた別の侵入者にぶつかると「3連玉突き！」。跳ね床も倒れた侵入者を飛ばせるので、体を弾にして集団にぶつけよう。`,
+    draw() { const g = miniGrid(9, 3); miniTrap(g, 'fire', 1, 1); miniTrap(g, 'keg', 3, 1); miniTrap(g, 'keg', 4, 1); miniTrap(g, 'keg', 5, 1); miniTile(g, 1, 1, 'fire'); miniTile(g, 2, 1, 'fire'); miniFoe(g, 4, 0); miniFoe(g, 5, 2); miniFoe(g, 7, 1); miniArrow(g, [2, 1], [3, 1], '#ffb35a'); miniArrow(g, [5, 1], [7, 1], '#ffb38a'); miniLabel(g, 2, 0, $t`引火`, '#ffb35a'); miniLabel(g, 4, 2, $t`誘爆！`, '#ffb35a'); miniLabel(g, 6, 0, $t`3連爆！`, '#ffd06a'); miniLabel(g, 7.5, 2, $t`吹き飛ぶ`, '#fff4e0'); } },
   { t: $t`跳ね床と奈落`, d: $t`跳ね床は踏んだ侵入者を矢印の向きへ3マス（重装兵は2マス）飛ばす。飛んだ先に罠があれば「連鎖」ボーナス。奈落に落とせば一撃で倒せる。壁にぶつけても追加ダメージ。`,
     draw() { const g = miniGrid(7, 3); miniTrap(g, 'spring', 1, 1, 1); miniFoe(g, 1, 1); miniTile(g, 4, 1, 'pit'); miniArrow(g, [1, 1], [4, 1]); miniLabel(g, 4, 0, $t`奈落へ！`); miniLabel(g, 2.5, 2, $t`矢印の向きへ飛ぶ`, '#fff4e0'); } },
   { t: $t`動かす罠（氷床・送り返し・つむじ風）`, d: $t`氷床を踏んだ侵入者は、進んでいた向きのまま壁まで滑る。滑った先の罠や奈落にもつながる。送り返しの陣は、踏んだ侵入者を入ってきた扉まで戻して時間をかせぐ。つむじ風の陣は、踏まれると周り5マスの侵入者を陣の上まで吸い寄せ、少しのあいだ目を回させる（吸い寄せた先の罠も発動する）。`,
     draw() { const g = miniGrid(9, 3); miniFoe(g, 1, 0); miniTrap(g, 'ice', 2, 0); miniArrow(g, [2, 0], [7, 0], '#bfe6f2'); miniTile(g, 8, 0, 'wall'); miniLabel(g, 5, 0, $t`すべる`, '#e4f6fc');
       miniTile(g, 0, 2, 'door'); miniTrap(g, 'warp', 5, 2); miniFoe(g, 6, 2); miniArrow(g, [5, 2], [0, 2], '#b8a8c8', true); miniLabel(g, 3, 1, $t`扉へ戻す`, '#b8a8c8'); } },
-  { t: $t`誘いの鈴`, d: $t`侵入者が鈴を踏むと鳴り、少しのあいだ侵入者はみんな鈴へ向かう（逃げる子を追わない）。鈴へ向かう道に罠を置いておくと、集まってくる侵入者を次々に引っかけられる（火柱や落石も、踏まれて発動する）。`,
-    draw() { const g = miniGrid(9, 3); for (const [x, y] of [[5, 1], [7, 1], [6, 0], [6, 2]]) miniTile(g, x, y, 'fire'); miniTrap(g, 'bell', 4, 1); miniTrap(g, 'bear', 2, 1); miniTrap(g, 'fire', 6, 1); miniFoe(g, 0, 1); miniFoe(g, 8, 1); miniArrow(g, [0, 1], [2, 1]); miniArrow(g, [8, 1], [6, 1]); miniGirl(g, 8, 0); miniLabel(g, 4, 2, $t`鈴へ向かう道に罠`); } },
+  { t: $t`誘いの鈴（踏む所と鳴る所）`, d: $t`誘いの鈴は、踏まれた場所ではなく、矢印の先（4マス先まで。壁の手前で止まる）で鳴る。置くときに鳴らしたい方向へフリックする。少しのあいだ侵入者はみんな鳴った場所へ向かう（逃げる子を追わない）。通り道に鈴を踏ませて、離れた所に作った罠の集まりへ呼び込もう（火柱や落石も、踏まれて発動する）。盤面では、鳴る場所に小さな鈴と点線が出る。`,
+    draw() { const g = miniGrid(9, 3); for (const [x, y] of [[5, 0], [7, 0], [6, 1]]) miniTile(g, x, y, 'fire'); miniTrap(g, 'bell', 1, 1, 1); miniFoe(g, 0, 1); { const [ax, ay] = g.at(1, 1), [bx, by] = g.at(5, 1); hc.save(); hc.strokeStyle = '#f1d98e'; hc.lineWidth = 3; hc.setLineDash([8, 8]); hc.beginPath(); hc.moveTo(ax + 30, ay); hc.lineTo(bx - 24, by); hc.stroke(); hc.restore(); drawTrapIcon(hc, 'bell', bx, by, 1.1, null, 0, false); } miniTrap(g, 'fire', 6, 0); miniFoe(g, 8, 1); miniArrow(g, [8, 1], [6, 1]); miniLabel(g, 1, 2, $t`踏む所`); miniLabel(g, 5, 2, $t`鳴る所`); } },
+  { t: $t`さかさ鏡（ダメージなし）`, d: $t`さかさ鏡を踏んだ侵入者は、4秒のあいだ向きがさかさまになり、逃げる子から遠ざかるように歩く。来た道を戻るので、通り過ぎた罠をもう一度踏む。後ろから来た侵入者と鉢合わせすると、ぶつかって2体ともよろける（「鉢合わせ！」。連続にも数える）。ダメージはないが、安くて再装填も早い。頭の上の ⇔ がさかさまの印。`,
+    draw() { const g = miniGrid(9, 3); miniTrap(g, 'mirror', 5, 1); miniFoe(g, 4, 1); miniTrap(g, 'bear', 2, 1); miniFoe(g, 0, 1); miniGirl(g, 8, 1); miniArrow(g, [4, 1], [2.6, 1], '#cfe6f5'); miniArrow(g, [1, 1], [2.6, 1]); miniLabel(g, 5, 0, $t`さかさま！`, '#cfe6f5'); miniLabel(g, 1.5, 0, $t`鉢合わせ！`, '#cfe6f5'); miniLabel(g, 3.5, 2, $t`来た道を戻る`, '#fff4e0'); } },
   { t: $t`館の仕掛け`, d: $t`シャンデリア（周り3x3）と槍の石像（上下左右）は、押すと発動する。魔力はいらないが、使うとしばらく待つ。トゲ床は踏んだ侵入者を傷つける。侵入者が近づいたら押そう。大広間や地下牢にあるワイン樽の隣を通った侵入者は、立ち止まって3秒ほど飲み、そのあとしばらく千鳥足で遅くなる。飲んでいる間は動かないので、罠を当てる好機。樽は12秒で満ちる（樽のまわりの赤い輪が残り時間）。`,
     draw() { const g = miniGrid(9, 3);
       for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) miniTile(g, x, y, 'glow');
@@ -5844,6 +5935,7 @@ var MASTERY_B = {
   vortex:  [{ name: $t`早い風`, desc: $t`再装填 ×0.7`, cd: .7 }, { name: $t`安い陣`, desc: $t`魔力 −8`, cost: 8 }],
   keg:     [{ name: $t`大樽`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`小樽`, desc: $t`魔力 −10`, cost: 10 }],
   cage:    [{ name: $t`早い檻`, desc: $t`再装填 ×0.7`, cd: .7 }, { name: $t`安い檻`, desc: $t`魔力 −8`, cost: 8 }],
+  mirror:  [{ name: $t`深い鏡`, desc: $t`さかさまの時間 ×1.5`, rev: 1.5 }, { name: $t`手鏡`, desc: $t`再装填 ×0.6`, cd: .6 }],
 };
 var mastery = { n: {}, pick: {} };
 try { const v = JSON.parse(localStorage.getItem('trapoflily-mastery') || 'null'); if (v && v.n) mastery = Object.assign({ pick: {} }, v); } catch (e) {}
