@@ -1005,9 +1005,10 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
   </div>
 </div>
 
+<style>#ovStages.hardmode .panel{box-shadow:0 0 0 3px #8e2a3a inset,0 0 42px rgba(177,59,79,.5)}#ovStages.hardmode h2{color:#f2a0a8}#btnHard{margin-right:6px}#ovStages .hardrules{margin:10px 4px 0;font-size:13px;line-height:1.6;color:#8e2a3a;font-weight:700;text-align:center}.stg.boss::after{content:"頭目"}:lang(en) .stg.boss::after{content:"BOSS"}:lang(zh-Hans) .stg.boss::after{content:"头目"}:lang(zh-Hant) .stg.boss::after{content:"頭目"}</style>
 <div class="overlay" id="ovStages" hidden>
   <div class="panel">
-    <div class="phead"><button class="back" id="btnStagesBack" type="button">タイトルへ</button><h2>ステージ</h2><span class="meta"><button class="comicbtn growbtn" id="btnStagesGrow" type="button">育成</button><span id="stageInfo"></span></span></div>
+    <div class="phead"><button class="back" id="btnStagesBack" type="button">タイトルへ</button><h2>ステージ</h2><span class="meta"><button class="comicbtn" id="btnHard" type="button" hidden>裏40</button><button class="comicbtn growbtn" id="btnStagesGrow" type="button">育成</button><span id="stageInfo"></span></span></div>
     <div class="pbody" id="stageGrid"></div>
     <div class="chapnav" id="chapNav"></div>
   </div>
@@ -1061,9 +1062,10 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
   </div>
 </div>
 
+<style>#btnMastery{margin-left:10px}.mcard{cursor:default}.mbar{display:block;height:5px;background:rgba(0,0,0,.35);border-radius:3px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--gold-hi,#ebd99e)}.mpick{display:flex;gap:6px;margin-top:2px}.mopt{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:4px 6px;border-radius:5px;border:1px solid rgba(193,162,94,.45);background:rgba(0,0,0,.2);color:inherit;font:inherit;cursor:pointer;text-align:left}.mopt b{font-size:12.5px}.mopt small{font-size:11px;opacity:.8}.mopt.on{border-color:#ebd99e;background:rgba(235,217,158,.22)}.mopt:disabled{opacity:.4;cursor:default}</style>
 <div class="overlay" id="ovGrow" hidden>
   <div class="panel">
-    <div class="phead"><button class="back" id="btnGrowBack" type="button">戻る</button><h2>育成</h2><span class="soulpill">ポイント <span id="growPt">0</span></span></div>
+    <div class="phead"><button class="back" id="btnGrowBack" type="button">戻る</button><h2>育成</h2><button class="comicbtn" id="btnMastery" type="button">罠の熟練度</button><span class="soulpill">ポイント <span id="growPt">0</span></span></div>
     <p class="sm" id="growNote">ステージの★1つで1ポイント。4人みんなに効き、ステージで遊ぶとき館の備えに上乗せされる。振り直しは何度でもできる。</p>
     <div class="shopgrid" id="growGrid"></div>
     <div class="pfoot"><span class="note" id="growLeftNote"></span><button class="btn sub" id="btnGrowReset" type="button">振り直す</button><button class="btn" id="btnGrowDone" type="button">決める</button></div>
@@ -1483,7 +1485,7 @@ const FOES = {
   ward:   { hp:34, speed:1.5, soul:20, score:240, push:3, stunMul:.8, ward:3 }, // 結界騎士: 3連続以上の罠でないと傷つかない
 };
 // 結界が張られているか（連続が足りない間は罠のダメージを弾く）
-const warded = f => !!FOES[f.type].ward && !(G.combo >= FOES[f.type].ward && G.time - G.lastHit <= COMBO_WINDOW);
+const warded = f => !!FOES[f.type].ward && !(G.time < (G.wardBreak || 0)) && !(G.combo >= FOES[f.type].ward && G.time - G.lastHit <= COMBO_WINDOW);
 const UPS = [
   { id:'smart',   name:$t`逃げ方の勉強`, desc:$t`かしこさ +1（逃げ方が上手に）`, base:35, max:5 },
   { id:'regen',   name:$t`魔力の泉`,   desc:$t`魔力の回復 +20%`,   base:30, max:6 },
@@ -1504,10 +1506,11 @@ function makeDevices() {
     if (c === 'c') list.push({ type:'chandelier', x, y, cd:0, cdMax:DEVICES.chandelier.cd });
     if (c === 'S') list.push({ type:'statue', x, y, cd:0, cdMax:DEVICES.statue.cd });
   }));
+  addRoomDevices(list);
   return list;
 }
 // 仕掛けが届くマスか（シャンデリアは周り3x3、石像は上下左右）
-const deviceReach = (dv, x, y) => dv.type === 'chandelier' ? Math.max(Math.abs(dv.x - x), Math.abs(dv.y - y)) <= 1 : Math.abs(dv.x - x) + Math.abs(dv.y - y) === 1;
+const deviceReach = (dv, x, y) => dv.tiles ? newReach(dv, x, y) : dv.type === 'chandelier' ? Math.max(Math.abs(dv.x - x), Math.abs(dv.y - y)) <= 1 : Math.abs(dv.x - x) + Math.abs(dv.y - y) === 1;
 const upCost = (u, lv) => Math.round(u.base * Math.pow(1.55, lv));
 const COMBO_WINDOW = 3.5;
 const WARD_FIRST = 8; // 結界騎士が出はじめるステージ（チャレンジは第3夜から）
@@ -1744,7 +1747,7 @@ let growth = { up: {} };
 try { const v = JSON.parse(localStorage.getItem('trapoflily-growth') || 'null'); if (v && v.up) growth = v; } catch (e) {}
 function saveGrowth() { try { localStorage.setItem('trapoflily-growth', JSON.stringify(growth)); } catch (e) {} }
 const growCost = lv => 1 + Math.floor(lv / 2); // 1,1,2,2,3,3 ポイント
-const growEarned = () => Object.values(stageRec.rec).reduce((a, r) => a + (r.stars || 0), 0);
+const growEarned = () => [stageRec.rec, (stageRec.hard || { rec: {} }).rec].reduce((s, rec) => s + Object.values(rec).reduce((a, r) => a + (r.stars || 0), 0), 0);
 const growSpent = () => UPS.reduce((a, u) => { for (let i = 0; i < (growth.up[u.id] || 0); i++) a += growCost(i); return a; }, 0);
 const growLeft = () => growEarned() - growSpent();
 let growBack = null;
@@ -1769,6 +1772,7 @@ function restoreLayout() {
 }
 function openGrow(back) { growBack = back; renderGrow(); showOv('ovGrow'); }
 function renderGrow() {
+  if (growTab === 'mastery') { renderMastery(); return; }
   const left = growLeft();
   $('#growPt').textContent = left;
   $('#growLeftNote').textContent = $t`集めた★ ${growEarned()}　使ったポイント ${growSpent()}`;
@@ -1793,18 +1797,18 @@ const smartL = () => Math.min(5, G.up.smart + CH().smart);
 // 得意な罠（逃げる子ごとのパッシブ）。魔力・再装填が変わるものは passive.cost / passive.cd に書く
 const isFav = type => CH().fav === type;
 const trapCount = () => { let n = 0; for (const t of G.traps.values()) if (!t.free) n++; return n; }; // ノエルが置いていく氷床は数えない
-const trapCost = type => isFav(type) && CH().passive.cost ? CH().passive.cost : TRAPS[type].cost;
-const trapCd = type => (isFav(type) && CH().passive.cd ? CH().passive.cd : TRAPS[type].cd) * stat.cd();
+const trapCost = type => Math.max(5, (isFav(type) && CH().passive.cost ? CH().passive.cost : TRAPS[type].cost) - mBranch(type, 'cost'));
+const trapCd = type => (isFav(type) && CH().passive.cd ? CH().passive.cd : TRAPS[type].cd) * stat.cd() * (mBranch(type, 'cd') || 1);
 function favText(x, y) { addText(x, y - 1.6, CH().passive.name, '#f1d98e', 14); }
 const stat = {
-  regen:   () => CH().regen * (1 + .2 * G.up.regen),
+  regen:   () => CH().regen * (1 + .2 * G.up.regen) * (G.hard === 'mana' ? .5 : 1),
   maxMana: () => CH().maxMana,
   arm:     () => Math.pow(.85, G.up.arm), // 置いてから使えるまでの時間
   power:   () => CH().power * (1 + .2 * G.up.power) * (1 + (CH().rage || 0) * Math.max(0, stat.maxHp() - G.hp)), // ミーナは体力が減るほど強い
   cd:      () => Math.pow(.88, G.up.cd),
   limit:   () => baseLimit() + G.phaseBonus,
   speed:   () => CH().speed * (1 + .08 * G.up.speed),
-  maxHp:   () => CH().hp + G.up.hp,
+  maxHp:   () => G.hard === 'hp1' ? 1 : CH().hp + G.up.hp,
 };
 function makeRun(state, char = 'lily', loadout = DEFAULT_LOADOUT) {
   const up = {}; UPS.forEach(u => up[u.id] = 0);
@@ -2346,7 +2350,7 @@ function banner(title, sub) { G.bannerTitle = title; G.bannerSub = sub; G.banner
 // 夜 = 準備フェイズ → フェイズ1〜3。夜明け（時間切れ）か全滅でクリア
 function startWave(n, opt = {}) {
   Object.assign(G.hero, { doze: 0, peek: null, trip: 0, freeze: 0, confused: 0, idle: 0 }); // 弱点や混乱を次の夜に持ち越さない
-  G.wave = n; G.hpScale = 1 + .13 * (n - 1);
+  G.wave = n; G.hpScale = (1 + .13 * (n - 1)) * (opt.hard ? 1.25 : 1); G.bossFoe = null; G.bossDown = false; G.bossHold = false; G.bossOver = 0; G.bossFled = false; G.devTip = false; G.wardBreak = 0;
   G.lilyBell = false; // リリィの館の鐘は夜（ステージ）ごとに1回
   const mi = opt.map ?? Math.floor((n - 1) / 5) % 2; // チャレンジは大広間と東の書庫
   let moved = false;
@@ -2357,7 +2361,7 @@ function startWave(n, opt = {}) {
     Object.assign(h, { tx: sx, ty: sy, nx: sx, ny: sy, x: sx, y: sy, prog: 0, moving: false, goal: null, peek: null, doze: 0, trip: 0, freeze: 0 });
     G.mana = stat.maxMana();
   }
-  const count = 4 + Math.floor(n * 1.2), q = [], wardOk = opt.stage ? opt.stage >= WARD_FIRST : !opt.training && n >= 3;
+  const count = Math.round((4 + Math.floor(n * 1.2)) * (opt.hard ? 1.25 : 1)), q = [], wardOk = opt.stage ? (opt.hard || opt.stage >= WARD_FIRST) : !opt.training && n >= 3;
   for (let i = 0; i < count; i++) {
     const r = Math.random();
     q.push(n >= 4 && r < .2 ? 'heavy' : n >= 2 && r < .5 ? 'thief' : wardOk && r > .86 ? 'ward' : 'knight');
@@ -2368,13 +2372,14 @@ function startWave(n, opt = {}) {
   if (opt.stage && opt.stage % 5 === 0) q.push('heavy', 'thief'); // 部屋の最後のステージは手ごわい
   const a = Math.round(q.length * .3), b = Math.round(q.length * .6);
   G.phaseQ = [q.slice(0, a), q.slice(a, b), q.slice(b)];
+  if (opt.stage && opt.stage % 5 === 0 && FOES['boss' + opt.stage / 5]) G.phaseQ[2].unshift('boss' + opt.stage / 5); // 章の最後のステージには頭目
   G.phase = 0; G.phaseBonus = 0; G.spawnQueue = []; G.clearT = -1; G.nightCombo = 0; G.nightCrash = 0; G.nightPit = 0; G.nightHurt = false; G.items = []; G.itemT = 8;
   G.nightLen = G.nightT = 50 + 3 * (n - 1); G.prepT = 25;
   G.state = 'play';
   if (moved || n === 1 || opt.intro) startIntro(mi);
   if (runMode === 'training') banner($t`トレーニング`, $t`${MAPS[mi].name}・魔力は無限、逃げる子は傷つかない。「侵入者を呼ぶ」で何度でも`);
   else if (runMode === 'endless') banner($t`無限の夜`, $t`侵入者は倒れない。${ENDLESS_TIME}秒で、どこまで連続できるか`);
-  else if (runMode !== 'challenge') banner(runMode === 'edit' ? $t`自作の部屋` : $t`ステージ${runStage}`, $t`${MAPS[mi].name}・準備フェイズ：罠を置いたら「侵入者を迎える」`);
+  else if (runMode !== 'challenge') banner(runMode === 'edit' ? $t`自作の部屋` : stageLabel(runStage), G.hard ? $t`${MAPS[mi].name}・裏の決まり：${hardRule(runStage).name}` : opt.stage && opt.stage % 5 === 0 ? $t`${MAPS[mi].name}・今夜は頭目が来る。倒すまで夜は明けない` : $t`${MAPS[mi].name}・準備フェイズ：罠を置いたら「侵入者を迎える」`);
   else banner(n === LAST_NIGHT ? $t`最後の夜` : $t`第${n}夜`, moved ? $t`${MAPS[mi].name}へ移った。罠は置き直し（魔力は満タン）` : n === LAST_NIGHT ? $t`10夜目の夜明けまで守り抜けばクリア` : $t`準備フェイズ：罠を置いたら「侵入者を迎える」`);
   $('#btnGo').hidden = false;
 }
@@ -2414,8 +2419,9 @@ function spawn(type) {
   const open = DOORS.slice(0, Math.min(DOORS.length, G.wave));
   const [x, y] = open[(Math.random() * open.length) | 0];
   const def = FOES[type], hp = Math.round(def.hp * G.hpScale);
+  if (def.boss) later(0, () => { const bf = G.foes.find(g => g.type === type && !g.boss); if (bf) bossSpawned(bf); });
   G.foes.push({ type, hp, maxhp: hp, tx:x, ty:y, nx:x, ny:y, x, y, z:0, prog:0, moving:false,
-    speed: def.speed * (1 + .03 * (G.wave - 1)), stun:0, slow:0, poison:0, ptick:1, fly:null, face:x === 0 ? 1 : -1, flash:0, dead:false, deadT:0, seed: Math.random() * 9, door: [x, y], lastDir: x === 0 ? 1 : x === COLS - 1 ? 3 : y === ROWS - 1 ? 0 : 2 });
+    speed: def.speed * (1 + .03 * (G.wave - 1)) * (G.hard === 'fast' ? 1.25 : 1), stun:0, slow:0, poison:0, ptick:1, fly:null, face:x === 0 ? 1 : -1, flash:0, dead:false, deadT:0, seed: Math.random() * 9, door: [x, y], lastDir: x === 0 ? 1 : x === COLS - 1 ? 3 : y === ROWS - 1 ? 0 : 2 });
 }
 
 // ---------- 罠の効果 ----------
@@ -2495,6 +2501,10 @@ const ACH = [
   { id: 'all4', name: $t`4人の守り`, desc: $t`4人全員で、いずれかのステージかチャレンジをクリア` },
   { id: 'master', name: $t`百合の館の主`, desc: $t`8つの百合の印をすべてともし、おはなしの結びを見る` },
   { id: 'truth', name: $t`さかさまの夜`, desc: $t`さかさまの夜で、ほんとうの結末を見る` },
+  { id: 'bossFirst', name: $t`頭目討ち`, desc: $t`章の頭目を1人倒す` },
+  { id: 'bossAll', name: $t`頭目狩り`, desc: $t`8人の頭目をすべて倒す` },
+  { id: 'hard10', name: $t`裏の見習い`, desc: $t`裏ステージ10をクリア` },
+  { id: 'hard40', name: $t`裏の館の主`, desc: $t`裏ステージ40をクリア` },
 ];
 let achSaved = {}, stats = {};
 try { achSaved = JSON.parse(localStorage.getItem('trapoflily-ach') || '{}') || {}; stats = JSON.parse(localStorage.getItem('trapoflily-stats') || '{}') || {}; } catch (e) {}
@@ -2557,7 +2567,8 @@ function comboFinish(n) {
 }
 function hitFoe(f, base) {
   if (f.dead) return;
-  const aff = (G.hitSrc && AFF[f.type] && AFF[f.type][G.hitSrc]) || 1;
+  let aff = (G.hitSrc && AFF[f.type] && AFF[f.type][G.hitSrc]) || 1;
+  if (isBoss(f) && !(f.down > 0)) { aff = bossAff(f, aff); if (!aff) { f.flash = .1; if (G.time - (f.dodgeT ?? -9) > .6) { f.dodgeT = G.time; addText(f.x, f.y - 1.4, $t`かわした！`, '#c7bbf2', 15); } return; } }
   if (f.down > 0) { // 倒れている侵入者への追い打ち: ダメージは無いが得点が入り、倒れている時間が少し延びる
     const pts = 80 * Math.min(10, Math.max(1, G.combo));
     G.score += pts; G.oiuchi = (G.oiuchi || 0) + 1; f.flash = .15; f.down = Math.max(f.down, 1.5); if (addStat('oiuchi') >= 50) achieve('oiuchi');
@@ -2565,7 +2576,7 @@ function hitFoe(f, base) {
     return;
   }
   if (warded(f)) { wardBlock(f); return; }
-  const dmg = Math.round(base * stat.power() * aff * (G.hitMul || 1));
+  const dmg = Math.round(base * stat.power() * aff * (G.hitMul || 1) * masteryDmg(G.hitSrc));
   if (runMode !== 'endless') f.hp -= dmg; f.flash = .15; // 無限の夜は倒れない
   if (aff !== 1 && G.time - (f.affT ?? -9) > .6) { f.affT = G.time; addText(f.x + .5, f.y - .9, aff > 1 ? $t`効いた！` : $t`いまひとつ`, aff > 1 ? '#ff9b5a' : '#a99cb0', 13); if (aff > 1) { G.weakHits = (G.weakHits || 0) + 1; if (addStat('weak') >= 50) achieve('weak'); } }
   const mult = comboMult();
@@ -2585,7 +2596,7 @@ function killFoe(f) {
   f.down = DOWN_TIME; f.downT = 0; f.hp = 0; f.moving = false; f.stun = 0; f.lurch = null; G.kills++; // その場に倒れて少し残る（罠に当たる）
   if (!f.fly) { f.tx = f.nx = Math.round(f.x); f.ty = f.ny = Math.round(f.y); }
   const def = FOES[f.type], s = Math.round(def.soul * mult);
-  G.soul += s; G.score += Math.round(def.score * mult);
+  G.soul += s; G.score += Math.round(def.score * mult); if (def.boss) bossDown(f);
   addText(f.x, f.y - 1, $t`魂 +${s}`, '#b8a8c8', 16); spr('soul', f.x, f.y, .8, 1, -12);
   burst(f.x, f.y, '#b9a5ff', 18, 160); sfx.kill();
   if (G.time - (G.foeTalkT ?? -99) > 9 && Math.random() < .35) { // お堀へ落ちるときのひとこと（まれに真エンドの伏線）
@@ -2615,6 +2626,7 @@ function activateDevice(dv) {
   const def = DEVICES[dv.type];
   if (dv.cd > 0) { say($t`${def.name}はあと${Math.ceil(dv.cd)}秒で使える`); sfx.bad(); return; }
   dv.cd = dv.cdMax;
+  if (NEWDEV[dv.type]) { fireNewDevice(dv); return; }
   if (dv.type === 'chandelier') {
     G.fx.push({ type: 'chand', x: dv.x, y: dv.y, t: 0, dur: .45 });
     sfx.rope();
@@ -2625,7 +2637,7 @@ function activateDevice(dv) {
     for (const [a, b] of tiles) spr('spear', a, b, .45, 1, 0, Math.atan2(b - dv.y, a - dv.x)); // 槍は外向き（絵は右向き）
     const hits = G.foes.filter(g => !g.dead && !g.fly && tiles.some(([a, b]) => Math.round(g.x) === a && Math.round(g.y) === b));
     if (hits.length) { trapSuccess(); multiHit(hits); G.deviceHits = (G.deviceHits || 0) + 1; }
-    for (const g of hits) { hitFoe(g, 22); if (!g.dead) shove(g, DIRS.findIndex(([dx, dy]) => dx === Math.round(g.x) - dv.x && dy === Math.round(g.y) - dv.y)); }
+    G.hitTag = 'device'; for (const g of hits) { hitFoe(g, 22); if (!g.dead) shove(g, DIRS.findIndex(([dx, dy]) => dx === Math.round(g.x) - dv.x && dy === Math.round(g.y) - dv.y)); }
   }
 }
 // 1回でまとめて当てた（巻き込んだ）ときのボーナス。2体目からは連続にも数える
@@ -2654,7 +2666,7 @@ function foeCrash(f, g, fl) {
     G.score += 150 * depth * Math.min(10, Math.max(1, G.combo)); G.crashChain = Math.max(G.crashChain || 0, depth + 1);
     addText(g.x, g.y - 2, $t`${depth + 1}連玉突き！`, '#ffd06a', 20 + Math.min(10, depth * 3)); G.shake = Math.max(G.shake, 6 + depth); burst(g.x, g.y, '#ffd06a', 10 + depth * 4, 160);
   }
-  hitFoe(g, big ? 26 : 12); hitFoe(f, 6);
+  G.hitTag = 'crash'; hitFoe(g, big ? 26 : 12); hitFoe(f, 6); G.hitTag = null;
   if (!g.dead) shove(g, dir, 2, { body: true, depth }); // 倒れている侵入者も弾き飛ばされて、次の侵入者や罠を巻き込む
 }
 // さかさまの侵入者が、ほかの侵入者と鉢合わせしてぶつかる（どちらもよろけて止まる。連続に数える）
@@ -2753,7 +2765,7 @@ function igniteKeg(x, y, delay, lv) {
 }
 function fireTrapBody(tr, ty, x, y, f) {
   const fav = isFav(ty);
-  G.fired ||= {}; G.fired[ty] = (G.fired[ty] || 0) + 1; // 罠ごとの作動回数（ランキングと一緒に送って、調整に使う）
+  G.fired ||= {}; G.fired[ty] = (G.fired[ty] || 0) + 1; masteryAdd(ty); // 罠ごとの作動回数（ランキングと一緒に送って、調整に使う）
   if (fav && G.time - (tr.favT ?? -99) > 6) { tr.favT = G.time; favText(x, y); }
   if (ty === 'keg') { // 火薬樽: 導火線が燃えてから爆発
     const delay = G.igniteDelay || TRAPS.keg.delay, lv = G.igniteLv || 1; // 誘爆・引火のときは導火線が短い
@@ -2858,7 +2870,7 @@ function fireTrapBody(tr, ty, x, y, f) {
     addText(bx, by - 1, $t`鈴の音`, '#f1d98e', 16);
   } else if (ty === 'mirror') { // さかさ鏡: ダメージなし。しばらく逃げる子から遠ざかる
     sfx.warp(); trapSuccess(); burst(x, y, '#cfe6f5', 16, 120); G.fx.push({ type: 'warp', x, y, t: 0, dur: .45 });
-    if (!f.dead && !(f.down > 0)) { f.rev = 4; f.moving = false; f.stun = Math.max(f.stun, .25); f.bumpT = -9; addText(x, y - 1, $t`さかさま！`, '#cfe6f5', 17); }
+    if (!f.dead && !(f.down > 0)) { f.rev = 4 * (mBranch('mirror', 'rev') || 1); f.moving = false; f.stun = Math.max(f.stun, .25); f.bumpT = -9; addText(x, y - 1, $t`さかさま！`, '#cfe6f5', 17); }
   } else if (ty === 'caltrop') { // 弱いが安くてすぐ置ける
     sfx.caltrop(); spr('caltrop', x, y, .45);
     trapSuccess(); hitFoe(f, 12); burst(x, y, '#c9c3b5', 10, 90);
@@ -3106,6 +3118,7 @@ function drinkAt(f) {
 function updateFoe(f, dt) {
   f.flash = Math.max(0, f.flash - dt);
   if (f.dead) { f.deadT += dt; return; }
+  if (f.boss) bossTick(f, dt);
   if (f.slow > 0) f.slow -= dt;
   if (f.caged > 0) f.caged -= dt;
   if (f.cageIn > 0) f.cageIn -= dt;
@@ -3119,6 +3132,10 @@ function updateFoe(f, dt) {
   if (f.poison > 0) {
     f.poison -= dt; f.ptick -= dt;
     if (f.ptick <= 0) { f.ptick = 1; poisonTick(f); if (f.dead) return; }
+  }
+  if (f.fly && f.boss && FOES[f.type].noPush && !f.fly.back) { // 軽業師は飛ばされない
+    f.fly = null; f.tx = f.nx = Math.round(f.x); f.ty = f.ny = Math.round(f.y); f.x = f.tx; f.y = f.ty; f.z = 0; f.moving = false; f.stun = Math.max(f.stun, .25);
+    if (G.time - (f.dodgeT ?? -9) > .6) { f.dodgeT = G.time; addText(f.x, f.y - 1.4, $t`ひらり`, '#c7bbf2', 15); }
   }
   if (f.fly) {
     const fl = f.fly; fl.t += dt; const p = Math.min(1, fl.t / fl.dur);
@@ -3134,6 +3151,11 @@ function updateFoe(f, dt) {
       if (fl.fall && warded(f)) { // 結界騎士は連続が足りないと奈落の縁で弾き返される
         wardBlock(f); const bx = Math.round(fl.fx), by = Math.round(fl.fy);
         f.fly = { fx: f.x, fy: f.y, tx: bx, ty: by, t: 0, dur: .3, slam: false, fall: false, hop: true }; return;
+      }
+      if (fl.fall && f.boss) { // 頭目は奈落の縁でこらえる（体力の2割）
+        const d = Math.round(f.maxhp * .2); if (!fl.counted) trapSuccess(); f.hp -= d; f.flash = .2; sfx.pit(); G.shake = Math.max(G.shake, 6);
+        addText(f.x, f.y - 1.1, $t`奈落の縁でこらえた！ ${d}`, '#b6aac3', 18); if (f.hp <= 0) { killFoe(f); return; }
+        f.fly = { fx: f.x, fy: f.y, tx: Math.round(fl.fx), ty: Math.round(fl.fy), t: 0, dur: .3, slam: false, fall: false, hop: true, back: true }; return;
       }
       if (fl.fall) {
         addText(f.x, f.y - 1.1, $t`奈落へ！`, '#b8a8c8', 22); G.nightPit = (G.nightPit || 0) + 1; G.pitFalls = (G.pitFalls || 0) + 1; if (G.nightPit >= 5) achieve('pit'); G.score += 300 * Math.max(1, G.combo);
@@ -3215,7 +3237,7 @@ function update(dt) {
       sfx.crash(); spr('chandelier', fx.x, fx.y, .7, 2.6);
       const hits = G.foes.filter(f => !f.dead && f.z <= 6 && Math.max(Math.abs(f.x - fx.x), Math.abs(f.y - fx.y)) <= 1.2);
       if (hits.length) { trapSuccess(); multiHit(hits); G.deviceHits = (G.deviceHits || 0) + 1; } else addText(fx.x, fx.y - .5, $t`外れた`, '#a99cb0', 15);
-      for (const f of hits) { hitFoe(f, 35); if (!f.dead) f.stun = Math.max(f.stun, 1 * FOES[f.type].stunMul); }
+      G.hitTag = 'device'; for (const f of hits) { hitFoe(f, 35); if (!f.dead) f.stun = Math.max(f.stun, 1 * FOES[f.type].stunMul); } G.hitTag = null;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) igniteKeg(fx.x + dx, fx.y + dy, .25, 2); // 落ちたシャンデリアの火が火薬樽に移る
     }
     if (fx.type === 'rock' && !fx.done && fx.t >= fx.dur) {
@@ -3257,6 +3279,7 @@ function update(dt) {
   }
   if (G.clearT >= 0) { G.clearT -= dt; if (G.clearT <= 0) { if (runMode !== 'challenge' || G.wave >= LAST_NIGHT) gameOver(true); else openShop(); } return; }
   if (G.phase === 0) { G.prepT -= dt; if (G.prepT <= 0) beginDefense(); }
+  roomDevTip();
   if (G.wave === 1 && G.phase === 0) { // 第1夜の準備中だけの案内
     if (!G.tip1 && G.time > 2.6) { G.tip1 = true; say($t`罠ボタンを選んで、扉から来る道に置こう`, 4); }
     if (!G.tip2 && G.time > 7.5) { G.tip2 = true; say($t`光っているシャンデリアと石像は、押すと動く（魔力いらず）`, 4.5); }
@@ -3269,7 +3292,7 @@ function update(dt) {
     const wiped = G.phase === 3 && empty;
     if (!wiped) G.nightT = Math.max(0, G.nightT - dt); // 全滅させたら、HP0 の侵入者が消えるまで夜の時間を止めて待つ
     if (wiped) { if (!ghosts) clearNight(true); }
-    else if (G.nightT <= 0) clearNight(false);
+    else if (G.nightT <= 0) { if (bossLeft() && (G.bossOver = (G.bossOver || 0) + dt) < 30) { if (!G.bossHold) { G.bossHold = true; banner($t`まだ夜は明けない`, $t`頭目が居座っている。30秒のうちに倒そう`); } if (G.phase < 3) advancePhase(); } else { if (bossLeft()) bossFlee(); clearNight(false); } }
     else if (G.phase < 3 && (G.nightT <= G.nightLen * (1 - G.phase / 3) || empty)) advancePhase();
   }
 }
@@ -3462,6 +3485,7 @@ function drawDevices() {
         const over = G.traps.has(dv.x + ',' + (dv.y - 1)) || G.traps.has(dv.x + ',' + dv.y);
         ctx.globalAlpha = over ? .5 : 1; drawChandelier(cx, cy - 16, 1, true); ctx.globalAlpha = 1;
       }
+    } else if (NEWDEV[dv.type]) { drawNewDevice(dv, cx, cy, ready);
     } else if (ready) {
       const a = .6 + Math.sin(G.time * 4) * .3;
       ctx.fillStyle = `rgba(255,70,60,${a})`;
@@ -3484,7 +3508,7 @@ function drawPreview() {
   const dvh = G.devices.find(d => d.x === hv.x && d.y === hv.y);
   if (dvh) { // 仕掛けの届く範囲
     ctx.fillStyle = dvh.cd > 0 ? 'rgba(169,156,176,.12)' : 'rgba(157,136,255,.2)';
-    for (let y = hv.y - 1; y <= hv.y + 1; y++) for (let x = hv.x - 1; x <= hv.x + 1; x++) if (isFloor(x, y) && deviceReach(dvh, x, y)) ctx.fillRect(x * T + 3, y * T + 3, T - 6, T - 6);
+    for (let y = dvh.tiles ? 0 : hv.y - 1; y <= (dvh.tiles ? ROWS - 1 : hv.y + 1); y++) for (let x = dvh.tiles ? 0 : hv.x - 1; x <= (dvh.tiles ? COLS - 1 : hv.x + 1); x++) if (isFloor(x, y) && deviceReach(dvh, x, y)) ctx.fillRect(x * T + 3, y * T + 3, T - 6, T - 6);
     ctx.strokeStyle = 'rgba(157,136,255,.8)'; ctx.lineWidth = 2; ctx.strokeRect(hv.x * T + 2, hv.y * T + 2, T - 4, T - 4);
     return;
   }
@@ -3750,7 +3774,8 @@ function drawCage(px, footY, D, left = 1) { // 捕獲の檻（鉄の格子と丸
   ctx.restore();
 }
 function downAlpha(f) { return f.down < .5 && Math.floor(G.time * 16) % 2 ? .35 : .85; } // 倒れた侵入者は消える前に点滅
-function drawFoe(f) {
+function drawFoe(f) { if (f.boss) { drawBoss(f); return; } drawFoeBase(f); }
+function drawFoeBase(f) {
   const t = G.time, px = f.x * T + T / 2, gy = f.y * T + T / 2 + 2, py = gy - f.z;
   const sc = f.type === 'heavy' ? 1.18 : 1;
   const key = `foe_${f.type}`;
@@ -3849,6 +3874,7 @@ function drawTorches() {
   }
 }
 function drawFx() {
+  for (const fx of G.fx) if (fx.type === 'shelfFall' && fx.t < fx.dur) drawShelfFall(fx);
   for (const fx of G.fx) {
     if (fx.type === 'rock') {
       const cx = fx.x * T + T / 2, cy = fx.y * T + T / 2, p = Math.min(1, fx.t / fx.dur);
@@ -4024,6 +4050,7 @@ function drawHudCanvas() {
     ctx.fillStyle = '#f1d98e'; for (const k of [1, 2]) ctx.fillRect(x0 + (x1 - x0) * k / 3 - 1, y - 3, 2, 12);
     outlined($t`夜`, x0 - 16 * TS, y + 3, 13, '#b8a8c8'); outlined($t`朝`, x1 + 16 * TS, y + 3, 13, '#ffd98a');
   }
+  if (G.phase > 0) drawBossBar();
   if (G.msgT > 0 && G.state === 'edit') { // ゲーム中のシステムメッセージは出さない（部屋を作る画面だけ）
     ctx.globalAlpha = Math.min(1, G.msgT / .3);
     wrapText(G.msg, VW / 2, VH - 26 * TS, 16, '#ffd0c0', true);
@@ -5339,9 +5366,9 @@ function toStage1() { runMode = 'stage'; runStage = 1; sel.char = 'lily'; openSe
 // ステージに入る前（章のはじめ）とクリアしたあと（夜明け・章の終わり・結び）の場面
 // 自動テスト（webdriver）ではおはなしを挟まない（?story を付けたときだけ流す）
 const STORY_AUTO = !navigator.webdriver || /story/.test(location.search);
-function stageEnterScene(n) { const k = Math.floor((n - 1) / 5) + 1; return STORY_AUTO && n % 5 === 1 && k > 1 && !storySeen[`ch${k}s`] ? `ch${k}s` : null; }
+function stageEnterScene(n) { const k = Math.floor((n - 1) / 5) + 1; return !hardMode && STORY_AUTO && n % 5 === 1 && k > 1 && !storySeen[`ch${k}s`] ? `ch${k}s` : null; }
 function stageClearScenes(n) {
-  const ids = []; if (!STORY_AUTO) return ids;
+  const ids = []; if (!STORY_AUTO || hardMode) return ids;
   if (n === 1 && !storySeen.dawn1) ids.push('dawn1');
   if (n % 5 === 0 && !storySeen[`ch${n / 5}e`]) ids.push(`ch${n / 5}e`);
   if (n === STAGE_COUNT && !storySeen.ending) ids.push('ending');
@@ -5431,11 +5458,12 @@ function startRun(char = sel.char, loadout = sel.traps, noSave = false) {
     const k = runStage - 1;
     Object.assign(G.up, { limit: Math.min(3, Math.floor(k / 8)), smart: Math.min(5, Math.floor(k / 6)), regen: Math.min(3, Math.floor(k / 9)), power: Math.min(2, Math.floor(k / 14)), hp: k >= 16 && k < 24 ? 1 : 0 }); // 書庫（16〜20）は少し体力を足す
     for (const u of UPS) G.up[u.id] = Math.min(u.max, G.up[u.id] + (growth.up[u.id] || 0)); // 育成で振った分を上乗せ
+    G.hard = hardMode ? hardRule(runStage).id : null; if (G.hard === 'traps') G.up.limit -= 2;
     G.hp = stat.maxHp();
     G.mana = stat.maxMana();
   }
   $('#editBar').hidden = true; buildPalette(); showOv(null);
-  if (runMode === 'stage') { startWave(stageWave(runStage), { map: mi, stage: runStage, intro: (runStage - 1) % 5 === 0 }); const kept = restoreLayout(); if (kept) banner($t`ステージ${runStage}`, $t`${MAPS[mi].name}・前の罠の並びをそのまま置いた（動かすのも自由）`); }
+  if (runMode === 'stage') { startWave(hardMode ? Math.min(10, stageWave(runStage) + 3) : stageWave(runStage), { map: mi, stage: runStage, hard: hardMode, intro: (runStage - 1) % 5 === 0 }); const kept = restoreLayout(); if (kept && !hardMode) banner(stageLabel(runStage), $t`${MAPS[mi].name}・前の罠の並びをそのまま置いた（動かすのも自由）`); }
   else if (runMode === 'edit') startWave(editLv, { map: mi, intro: true });
   else if (runMode === 'training') { G.up.limit = 3; startWave(4, { map: lesson ? 0 : mi, training: true }); G.prepT = Infinity; $('#goText').textContent = $t`侵入者を呼ぶ`; endGuide(); if (lesson) { banner(lesson.name, $t`目標: ${lesson.goal}`); $('#dockHint').textContent = $t`目標: ${lesson.goal}`; if (lesson.kind === 'guide') { G.banner = 0; initGuide(); } } }
   else if (runMode === 'endless') {
@@ -5520,22 +5548,24 @@ function clearedBy() { // 4人全員でクリアした実績
 }
 // ステージ（と自作の部屋）の結果
 function stageResult(won) {
+  const stageRec = curRec(); // 裏のときは裏の記録
   if (runMode === 'endless') { endlessResult(); return; }
   G.state = 'over'; $('#btnGo').hidden = true;
   if (runMode === 'stage') saveLayout(); // 次のステージ・やり直しで同じ罠の並びから始める
   sendUsage();
-  const n = runStage, stars = won ? 1 + (G.hpLost ? 0 : 1) + (G.bestCombo >= 8 + Math.floor(n / 5) ? 1 : 0) : 0;
+  const n = runStage, stars = won ? Math.max(1, 1 + (G.hpLost ? 0 : 1) + (G.bestCombo >= 8 + Math.floor(n / 5) ? 1 : 0) - (G.bossFled ? 1 : 0)) : 0;
   let newBest = false, gain = 0;
   if (runMode === 'stage') {
     const r = stageRec.rec[n] || { best: 0, stars: 0 };
     gain = won ? Math.max(0, stars - r.stars) : 0; // 新しく取った★の数だけ育成ポイント
     if (won) { newBest = G.score > r.best; r.best = Math.max(r.best, G.score); r.stars = Math.max(r.stars, stars); stageRec.rec[n] = r; stageRec.open = Math.max(stageRec.open, Math.min(STAGE_COUNT, n + 1)); saveStages(); clearedBy(); }
+    if (won && hardMode && n >= 10) achieve('hard10'); if (won && hardMode && n >= 40) achieve('hard40');
     if (won && n >= 10) achieve('stage10'); if (won && n >= 20) achieve('stage20'); if (won && n >= 40) achieve('stage40');
   } else if (won) { achieve('editor'); clearedBy(); }
   setKv($('#kvOver'), kvFace(won));
   $('#kvOver').classList.toggle('joy', !!won);
   $('#rSay').textContent = won ? pick(CH().joy) : CH().lose;
-  const label = runMode === 'edit' ? $t`自作の部屋` : $t`ステージ${n}`;
+  const label = runMode === 'edit' ? $t`自作の部屋` : stageLabel(n);
   $('#rTitle').textContent = won ? $t`${label} クリア！` : $t`${label}　鍵束を取られた…`;
   $('#rWaveL').textContent = $t`評価`; $('#rWave').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '—';
   const sec = Math.floor(G.time);
@@ -5547,10 +5577,11 @@ function stageResult(won) {
   $('#rOiuchi').textContent = $t`${G.oiuchi || 0}回`; $('#rMulti').textContent = $t`${G.multiHits || 0}回`; $('#rCrash').textContent = $t`${G.crashes || 0}回`; $('#rItems').textContent = $t`${G.itemsGot || 0}個`;
   $('#rKills').textContent = G.kills;
   $('#rBest').textContent = (won ? '' : rewindLine() + '　') + (runMode === 'stage' && won ? (newBest ? $t`このステージの最高得点を更新！　` : $t`このステージの最高得点 ${stageRec.rec[n].best.toLocaleString(NUM)}　`) : '') + $t`★の条件: クリア／体力を減らさない／${8 + Math.floor(n / 5)}連続以上` + (gain ? $t`　新しい★で育成ポイント +${gain}` : '');
+  if (G.bossDown) $('#rBest').textContent += $t`　頭目を倒した！`; else if (G.bossFled) $('#rBest').textContent += $t`　頭目には逃げられた（倒せば★がもう1つ）`;
   $('#btnGrow').hidden = runMode !== 'stage'; $('#btnRank').hidden = true; refreshGrowBtns();
   const next = runMode === 'stage' && won && n < STAGE_COUNT;
   G.goNext = next;
-  $('#btnRetry').textContent = runMode === 'edit' ? $t`部屋づくりに戻る` : next ? $t`ステージ${n + 1}へ` : won ? $t`もう一度` : $t`時を戻してやり直す`;
+  $('#btnRetry').textContent = runMode === 'edit' ? $t`部屋づくりに戻る` : next ? $t`${stageLabel(n + 1)}へ` : won ? $t`もう一度` : $t`時を戻してやり直す`;
   $('#btnRetry2').hidden = false; $('#btnRetry2').textContent = runMode === 'stage' ? $t`ステージ一覧` : $t`タイトルへ`;
   if (bgmBuf[won ? 'dawn' : 'over']) { if (!won || bgmKey !== 'dawn') { bgmKey = null; playBgm(won ? 'dawn' : 'over'); } } else if (won) sfx.dawn(); else sfx.lose();
   const scenes = runMode === 'stage' && won ? stageClearScenes(n) : []; // 夜明け・章の終わり・結びのおはなしを先に流す
@@ -5610,6 +5641,7 @@ function drawRoomThumb(c, mi) { // 部屋の見取り図を、盤面と同じド
   x2.fillStyle = '#f1d98e'; x2.beginPath(); x2.arc(cx, cy, 2.5, 0, 7); x2.fill();
 }
 function renderStages() {
+  stagesChrome(); const stageRec = curRec(); // 裏のときは裏の記録
   let total = 0; for (const r of Object.values(stageRec.rec)) total += r.stars || 0;
   const g = $('#stageGrid'), first = chapter * 5 + 1, mi = stageMap(first), open = first <= stageRec.open;
   g.innerHTML = `<div class="chapter"><div class="roomcard${open ? '' : ' lock'}"><canvas></canvas><h3>${MAPS[mi].name}</h3>${open ? '' : $t`<div class="lockmsg">前の部屋をクリアすると開く</div>`}</div><div class="medals"></div></div>`;
@@ -5620,7 +5652,7 @@ function renderStages() {
     b.type = 'button'; b.className = 'stg' + (ok ? '' : ' lock') + (n % 5 === 0 ? ' boss' : '') + (ok && !r ? ' next' : ''); b.id = 'stg-' + n; b.disabled = !ok;
     b.setAttribute('aria-label', $t`ステージ${n}${r ? $t` 星${r.stars}` : ''}`);
     b.innerHTML = `<b>${n}</b><span>${ok ? (r ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : $t`はじめて`) : $t`鍵`}</span>`;
-    b.addEventListener('click', () => enterStage(n));
+    b.addEventListener('click', () => enterStage(n)); if (n % 5 === 0 && FOES['boss' + n / 5]) b.title = $t`頭目: ${FOES['boss' + n / 5].name}`;
     md.append(b);
   }
   const chs = STAGE_COUNT / 5, nav = $('#chapNav');
@@ -5628,9 +5660,330 @@ function renderStages() {
   $('#chapPrev').onclick = () => { chapter--; renderStages(); };
   $('#chapNext').onclick = () => { chapter++; renderStages(); };
   nav.querySelectorAll('.dots i').forEach(i => i.onclick = () => { chapter = +i.dataset.i; renderStages(); });
-  $('#stageInfo').textContent = $t`星 ${total} / ${STAGE_COUNT * 3}`;
+  $('#stageInfo').textContent = (hardMode ? $t`裏 ` : '') + $t`星 ${total} / ${STAGE_COUNT * 3}`;
+  if (hardMode) md.insertAdjacentHTML('afterend', $t`<p class="hardrules">裏の決まり（ステージごとに順番）: ${HARD_RULES.map(r => r.name).join(' → ')}<br>侵入者は強く多く、結界騎士も最初から来る</p>`);
 }
-function openStages() { audio(); refreshGrowBtns(); chapter = Math.min(STAGE_COUNT / 5 - 1, Math.floor((Math.min(stageRec.open, STAGE_COUNT) - 1) / 5)); renderStages(); showOv('ovStages'); }
+function openStages() { audio(); refreshGrowBtns(); chapter = Math.min(STAGE_COUNT / 5 - 1, Math.floor((Math.min(curRec().open, STAGE_COUNT) - 1) / 5)); renderStages(); showOv('ovStages'); }
+// ---------- 追加: 章の頭目（ステージ5・10・…・40）・部屋ごとの仕掛け・裏40 ----------
+// 頭目は FOES に足す（boss = 章の番号）。look は見た目に借りる侵入者、armor は弱点以外の効き、weak は弱点（hitSrc か crash・device・pit）
+Object.assign(FOES, {
+  boss1: { boss: 1, look: 'heavy', hp: 230, speed: 1.0, soul: 60, score: 3000, push: 1, stunMul: .4, armor: .45, weak: { crash: 1.7, device: 1.7, keg: 1.3 },
+           name: $t`鉄ぶた隊長ガンコ`, hint: $t`鎧が硬い。玉突きか館の仕掛けでたたけ` },
+  boss2: { boss: 2, look: 'thief', hp: 160, speed: 2.8, soul: 60, score: 3200, push: 3, stunMul: .8, armor: 1, dodge: true, weak: { bear: 1.3, caltrop: 1.5, cage: 1 },
+           name: $t`ネコババ団の頭スルリ`, hint: $t`足を止めないと罠をかわす。トラバサミ・まきびし・檻で止めてから` },
+  boss3: { boss: 3, look: 'knight', hp: 200, speed: 1.4, soul: 70, score: 3400, push: 2, stunMul: .7, armor: .8, regen: 2.5, weak: { fire: 2 },
+           name: $t`茨使いのトゲコ`, hint: $t`傷がふさがっていく。火柱で焼くと、しばらく治らない` },
+  boss4: { boss: 4, look: 'knight', hp: 190, speed: 1.3, soul: 70, score: 3600, push: 2, stunMul: .7, armor: 1, ward: 5, summon: { every: 9, types: ['knight', 'thief'] }, weak: {},
+           name: $t`禁書番ヒソヒソ卿`, hint: $t`5連続でないと結界を破れない。手下も呼ぶ` },
+  boss5: { boss: 5, look: 'heavy', hp: 240, speed: 1.0, soul: 80, score: 3800, push: 1, stunMul: .5, armor: .7, charge: 8, weak: { keg: 1.8, rock: 1.4 },
+           name: $t`ドッシン兵長ドドン`, hint: $t`ときどき突進してくる。火薬樽と落石が効く` },
+  boss6: { boss: 6, look: 'knight', hp: 200, speed: 1.3, soul: 80, score: 4000, push: 2, stunMul: .6, armor: 1, ward: 4, summon: { every: 12, types: ['ward', 'knight'] }, weak: { device: 1.3 },
+           name: $t`結界騎士団長キラリ`, hint: $t`4連続の結界と、結界騎士を呼ぶ。祈りの鐘で結界が消える` },
+  boss7: { boss: 7, look: 'thief', hp: 180, speed: 2.1, soul: 90, score: 4200, push: 3, stunMul: .7, armor: .65, noPush: true, weak: { rock: 1.7, blade: 1.7, fire: 1.2 },
+           name: $t`軽業師ピョンタ`, hint: $t`跳ね床や氷床では飛ばせない。落石と振り子刃が効く` },
+  boss8: { boss: 8, look: 'heavy', hp: 260, speed: 1.15, soul: 120, score: 6000, push: 1, stunMul: .5, armor: .9, ward: 3, jam: 12, summon: { every: 14, types: ['knight', 'thief'] }, weak: { device: 1.5, fire: 1.2 },
+           name: $t`時盗りのカチコチ伯`, hint: $t`ときどき罠の時を止める。結界は3連続、館の仕掛けがよく効く` },
+});
+const BOSS_COUNT = 8;
+const isBoss = f => !!(f && FOES[f.type] && FOES[f.type].boss);
+// 頭目への効き（0 はかわした）
+function bossAff(f, aff) {
+  const B = FOES[f.type], src = G.hitTag || G.hitSrc;
+  if (B.dodge && !(f.stun > 0 || f.slow > 0 || f.caged > 0 || f.dizzy > 0) && !(src && B.weak[src])) return 0;
+  if (src === 'fire' && B.regen) f.noRegen = G.time + 4;
+  return (src && B.weak[src]) || (aff !== 1 ? aff : B.armor);
+}
+// 頭目の行動（毎フレーム）
+function bossTick(f, dt) {
+  const B = FOES[f.type]; f.bt = (f.bt || 0) + dt;
+  if (f.down > 0) return;
+  if (B.regen && f.hp < f.maxhp && G.time > (f.noRegen || 0)) {
+    f.rg = (f.rg || 0) + B.regen * G.hpScale * dt;
+    if (f.rg >= 1) { const n = Math.floor(f.rg); f.rg -= n; f.hp = Math.min(f.maxhp, f.hp + n); if (Math.random() < .08) burst(f.x, f.y, '#97ca7a', 3, 40); }
+  }
+  if (B.summon && f.bt >= (f.nextSum ?? B.summon.every)) {
+    f.nextSum = f.bt + B.summon.every;
+    if (G.foes.filter(g => g.minion && !g.dead && !(g.down > 0)).length < 3) {
+      spawn(pick(B.summon.types)); G.foes[G.foes.length - 1].minion = true;
+      addText(f.x, f.y - 1.7, $t`手下を呼んだ！`, '#f2b797', 16); sfx.door();
+    }
+  }
+  if (B.charge) {
+    if (f.chargeT > 0) { f.chargeT -= dt; if (f.chargeT <= 0) f.speed = f.baseSpeed; else if (Math.random() < .5) G.parts.push({ x: f.x * T + T / 2, y: f.y * T + T / 2 + 14, vx: rnd(-30, 30), vy: rnd(-30, 0), life: .4, t: 0, color: '#d5c9af', size: 3 }); }
+    else if (f.bt >= (f.nextCh ?? B.charge)) { f.nextCh = f.bt + B.charge; f.chargeT = 1.8; f.speed = f.baseSpeed * 2.6; addText(f.x, f.y - 1.7, $t`突進！`, '#eea06d', 18); G.shake = Math.max(G.shake, 4); sfx.spear(); }
+  }
+  if (B.jam && f.bt >= (f.nextJam ?? B.jam)) {
+    f.nextJam = f.bt + B.jam;
+    for (const tr of G.traps.values()) { tr.cd = Math.max(tr.cd, 3); tr.cdMax = Math.max(tr.cdMax || 0, tr.cd); }
+    addText(f.x, f.y - 1.7, $t`罠の時を盗んだ！`, '#c7bbf2', 18); sfx.flaw(); G.shake = Math.max(G.shake, 3);
+  }
+}
+function bossSpawned(f) {
+  const B = FOES[f.type];
+  f.boss = true; f.baseSpeed = f.speed;
+  if (G.hard) { f.hp = f.maxhp = Math.round(f.maxhp * 1.2); }
+  G.bossFoe = f; banner(B.name, B.hint); G.shake = Math.max(G.shake, 6); sfx.door();
+}
+function bossDown(f) {
+  const B = FOES[f.type];
+  G.bossDown = true; G.score += 5000 * G.wave; G.shake = Math.max(G.shake, 10);
+  burst(f.x, f.y, '#ebd99e', 40, 220); burst(f.x, f.y, '#f2b797', 24, 160); sfx.chain();
+  banner($t`頭目を倒した！`, B.name);
+  achieve('bossFirst');
+  stats['boss_' + B.boss] = 1; try { localStorage.setItem('trapoflily-stats', JSON.stringify(stats)); } catch (e) {}
+  let all = true; for (let k = 1; k <= BOSS_COUNT; k++) if (!stats['boss_' + k]) all = false;
+  if (all) achieve('bossAll');
+}
+// 夜明けを過ぎても頭目が残っていたら、30秒で逃げていく（★が1つ減る）
+function bossFlee() { for (const f of G.foes) if (isBoss(f) && !f.dead) { f.dead = true; f.deadT = 0; burst(f.x, f.y, '#a79dad', 20, 120); } G.spawnQueue = G.spawnQueue.filter(t => !FOES[t].boss); G.bossFled = true; }
+const bossLeft = () => G.spawnQueue.some(t => FOES[t] && FOES[t].boss) || G.foes.some(f => isBoss(f) && !f.dead && !(f.down > 0) && f.hp > 0);
+// 頭目は大きく描き、頭に冠をのせる（見た目は look の侵入者を借りる）
+function drawBoss(f) {
+  const B = FOES[f.type], px = f.x * T + T / 2, footY = f.y * T + T / 2 + 18, s = 1.45;
+  if (!f.dead && !(f.down > 0)) { // 足もとの赤いもや
+    ctx.save(); ctx.globalAlpha = .35 + .15 * Math.sin(G.time * 4); ctx.fillStyle = '#b13b4f'; ell(px, footY, 22, 7); ctx.restore();
+  }
+  const look = Object.create(f); look.type = B.look;
+  ctx.save(); ctx.translate(px, footY); ctx.scale(s, s); ctx.translate(-px, -footY);
+  drawFoeBase(look);
+  ctx.restore();
+  if (f.dead || f.down > 0) return;
+  const top = footY - 64 * s - f.z;
+  ctx.save(); ctx.fillStyle = '#ebd99e'; ctx.strokeStyle = '#6e4f1f'; ctx.lineWidth = 1.5; // 冠
+  ctx.beginPath(); ctx.moveTo(px - 9, top + 6); ctx.lineTo(px - 9, top - 2); ctx.lineTo(px - 4.5, top + 2); ctx.lineTo(px, top - 5); ctx.lineTo(px + 4.5, top + 2); ctx.lineTo(px + 9, top - 2); ctx.lineTo(px + 9, top + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  if (B.ward) drawWard(f, px, footY - 34, 70, top - 6);
+  if (f.chargeT > 0) { ctx.save(); ctx.strokeStyle = 'rgba(238,160,109,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, footY - 30, 30 + Math.sin(G.time * 20) * 3, 0, 7); ctx.stroke(); ctx.restore(); }
+}
+// 盤面の上に頭目の体力
+function drawBossBar() {
+  const f = G.foes.find(g => isBoss(g) && !g.dead); if (!f || G.state !== 'play') return;
+  const B = FOES[f.type], x0 = 90, x1 = VW - 90, y = 30 + 8 * TS, p = Math.max(0, f.hp / f.maxhp);
+  ctx.fillStyle = 'rgba(12,8,13,.7)'; ctx.fillRect(x0 - 2, y - 2, x1 - x0 + 4, 12);
+  ctx.fillStyle = f.down > 0 ? '#6b6375' : '#b13b4f'; ctx.fillRect(x0, y, (x1 - x0) * p, 8);
+  ctx.fillStyle = '#c1a25e'; ctx.fillRect(x0, y + 8, x1 - x0, 1);
+  outlined(B.name + (B.ward && warded(f) ? $t`（結界）` : ''), VW / 2, y + 24 * TS, 13, '#f2b797');
+}
+
+// 部屋ごとの仕掛け（大広間はシャンデリアと槍の石像）。置き物（#）か床の上にあり、押すと動く（魔力いらず）
+var NEWDEV = {
+  portrait: { name: $t`肖像画の眼`, cd: 12, desc: $t`押すと、肖像画の縦一列の侵入者がすくんで2秒止まる` },
+  vine:     { name: $t`人食いの蔓`, cd: 14, desc: $t`押すと、鉢の周りの侵入者に蔓が絡み、止めて足を遅くする` },
+  shelf:    { name: $t`倒れる本棚`, cd: 16, desc: $t`押すと、本棚が手前の3マスへ倒れて大ダメージ` },
+  gate:     { name: $t`落とし檻`, cd: 15, desc: $t`押すと、周りの侵入者を檻に閉じ込める（玉突きの玉になる）` },
+  chime:    { name: $t`祈りの鐘`, cd: 24, desc: $t`押すと、6秒のあいだ結界が消え、侵入者が鐘の前に集まる` },
+  window:   { name: $t`風の窓`, cd: 14, desc: $t`押すと、窓の前の3列の侵入者を左右へ吹き飛ばす` },
+  clock:    { name: $t`止まる大時計`, cd: 28, desc: $t`押すと、すべての侵入者が2.5秒止まる` },
+};
+function addRoomDevices(list) {
+  const R = { 2: [['portrait', 6, 2], ['portrait', 8, 7]], 3: [['vine', 7, 4]], 1: [['shelf', 7, 4, 2], ['shelf', 7, 7, 0]], 4: [['gate', 7, 3]], 5: [['chime', 3, 3]], 6: [['window', 7, 4]], 7: [['clock', 7, 4]] }[mapIdx];
+  if (!R || portraitBoard || !NEWDEV) return;
+  for (const [type, x, y, dir] of R) { const dv = { type, x, y, dir, cd: 0, cdMax: NEWDEV[type].cd }; dv.tiles = devTiles(dv); list.push(dv); }
+}
+function devTiles(dv) {
+  const out = [], { x, y } = dv;
+  if (dv.type === 'portrait') for (const d of [-1, 1]) for (let yy = y + d; isFloor(x, yy); yy += d) out.push([x, yy]);
+  if (dv.type === 'vine' || dv.type === 'gate') for (let yy = y - 2; yy <= y + 2; yy++) for (let xx = x - 2; xx <= x + 2; xx++) if (Math.abs(xx - x) + Math.abs(yy - y) <= 2 && isFloor(xx, yy)) out.push([xx, yy]);
+  if (dv.type === 'shelf') { const yy = y + (dv.dir === 2 ? 1 : -1); for (let xx = x - 1; xx <= x + 1; xx++) if (isFloor(xx, yy)) out.push([xx, yy]); }
+  if (dv.type === 'window') for (let yy = y - 1; yy <= y + 1; yy++) for (let xx = 1; xx < COLS - 1; xx++) if (isFloor(xx, yy)) out.push([xx, yy]);
+  return out;
+}
+function newReach(dv, x, y) { return !!(dv.tiles && dv.tiles.some(([a, b]) => a === x && b === y)); }
+function devHits(dv) { return G.foes.filter(g => !g.dead && !g.fly && g.z <= 6 && dv.tiles.some(([a, b]) => Math.round(g.x) === a && Math.round(g.y) === b)); }
+function fireNewDevice(dv) {
+  const t = dv.type; let hits = [];
+  G.hitTag = 'device';
+  try {
+    if (t === 'portrait') {
+      sfx.flaw(); hits = devHits(dv); for (const [a, b] of dv.tiles) burst(a, b, '#c7bbf2', 3, 50);
+      addText(dv.x, dv.y + (dv.y < ROWS / 2 ? 1 : -1), $t`見ているぞ…`, '#c7bbf2', 16);
+      for (const g of hits) { hitFoe(g, 10); if (!g.dead) { g.stun = Math.max(g.stun, 2 * FOES[g.type].stunMul); g.moving = false; } }
+    } else if (t === 'vine') {
+      sfx.vortex(); hits = devHits(dv); for (const [a, b] of dv.tiles) burst(a, b, '#97ca7a', 4, 60);
+      for (const g of hits) { hitFoe(g, 12); if (!g.dead) { g.stun = Math.max(g.stun, 1.2 * FOES[g.type].stunMul); g.slow = Math.max(g.slow, 4); g.moving = false; } }
+      addText(dv.x, dv.y - 1, $t`蔓が絡みつく！`, '#97ca7a', 18);
+    } else if (t === 'shelf') {
+      sfx.rope(); G.fx.push({ type: 'shelfFall', x: dv.x, y: dv.y, dir: dv.dir, t: 0, dur: .35 });
+      G.hitTag = null;
+      later(.35, () => {
+        G.hitTag = 'device';
+        try {
+          sfx.crash(); G.shake = Math.max(G.shake, 8);
+          for (const [a, b] of dv.tiles) burst(a, b, '#ad786c', 10, 120);
+          const h = devHits(dv);
+          if (h.length) { trapSuccess(); multiHit(h); G.deviceHits = (G.deviceHits || 0) + 1; } else addText(dv.x, dv.y + (dv.dir === 2 ? 1 : -1), $t`外れた`, '#a79dad', 15);
+          for (const g of h) { hitFoe(g, 40); if (!g.dead) g.stun = Math.max(g.stun, 1.5 * FOES[g.type].stunMul); }
+          addText(dv.x, dv.y, $t`本棚が倒れた！`, '#f2b797', 18);
+        } finally { G.hitTag = null; }
+      });
+      return;
+    } else if (t === 'gate') {
+      sfx.cageFall(); hits = devHits(dv);
+      for (const g of hits) { if (g.down > 0) continue; g.cageIn = CAGE_FALL; g.caged = 3.5; g.stun = Math.max(g.stun, 3.5 * (isBoss(g) ? .4 : 1)); g.moving = false; g.lurch = null; }
+      later(CAGE_FALL, () => { sfx.cage(); G.shake = Math.max(G.shake, 5); });
+      addText(dv.x, dv.y + 1, hits.length ? $t`落とし檻！` : $t`誰もいない`, '#e8e5f1', 18);
+    } else if (t === 'chime') {
+      sfx.handbell(); bell(392, .08, .1, 2); G.wardBreak = G.time + 6;
+      const spot = DIRS.map(([a, b]) => [dv.x + a, dv.y + b]).find(([a, b]) => foeWalk(a, b));
+      if (spot) G.lure = { x: spot[0], y: spot[1], t: 4 };
+      for (const g of G.foes) if (!g.dead) { g.flash = .2; if (FOES[g.type].ward) burst(g.x, g.y, '#ebd99e', 10, 120); }
+      banner(NEWDEV.chime.name, $t`6秒のあいだ、結界が消える`);
+    } else if (t === 'window') {
+      sfx.vortex(); hits = devHits(dv);
+      for (const g of hits) { if (g.down > 0) continue; hitFoe(g, 6); if (!g.dead) shove(g, g.x >= dv.x ? 1 : 3, 2); }
+      for (const [a, b] of dv.tiles) if (Math.random() < .35) burst(a, b, '#daeff6', 2, 80);
+      addText(dv.x, dv.y - 1, $t`突風！`, '#daeff6', 18);
+    } else if (t === 'clock') {
+      bell(196, .1, 0, 2.4); bell(262, .06, .2, 2); G.shake = Math.max(G.shake, 4);
+      hits = G.foes.filter(g => !g.dead && !(g.down > 0));
+      for (const g of hits) { g.stun = Math.max(g.stun, isBoss(g) ? 1.2 : 2.5); g.moving = false; burst(g.x, g.y, '#c7bbf2', 4, 50); }
+      banner(NEWDEV.clock.name, $t`時が止まった`); hits = [];
+    }
+    if (hits.length) { trapSuccess(); multiHit(hits); G.deviceHits = (G.deviceHits || 0) + 1; }
+  } finally { G.hitTag = null; }
+}
+// 新しい仕掛けの絵（ドット絵の部屋にも合うように、単純な形で）
+function drawNewDevice(dv, cx, cy, ready) {
+  const a = ready ? 1 : .55, t = dv.type;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(25,21,28,.55)'; ctx.beginPath(); ctx.arc(cx, cy, 21, 0, 7); ctx.fill();
+  if (ready) { ctx.strokeStyle = `rgba(235,217,158,${.5 + .4 * Math.sin(G.time * 4 + dv.x)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 21, 0, 7); ctx.stroke(); }
+  if (ready) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 30); g.addColorStop(0, 'rgba(199,187,242,.35)'); g.addColorStop(1, 'rgba(199,187,242,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 30, cy - 30, 60, 60); ctx.restore(); }
+  ctx.lineWidth = 2;
+  if (t === 'portrait') {
+    ctx.fillStyle = '#c1a25e'; ctx.fillRect(cx - 14, cy - 18, 28, 32); ctx.fillStyle = '#2b2630'; ctx.fillRect(cx - 10, cy - 14, 20, 24);
+    ctx.fillStyle = '#e8e5f1'; ell(cx, cy - 3, 7, 4); ctx.fillStyle = ready ? '#e2524a' : '#6b6375'; ell(cx, cy - 3, 2.6, 2.6);
+  } else if (t === 'vine') {
+    ctx.fillStyle = '#8c5a3a'; ctx.fillRect(cx - 12, cy + 4, 24, 12);
+    ctx.strokeStyle = '#6fae5c'; ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(cx - 8 + i * 8, cy + 4); ctx.quadraticCurveTo(cx - 14 + i * 10, cy - 10, cx - 6 + i * 8, cy - 18 + Math.sin(G.time * 3 + i) * 2); } ctx.stroke();
+    ctx.fillStyle = '#e191a9'; ell(cx, cy - 16, 4, 4);
+  } else if (t === 'shelf') {
+    ctx.fillStyle = '#664c4c'; ctx.fillRect(cx - 16, cy - 18, 32, 34);
+    for (let k = 0; k < 3; k++) { ctx.fillStyle = ['#ad786c', '#a3d3c1', '#b7a7e3'][k]; ctx.fillRect(cx - 13, cy - 15 + k * 11, 26, 8); }
+    ctx.fillStyle = '#ebd99e'; const d = dv.dir === 2 ? 1 : -1; ctx.beginPath(); ctx.moveTo(cx - 6, cy + d * 14); ctx.lineTo(cx + 6, cy + d * 14); ctx.lineTo(cx, cy + d * 22); ctx.closePath(); ctx.fill();
+  } else if (t === 'gate') {
+    ctx.strokeStyle = '#a8a5b4'; ctx.strokeRect(cx - 14, cy - 14, 28, 28);
+    ctx.beginPath(); for (let k = -1; k <= 1; k++) { ctx.moveTo(cx + k * 7, cy - 14); ctx.lineTo(cx + k * 7, cy + 14); ctx.moveTo(cx - 14, cy + k * 7); ctx.lineTo(cx + 14, cy + k * 7); } ctx.stroke();
+  } else if (t === 'chime') {
+    ctx.fillStyle = '#ebd99e'; ctx.beginPath(); ctx.moveTo(cx - 13, cy + 10); ctx.quadraticCurveTo(cx - 12, cy - 16, cx, cy - 16); ctx.quadraticCurveTo(cx + 12, cy - 16, cx + 13, cy + 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c1a25e'; ell(cx, cy + 12, 4, 4);
+  } else if (t === 'window') {
+    ctx.fillStyle = '#2f4057'; ctx.fillRect(cx - 14, cy - 16, 28, 30); ctx.strokeStyle = '#c1a25e'; ctx.strokeRect(cx - 14, cy - 16, 28, 30);
+    ctx.beginPath(); ctx.moveTo(cx, cy - 16); ctx.lineTo(cx, cy + 14); ctx.moveTo(cx - 14, cy - 1); ctx.lineTo(cx + 14, cy - 1); ctx.stroke();
+    ctx.strokeStyle = '#daeff6'; ctx.beginPath(); const w = (G.time * 20) % 10; ctx.moveTo(cx - 22 - w, cy - 6); ctx.lineTo(cx - 30 - w, cy - 6); ctx.moveTo(cx + 22 + w, cy + 4); ctx.lineTo(cx + 30 + w, cy + 4); ctx.stroke();
+  } else if (t === 'clock') {
+    ctx.fillStyle = '#e8e5f1'; ell(cx, cy, 16, 16); ctx.strokeStyle = '#c1a25e'; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#2b2630'; ctx.beginPath(); const r = ready ? G.time : 0; ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(r - 1.57) * 11, cy + Math.sin(r - 1.57) * 11); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(r / 12) * 7, cy + Math.sin(r / 12) * 7); ctx.stroke();
+  }
+  ctx.restore();
+}
+// 本棚が倒れていく絵
+function drawShelfFall(fx) {
+  const p = Math.min(1, fx.t / fx.dur), d = fx.dir === 2 ? 1 : -1, x0 = (fx.x - 1) * T, y0 = (fx.y + (d > 0 ? 1 : 0)) * T, h = T * p;
+  ctx.save(); ctx.globalAlpha = .85;
+  ctx.fillStyle = '#4b3636'; ctx.fillRect(x0 + 4, d > 0 ? y0 : y0 - h, T * 3 - 8, h);
+  ctx.fillStyle = '#ad786c'; for (let k = 0; k < 6; k++) ctx.fillRect(x0 + 10 + k * 22, d > 0 ? y0 + h - 10 : y0 - h + 4, 14, 6);
+  ctx.restore();
+}
+// 部屋に入ったとき、新しい仕掛けを一度だけ紹介する
+function roomDevTip() {
+  if (G.devTip || G.phase !== 0 || G.intro || G.banner > 0 || G.time < 1) return;
+  G.devTip = true;
+  const dv = G.devices.find(d => NEWDEV[d.type]); if (!dv || (runMode === 'training' && lesson)) return;
+  banner(NEWDEV[dv.type].name, NEWDEV[dv.type].desc);
+}
+
+// 裏40: ステージ40をクリアすると開く。侵入者が強く多く、ステージごとに決まりがつく。記録は stageRec.hard
+let hardMode = false;
+var HARD_RULES = [
+  { id: 'traps', name: $t`置ける罠 −2` },
+  { id: 'mana', name: $t`魔力の回復が半分` },
+  { id: 'hp1', name: $t`体力1（捕まったら終わり）` },
+  { id: 'fast', name: $t`侵入者が速い` },
+];
+const hardRec = () => stageRec.hard || (stageRec.hard = { open: 1, rec: {} });
+const hardOpen = () => !!(stageRec.rec && stageRec.rec[40]);
+function curRec() { return hardMode ? hardRec() : stageRec; }
+const stageLabel = n => hardMode && runMode === 'stage' ? $t`裏ステージ${n}` : $t`ステージ${n}`;
+const hardRule = n => HARD_RULES[(n - 1) % HARD_RULES.length];
+function stagesChrome() {
+  if (hardMode && !hardOpen()) hardMode = false;
+  const b = $('#btnHard'); b.hidden = !hardOpen(); b.textContent = hardMode ? $t`表のステージへ` : $t`裏40`;
+  $('#ovStages').classList.toggle('hardmode', hardMode);
+  $('#ovStages h2').textContent = hardMode ? $t`裏ステージ` : $t`ステージ`;
+}
+$('#btnHard').addEventListener('click', () => {
+  hardMode = !hardMode; const R = curRec();
+  chapter = Math.min(STAGE_COUNT / 5 - 1, Math.floor((Math.min(R.open, STAGE_COUNT) - 1) / 5));
+  renderStages(); sfx.door();
+});
+
+// 罠の熟練度: 罠を作動させるほど罠ごとに Lv が上がる（Lv1〜5）。Lv が1つ上がるごとに威力 +4%。Lv5 で強化を2つから選ぶ（いつでも選び直せる）
+// トレーニングと無限の夜では数えない。無限の夜（ランキング）では効かない
+var MASTERY_LV = [0, 12, 35, 70, 120];
+var MASTERY_B = {
+  bear:    [{ name: $t`鋼の歯`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`軽い留め金`, desc: $t`魔力 −6`, cost: 6 }],
+  spring:  [{ name: $t`強いばね`, desc: $t`再装填 ×0.65`, cd: .65 }, { name: $t`安いばね`, desc: $t`魔力 −8`, cost: 8 }],
+  rock:    [{ name: $t`大岩`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`小石まじり`, desc: $t`魔力 −10`, cost: 10 }],
+  fire:    [{ name: $t`業火`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`種火`, desc: $t`再装填 ×0.7`, cd: .7 }],
+  ice:     [{ name: $t`早がわき`, desc: $t`再装填 ×0.6`, cd: .6 }, { name: $t`薄氷`, desc: $t`魔力 −8`, cost: 8 }],
+  warp:    [{ name: $t`早い陣`, desc: $t`再装填 ×0.6`, cd: .6 }, { name: $t`簡単な陣`, desc: $t`魔力 −8`, cost: 8 }],
+  blade:   [{ name: $t`研いだ刃`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`軽い振り子`, desc: $t`再装填 ×0.7`, cd: .7 }],
+  bell:    [{ name: $t`よく鳴る鈴`, desc: $t`再装填 ×0.6`, cd: .6 }, { name: $t`安い鈴`, desc: $t`魔力 −8`, cost: 8 }],
+  caltrop: [{ name: $t`鋭いびし`, desc: $t`威力 ×1.4`, dmg: 1.4 }, { name: $t`ばらまき`, desc: $t`再装填 ×0.6`, cd: .6 }],
+  vortex:  [{ name: $t`早い風`, desc: $t`再装填 ×0.7`, cd: .7 }, { name: $t`安い陣`, desc: $t`魔力 −8`, cost: 8 }],
+  keg:     [{ name: $t`大樽`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`小樽`, desc: $t`魔力 −10`, cost: 10 }],
+  cage:    [{ name: $t`早い檻`, desc: $t`再装填 ×0.7`, cd: .7 }, { name: $t`安い檻`, desc: $t`魔力 −8`, cost: 8 }],
+  mirror:  [{ name: $t`深い鏡`, desc: $t`さかさまの時間 ×1.5`, rev: 1.5 }, { name: $t`手鏡`, desc: $t`再装填 ×0.6`, cd: .6 }],
+};
+var mastery = { n: {}, pick: {} };
+try { const v = JSON.parse(localStorage.getItem('trapoflily-mastery') || 'null'); if (v && v.n) mastery = Object.assign({ pick: {} }, v); } catch (e) {}
+function saveMastery() { try { localStorage.setItem('trapoflily-mastery', JSON.stringify(mastery)); } catch (e) {} }
+function masteryLv(type) { const n = (mastery && mastery.n[type]) || 0; let lv = 1; for (let i = 1; i < MASTERY_LV.length; i++) if (n >= MASTERY_LV[i]) lv = i + 1; return lv; }
+function mBranch(type, key) {
+  if (!mastery || runMode === 'endless' || masteryLv(type) < 5) return 0;
+  const p = mastery.pick[type], b = p != null && MASTERY_B[type] && MASTERY_B[type][p];
+  return (b && b[key]) || 0;
+}
+function masteryDmg(src) {
+  if (!src || !mastery || !TRAPS[src] || runMode === 'endless') return 1;
+  return (1 + .04 * (masteryLv(src) - 1)) * (mBranch(src, 'dmg') || 1);
+}
+function masteryAdd(type) {
+  if (!mastery || !TRAPS[type] || runMode === 'training' || runMode === 'endless') return;
+  const before = masteryLv(type);
+  mastery.n[type] = (mastery.n[type] || 0) + 1; saveMastery();
+  const lv = masteryLv(type);
+  if (lv > before) toast($t`${TRAPS[type].name} 熟練度 Lv${lv}`, lv >= 5 ? $t`育成の「罠の熟練度」で強化を選べる` : $t`この罠の威力 +${(lv - 1) * 4}%`);
+}
+let growTab = 'up';
+function renderMastery() {
+  const grid = $('#growGrid'); grid.innerHTML = '';
+  $('#growPt').textContent = growLeft();
+  $('#growLeftNote').textContent = $t`罠は作動させるほど上達する（トレーニングと無限の夜は数えない）`;
+  for (const type of TRAP_ORDER) {
+    const lv = masteryLv(type), n = mastery.n[type] || 0, next = MASTERY_LV[lv], pick = mastery.pick[type];
+    const card = document.createElement('div'); card.className = 'up mcard'; card.id = 'mst-' + type;
+    const bar = next ? Math.min(1, (n - MASTERY_LV[lv - 1]) / (next - MASTERY_LV[lv - 1])) : 1;
+    card.innerHTML = $t`<span class="n">${TRAPS[type].name}　Lv${lv}</span><span class="d">威力 +${(lv - 1) * 4}%${lv >= 5 ? '' : $t`　次まで あと${next - n}回`}</span><span class="mbar"><i style="width:${Math.round(bar * 100)}%"></i></span>`;
+    const row = document.createElement('span'); row.className = 'mpick';
+    MASTERY_B[type].forEach((b, i) => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mopt' + (pick === i && lv >= 5 ? ' on' : '');
+      btn.disabled = lv < 5; btn.innerHTML = `<b>${b.name}</b><small>${b.desc}</small>`;
+      btn.addEventListener('click', () => { if (masteryLv(type) < 5) return; mastery.pick[type] = i; saveMastery(); sfx.kill(); renderMastery(); });
+      row.append(btn);
+    });
+    card.append(row); grid.append(card);
+  }
+  $('#btnGrowReset').disabled = true;
+}
+$('#btnMastery').addEventListener('click', () => {
+  growTab = growTab === 'up' ? 'mastery' : 'up'; sfx.door();
+  $('#btnMastery').textContent = growTab === 'up' ? $t`罠の熟練度` : $t`館の備え`;
+  $('#ovGrow h2').textContent = growTab === 'up' ? $t`育成` : $t`罠の熟練度`;
+  $('#growNote').hidden = growTab !== 'up';
+  renderGrow();
+});
 // ---------- エディット ----------
 const ETOOLS = [['.', $t`床`], ['#', $t`壁`], ['O', $t`奈落`], ['^', $t`トゲ床`], ['c', $t`シャンデリア`], ['S', $t`槍の石像`], ['D', $t`扉`], ['start', $t`開始位置`]];
 let etool = '#';
@@ -5858,3 +6211,4 @@ requestAnimationFrame(frame);
 if (location.hostname === '127.0.0.1') window.__wanakan = { get G() { return G; }, lang: LANG, missing: () => [...missing], api: { face: () => faceShown, playStory, storySkip, openStoryList, storyState: () => story && { ids: story.ids.slice(), si: story.si, li: story.li, wait: story.wait }, storySeen: () => Object.assign({}, storySeen), sfx, doors: () => DOORS.map(d => d.slice()), activateDevice, deviceReach, update, startRun, startWave, beginDefense, placeTrap, trapCd, isFav, triggerAt, gameOver, showTrain: () => openTrain(), view: () => ({ VW, VH, VX, VY }), setMap: i => { setMap(i); }, setRun: (m, n) => { runMode = m; runStage = n; }, mapName: () => MAPS[mapIdx].name, editTool: k => { etool = k; }, editAt: (x, y) => editAt({ x, y }), customRow: y => MAPS[CUSTOM_MAP].rows[y], showAch: () => { renderAch(); showOv('ovAch'); }, bgm: () => [bgmKey, !!bgmVoice, Object.keys(bgmBuf).join('+'), AC && AC.state].join(' '), setPaused: v => { paused = v; }, UPS, upCost, TRAPS, CHARS, CHAR_ORDER, TRAP_ORDER, trapCost, isFloor, canPlace, foeWalk, bfs, DIRS, stat, smartL } };
 })();
 </script>
+

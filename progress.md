@@ -9,6 +9,7 @@
 - 練習「巻き込んでドーン！」（誘爆を2回）、遊び方に「巻き込んでドーン！（誘爆）」「誘いの鈴（踏む所と鳴る所）」「さかさ鏡（ダメージなし）」の3ページ
 - 文言は4言語（en / zh-Hans / zh-Hant）。誘爆＝Chain Blast／殉爆。フォントは tools/make_fonts.py で作り直した
 - ランキングの詳細は罠が13個になったので RANK_LAYOUT=2
+- 2026-11-29: 裏40・罠の熟練度が入った finish/release-ready の上に載せ直した。熟練度にさかさ鏡の強化（深い鏡＝さかさまの時間×1.5／手鏡＝再装填×0.6）を足した
 テスト: tools/sim/test_makikomi.js [src|index] [ja|en|zh-Hans|zh-Hant]（4言語とも pageerror なし）、test_features・test_modes・test_guide も pageerror なし
 残った課題: さかさ鏡のアイコンは仮。実際に遊んだ手ざわり（誘爆の強さ、鏡の4秒）はユーザーの感想待ち
 
