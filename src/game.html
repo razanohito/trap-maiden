@@ -9,6 +9,13 @@
 @font-face{font-family:"Zen Maru Gothic";font-weight:800 900;font-display:swap;src:url('../art/fonts/zenmaru-900.woff2') format("woff2")}
 @font-face{font-family:"TOL Logo Latin";font-weight:700;font-display:swap;src:url('../art/fonts/logo-latin.woff2') format("woff2")}
 @font-face{font-family:"TOL Logo Mincho";font-weight:800;font-display:swap;src:url('../art/fonts/logo-mincho.woff2') format("woff2")}
+/* 中国語の字体（丸ゴシックに簡体字・繁体字が無いので Noto Sans SC / TC。訳に出てくる字だけ。その言語のときだけ読み込まれる） */
+@font-face{font-family:"TOL Hans";font-weight:400 500;font-display:swap;src:url('../art/fonts/zh-hans-500.woff2') format("woff2")}
+@font-face{font-family:"TOL Hans";font-weight:600 700;font-display:swap;src:url('../art/fonts/zh-hans-700.woff2') format("woff2")}
+@font-face{font-family:"TOL Hans";font-weight:800 900;font-display:swap;src:url('../art/fonts/zh-hans-900.woff2') format("woff2")}
+@font-face{font-family:"TOL Hant";font-weight:400 500;font-display:swap;src:url('../art/fonts/zh-hant-500.woff2') format("woff2")}
+@font-face{font-family:"TOL Hant";font-weight:600 700;font-display:swap;src:url('../art/fonts/zh-hant-700.woff2') format("woff2")}
+@font-face{font-family:"TOL Hant";font-weight:800 900;font-display:swap;src:url('../art/fonts/zh-hant-900.woff2') format("woff2")}
 /* 画面全体がゲーム。絵柄「月夜のおかし箱」: ブルーベリー色の夜、はちみつ色の枠、ミルクといちごミルクの紙、ローズピンクのボタン。
    黒は使わず、影もブルーベリーの濃い色にする。重なる画面（タイトル・支度など）はミルク色の一枚もの。どの画面もスクロールせずに1画面に収める */
 :root{
@@ -22,6 +29,9 @@
   --gap:max(8px,env(safe-area-inset-left,0px));
   color-scheme:dark;
 }
+:root:lang(zh-Hans){--f-display:"TOL Hans","Zen Maru Gothic",sans-serif;--f-body:"TOL Hans","Zen Maru Gothic",sans-serif;--f-latin:"TOL Hans","Zen Maru Gothic",sans-serif}
+:root:lang(zh-Hant){--f-display:"TOL Hant","Zen Maru Gothic",sans-serif;--f-body:"TOL Hant","Zen Maru Gothic",sans-serif;--f-latin:"TOL Hant","Zen Maru Gothic",sans-serif}
+[lang="zh-Hans"]{font-family:"TOL Hans","Zen Maru Gothic",sans-serif}[lang="zh-Hant"]{font-family:"TOL Hant","Zen Maru Gothic",sans-serif}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 html{touch-action:manipulation}
@@ -395,6 +405,8 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .trapinfo p{margin:0;font-size:13px;line-height:1.55}
 .trapinfo .aff{color:#8e2335;font-weight:700;font-size:12px}
 .trapinfo .fvl{font-size:12px;color:var(--gold-dk);font-weight:700}
+.trapinfo .fus{font-size:12px;line-height:1.5;color:var(--ink-soft)}.trapinfo .fus span.on{color:var(--berry);font-weight:700}
+.trapinfo .fusbtn{font:700 11px var(--f-ui,inherit);padding:1px 8px;margin-left:4px;border-radius:10px;border:1px solid rgba(176,115,32,.6);background:rgba(232,196,106,.18);color:var(--gold-dk);cursor:pointer}
 .selhint{margin:0;font-size:12px;color:var(--ink-soft)}
 .selhint b{color:var(--berry)}
 #selNote{min-height:0}
@@ -575,8 +587,19 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 :lang(en) .stg.boss::after{content:"TOUGH"}
 :lang(en) .etool{white-space:normal;line-height:1.05;font-size:11px}
 :lang(en) .tminor button.new.story::after{content:"NEW"}
+:lang(zh-Hans) .tminor button.new::after{content:"开始"}:lang(zh-Hant) .tminor button.new::after{content:"開始"}
+:lang(zh) .tminor button.new.story::after{content:"NEW"}
+:lang(zh-Hans) .stg.boss::after{content:"强敌"}:lang(zh-Hant) .stg.boss::after{content:"強敵"}
+.langmenu{position:absolute;top:calc(100% + 6px);right:0;display:grid;gap:4px;padding:6px;border-radius:14px;border:2px solid var(--edge,#3a2226);background:rgba(26,20,30,.94);box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:5}
+.langmenu[hidden]{display:none}
+.langmenu .langbtn{white-space:nowrap;text-align:left}
+.langmenu .langbtn[aria-pressed="true"]{color:#fff;border-color:var(--gold-hi)}
 
 /* ---------- おはなし（アドベンチャー） ---------- */
+/* エンディング（スタッフロール） */
+.overlay.ed{z-index:46;display:block;background:#000;padding:0}
+#edCv{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
+#edSkip{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));opacity:.6;z-index:1}
 .overlay.story{z-index:45;display:block;padding:0;background:var(--night);backdrop-filter:none;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none}
 .sbg{position:absolute;inset:0;--sky1:#2c2532;--sky2:#120d16;--floor1:#6f66b4;--floor2:#4a4054;--win:rgba(255,240,200,.18);--glow:rgba(241,217,142,.18);
   background:radial-gradient(ellipse at 50% 18%,var(--glow),transparent 60%),linear-gradient(180deg,var(--sky1),var(--sky2) 62%);transition:background 1s}
@@ -661,6 +684,247 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .overlay.story.rewind .sbg{animation:srewind 2.2s ease-in-out}
 @keyframes srewind{0%{filter:none}30%{filter:hue-rotate(-40deg) blur(2px) brightness(.7)}60%{filter:invert(.15) hue-rotate(40deg) blur(3px)}100%{filter:none}}
 @media (prefers-reduced-motion:reduce){.sbg.rain,.overlay.story.rewind .sbg,.overlay.story.shake .sbg,.overlay.story.shake .scast,.scast .cm.float img{animation:none}}
+/* ==========================================================================
+   ソシャゲ風のUI（2026-11-22「画面UIをモンスト・パズドラ・ウマ娘を参考に」）
+   取り入れたのは一般的な作り方だけ: 厚みのある丸いボタン（押すと沈む）、帯の見出し、
+   重ねたパネル、宝石のような数値バッジ、出てくるときの弾み、結果の★と数字の演出。
+   色は初期のゴシック（夜・胡桃・羊皮紙・金・ワイン）。紫＋ピンクは使わない。魔力はサファイア色。
+   ========================================================================== */
+:root{
+  --edge:#2a1812; --gem:#3f7fc4; --gem-hi:#a9d2f5; --gem-dk:#1d3f6e;
+  --cta1:#fff2c4; --cta2:#f0cf78; --cta3:#c9973a; --cta4:#9a6f22; --cta-edge:#5d3f12; --cta-ink:#3b200a;
+  --wine1:#c24a60; --wine2:#8e2335; --wine3:#5c1424; --wine-edge:#3a0b15;
+  --pop:cubic-bezier(.18,1.35,.4,1);
+  --mana:#4f8fd6;
+}
+/* ---- ボタン: 厚み・つや・押すと沈む ---- */
+.btn{position:relative;border-radius:999px;border:2px solid var(--wine-edge);padding:10px 24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.26) 0 46%,rgba(255,255,255,0) 54%),linear-gradient(180deg,var(--wine1),var(--wine2) 55%,var(--wine3));
+  color:#fff8ea;text-shadow:0 1px 0 var(--wine-edge),0 -1px 0 var(--wine-edge),1px 0 0 var(--wine-edge),-1px 0 0 var(--wine-edge),0 2px 2px rgba(0,0,0,.35);
+  box-shadow:inset 0 0 0 2px rgba(255,214,150,.35),0 4px 0 var(--wine-edge),0 7px 12px rgba(0,0,0,.4);
+  transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px rgba(255,214,150,.3),0 1px 0 var(--wine-edge),0 2px 4px rgba(0,0,0,.35)}
+.btn.sub{border:2px solid #7a5e3c;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.6);
+  background:linear-gradient(180deg,rgba(255,255,255,.5) 0 46%,rgba(255,255,255,0) 54%),linear-gradient(180deg,#fbf3df,#e9dab8 55%,#d2bd92);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 4px 0 #7a5e3c,0 6px 10px rgba(0,0,0,.3)}
+.btn.sub:active{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 1px 0 #7a5e3c}
+/* いちばん押してほしいボタン（決定・次へ・開始）は金色 */
+#btnStage,#btnBegin,#btnNext1,#btnNext2,#btnRetry,#btnNext,#btnResume,#btnGrowDone,#rfSend,#editTest,#comicNext{
+  border-color:var(--cta-edge);color:var(--cta-ink);
+  text-shadow:0 1px 0 rgba(255,250,225,.85);
+  background:linear-gradient(180deg,rgba(255,255,255,.55) 0 44%,rgba(255,255,255,0) 54%),linear-gradient(180deg,var(--cta1),var(--cta2) 40%,var(--cta3) 70%,var(--cta4));
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 4px 0 var(--cta-edge),0 7px 14px rgba(0,0,0,.45),0 0 18px rgba(241,208,122,.35);overflow:hidden}
+#btnStage:active,#btnBegin:active,#btnNext1:active,#btnNext2:active,#btnRetry:active,#btnNext:active,#btnResume:active,#btnGrowDone:active,#rfSend:active,#editTest:active,#comicNext:active{
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 1px 0 var(--cta-edge),0 2px 4px rgba(0,0,0,.4)}
+#btnBegin::after,#btnNext1::after,#btnNext2::after,#btnRetry::after,#btnNext::after,#btnStage::after,#btnGrowDone::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-40%;width:26%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:ctashine 3.2s ease-in-out infinite;transition:none}
+@keyframes ctashine{0%,62%{left:-40%}100%{left:130%}}
+.btn:disabled{filter:grayscale(.85) brightness(.75)}
+.btn:disabled::after{animation:none!important;display:none}
+/* 戻る: 丸い金具のボタン */
+.back{gap:8px;color:var(--ink);font-weight:800}
+.back::before{width:30px;height:30px;flex:none;border:2px solid var(--edge);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12 5l-5 5 5 5' fill='none' stroke='%233b200a' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat,linear-gradient(180deg,var(--cta1),var(--cta2) 45%,var(--cta3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 0 var(--edge)}
+.back:active::before{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+
+/* ---- 重なる画面: 金の額縁＋ワイン色の帯の見出し、開くときに弾む ---- */
+.panel{border-radius:20px;
+  background:radial-gradient(ellipse at 25% 12%,rgba(255,255,255,.35),transparent 55%),radial-gradient(ellipse at 80% 95%,rgba(193,162,94,.18),transparent 60%),linear-gradient(180deg,#f1e7d1,var(--parch) 40%,var(--parch-dk));
+  box-shadow:0 0 0 2px var(--edge),0 0 0 5px var(--gold),0 0 0 6px var(--gold-hi),0 0 0 8px var(--edge),0 18px 44px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.5)}
+.panel::before,.panel::after{width:30px;height:30px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M3 43V15Q3 3 15 3h28' stroke='%23a07a2c' stroke-width='2.5'/%3E%3Cpath d='M9 43V18Q9 9 18 9h25' stroke='%23c9a24a' stroke-width='1.2'/%3E%3Cpath d='M15 15c6-8 14 0 6 6s-14-2-6-6z' stroke='%238e2335' stroke-width='1.6'/%3E%3Ccircle cx='15' cy='15' r='2.4' fill='%238e2335'/%3E%3C/g%3E%3C/svg%3E") no-repeat}
+.panel::before{top:auto;bottom:8px;left:8px;transform:rotate(-90deg)}
+.panel::after{bottom:8px;right:8px;transform:rotate(180deg)}
+.panel > .phead{position:relative;margin:-14px -18px 2px;padding:6px 16px 6px 14px;min-height:54px;
+  background:linear-gradient(180deg,rgba(255,255,255,.16) 0 45%,rgba(255,255,255,0) 55%),linear-gradient(180deg,#a3394d,var(--wine2) 55%,#5e1626);
+  border-bottom:3px solid var(--gold);box-shadow:0 1px 0 var(--edge),0 4px 8px rgba(0,0,0,.25),inset 0 -1px 0 var(--gold-hi)}
+.panel > .phead::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,var(--gold-dk),var(--gold-hi) 50%,var(--gold-dk))}
+.panel > .phead h2{color:#fff3d4;text-shadow:0 1px 0 var(--wine-edge),0 -1px 0 var(--wine-edge),1px 0 0 var(--wine-edge),-1px 0 0 var(--wine-edge),0 3px 3px rgba(0,0,0,.4)}
+.panel > .phead h2::before{content:"❦";margin-right:.4em;font-size:.75em;color:var(--gold-hi);vertical-align:.08em}
+.panel > .phead .meta,.panel > .phead .selmode{color:#f3e2b4}
+.panel > .phead .back{color:#fff3d4;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.panel > .phead .back:hover{color:#fff}
+.comicbtn{border:2px solid var(--edge);background:linear-gradient(180deg,#fff8e8,#ecdcb8);color:var(--berry);font-weight:800;box-shadow:0 2px 0 var(--edge)}
+.comicbtn:active{transform:translateY(2px);box-shadow:none}
+.soulpill{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 6px;border-radius:999px;color:#fff3d4;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(241,208,122,.6)}
+.soulpill::before{content:"";width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--gem-hi) 25%,var(--gem) 60%,var(--gem-dk));box-shadow:0 0 6px rgba(120,180,240,.8)}
+.overlay:not(.story):not(.op):not(.comic):not([hidden]) > .panel{animation:panelpop .3s var(--pop) both}
+@keyframes panelpop{0%{transform:scale(.9) translateY(10px);opacity:0}100%{transform:none;opacity:1}}
+.dlgcard{border-radius:18px;box-shadow:0 0 0 2px var(--edge),0 0 0 5px var(--gold),0 0 0 7px var(--edge),0 14px 32px rgba(0,0,0,.55);animation:panelpop .26s var(--pop) both}
+
+/* ---- 支度: 手順のタブ ---- */
+.selsteps{gap:4px}
+.selsteps li{padding:3px 12px 3px 8px;border-radius:999px;background:rgba(80,55,40,.1);color:rgba(80,55,45,.55);font-weight:800}
+.selsteps li::before{width:8px;height:8px}
+.selsteps li.on{background:linear-gradient(180deg,var(--wine1),var(--wine2));color:#fff3d4;box-shadow:0 2px 0 var(--wine-edge)}
+.selsteps li.on::before{background:var(--gold-hi);border-color:var(--gold-hi)}
+.selsteps li.done{background:linear-gradient(180deg,#f3dc9a,#d2ae5c);color:var(--cta-ink)}
+.selsteps li.done::before{background:var(--cta-ink);border-color:var(--cta-ink)}
+.selsteps li+li{margin-left:2px}
+/* キャラのカード: 金の額縁・名前の帯・選ぶと光が走る */
+.cpick{border-radius:14px;border:0;padding:0;box-shadow:0 0 0 2px var(--edge),inset 0 0 0 3px var(--gold),inset 0 0 0 4px var(--edge),0 4px 0 var(--edge),0 8px 14px rgba(0,0,0,.35);transition:transform .15s var(--pop),box-shadow .15s}
+.cpick .ph{margin:4px 4px 0;border-radius:10px 10px 0 0}
+.cpick .n{margin:0 4px 4px;padding:3px 4px 4px;border-radius:0 0 10px 10px;color:#fff3d4;
+  background:linear-gradient(180deg,var(--wine1),var(--wine2) 55%,var(--wine3));border-top:2px solid var(--gold);
+  text-shadow:0 1px 0 var(--wine-edge),0 -1px 0 var(--wine-edge),1px 0 0 var(--wine-edge),-1px 0 0 var(--wine-edge)}
+.cpick .fv{bottom:auto;top:8px;left:8px;border-radius:999px;padding:1px 8px 1px 3px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(60,30,20,.9),rgba(25,15,12,.9))}
+.cpick:hover{transform:translateY(-2px)}
+.cpick.on{transform:translateY(-4px) scale(1.02);box-shadow:0 0 0 2px var(--edge),inset 0 0 0 3px var(--gold-hi),inset 0 0 0 4px var(--edge),0 6px 0 var(--edge),0 0 22px 4px rgba(241,208,122,.6)}
+.cpick.on::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) -100% 0/250% 100% no-repeat;animation:cardshine 2.6s ease-in-out infinite}
+@keyframes cardshine{0%,55%{background-position:160% 0}100%{background-position:-100% 0}}
+/* 罠のタイル: 宝石の魔力バッジ */
+.pick{border-radius:12px;border:0;padding:7px 3px 6px;background:linear-gradient(180deg,rgba(255,255,255,.1) 0 40%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#4a4150,#2c2630);
+  box-shadow:0 0 0 2px var(--edge),inset 0 0 0 1px rgba(201,162,74,.6),0 3px 0 var(--edge);transition:transform .12s var(--pop)}
+.pick .t{color:var(--gem-hi);font-weight:700}
+.pick.on{transform:translateY(-2px);box-shadow:0 0 0 2px var(--edge),inset 0 0 0 2px var(--gold-hi),0 3px 0 var(--edge),0 0 14px 2px rgba(241,208,122,.55);background:linear-gradient(180deg,rgba(255,240,200,.18) 0 40%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#5b4a3c,#352a26)}
+.pick.on::after{content:"✓";top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:900 12px/1 var(--f-body);color:var(--cta-ink);
+  background:linear-gradient(180deg,var(--cta1),var(--cta3));box-shadow:0 0 0 2px var(--edge);z-index:2}
+.pick.favt{box-shadow:0 0 0 2px var(--edge),inset 0 0 0 2px var(--gold),0 3px 0 var(--edge)}
+.pick.favt.on{box-shadow:0 0 0 2px var(--edge),inset 0 0 0 2px var(--gold-hi),0 3px 0 var(--edge),0 0 14px 2px rgba(241,208,122,.55)}
+.trapinfo,.chardetail{border-radius:14px;border:0;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.25));box-shadow:inset 0 0 0 1px rgba(160,122,44,.55),0 2px 0 rgba(90,60,30,.2)}
+.dlgbody .chardetail{box-shadow:none;background:none}
+.confirm li{border-radius:12px;box-shadow:0 0 0 2px var(--edge),inset 0 0 0 1px rgba(201,162,74,.5),0 3px 0 var(--edge)}
+.confirm li.fav{box-shadow:0 0 0 2px var(--edge),inset 0 0 0 2px var(--gold-hi),0 3px 0 var(--edge)}
+.confirm .cf-ph{border-radius:14px;border:0;background:radial-gradient(ellipse at 50% 45%,#7c5b48,#2a1f1a 75%);box-shadow:0 0 0 2px var(--edge),inset 0 0 0 3px var(--gold),0 4px 0 var(--edge)}
+.confirm .cf-ph .nm{background:linear-gradient(transparent,rgba(94,22,38,.95) 60%);border-top:0}
+
+/* ---- ステージ選択: 立体のメダル ---- */
+.stg{box-shadow:inset 0 0 0 3px var(--walnut-dk),inset 0 0 0 4px rgba(193,162,94,.55),inset 0 10px 14px rgba(255,255,255,.08),0 4px 0 var(--edge),0 8px 14px rgba(0,0,0,.4);transition:transform .14s var(--pop)}
+.stg:not(.lock):hover{transform:translateY(-2px) scale(1.04)}
+.stg:not(.lock):active{transform:scale(.94)}
+.stg.next::before{content:"NEXT";position:absolute;top:-8px;padding:0 7px;border-radius:999px;font:900 10px/16px var(--f-body);letter-spacing:.06em;color:var(--cta-ink);background:linear-gradient(180deg,var(--cta1),var(--cta3));box-shadow:0 0 0 2px var(--edge);animation:nextbob 1.2s ease-in-out infinite}
+@keyframes nextbob{50%{transform:translateY(-3px)}}
+.roomcard h3{color:#fff3d4;background:linear-gradient(180deg,var(--wine1),var(--wine2) 60%,var(--wine3));border-radius:6px;padding:3px 26px;box-shadow:0 0 0 2px var(--edge),inset 0 0 0 1px var(--gold),0 3px 0 var(--edge);
+  text-shadow:0 1px 0 var(--wine-edge),0 -1px 0 var(--wine-edge),1px 0 0 var(--wine-edge),-1px 0 0 var(--wine-edge)}
+.chapnav button{border:2px solid var(--edge);background:linear-gradient(180deg,var(--cta1),var(--cta2) 45%,var(--cta3));color:var(--cta-ink);box-shadow:0 3px 0 var(--edge)}
+.chapnav button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+
+/* ---- ショップ・育成・トレーニング・実績のカード ---- */
+.up,.lesson{border-radius:14px;border:0;box-shadow:0 0 0 2px var(--edge),inset 0 0 0 1px rgba(201,162,74,.55),inset 0 1px 0 rgba(255,255,255,.12),0 4px 0 var(--edge),0 7px 12px rgba(0,0,0,.3);transition:transform .12s var(--pop)}
+.up:hover:not(:disabled),.lesson:hover{box-shadow:0 0 0 2px var(--edge),inset 0 0 0 2px var(--gold-hi),0 4px 0 var(--edge),0 0 14px rgba(241,208,122,.45)}
+.up:active:not(:disabled),.lesson:active{transform:translateY(3px);box-shadow:0 0 0 2px var(--edge),inset 0 0 0 2px var(--gold-hi),0 1px 0 var(--edge)}
+.up .c{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:1px 10px 1px 4px;border-radius:999px;background:rgba(0,0,0,.35);color:var(--gem-hi)}
+.up .c::before{content:"";width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--gem-hi) 25%,var(--gem) 60%,var(--gem-dk))}
+.achlist li{border-radius:12px}
+.achlist li.on{box-shadow:0 0 0 2px var(--edge),inset 0 0 0 1px var(--gold),0 3px 0 var(--edge)}
+.ranklist li{border-radius:10px;box-shadow:0 0 0 2px var(--edge),0 2px 0 var(--edge)}
+.howto canvas{border-radius:10px;border:0;box-shadow:0 0 0 2px var(--edge),0 0 0 4px var(--gold)}
+.howto .dots i.on{background:var(--wine2);box-shadow:0 0 6px rgba(142,35,53,.6)}
+.setrow{border-bottom:1px dashed rgba(142,35,53,.3)}
+.setrow input[type=range]{accent-color:var(--wine2)}
+.rankform,.achinfo{border-radius:12px}
+
+/* ---- タイトル ---- */
+.tmenu{gap:12px}
+.tmenu .btn{min-height:60px;font-size:21px;border-radius:999px}
+.tmenu .btn small{color:inherit;opacity:.82;text-shadow:none}
+#btnStage small{color:#5b3a12;opacity:1}
+#btnStage{min-height:66px;font-size:23px}
+.tmenu .btn.endless{border-color:#0f2442;color:#f2f8ff;background:linear-gradient(180deg,rgba(255,255,255,.28) 0 46%,rgba(255,255,255,0) 54%),linear-gradient(180deg,#5d9ad8,var(--gem) 55%,var(--gem-dk));
+  text-shadow:0 1px 0 #0f2442,0 -1px 0 #0f2442,1px 0 0 #0f2442,-1px 0 0 #0f2442;box-shadow:inset 0 0 0 2px rgba(200,230,255,.35),0 4px 0 #0f2442,0 0 18px rgba(79,143,214,.45)}
+.tminor{gap:10px}
+.tminor button{gap:5px;color:#f3e2b4;font-weight:800;text-shadow:0 1px 2px #000;transition:transform .12s var(--pop)}
+.tminor button i{width:48px;height:48px;border-radius:14px;font-size:21px;color:var(--gold-hi);border:2px solid var(--edge);
+  background:linear-gradient(180deg,rgba(255,255,255,.18) 0 45%,rgba(255,255,255,0) 55%),linear-gradient(180deg,#5c3a40,#3a2228 60%,#24151a);
+  box-shadow:inset 0 0 0 1px rgba(241,208,122,.6),0 3px 0 var(--edge),0 6px 10px rgba(0,0,0,.45)}
+.tminor button:hover i{color:#fff3d4;box-shadow:inset 0 0 0 2px var(--gold-hi),0 3px 0 var(--edge),0 0 14px rgba(241,208,122,.5)}
+.tminor button:active{transform:translateY(2px)}
+.tminor button.new::after{border-radius:999px;padding:0 8px;background:linear-gradient(180deg,var(--wine1),var(--wine2));box-shadow:0 0 0 1px var(--gold)}
+@media (max-width:430px){.tminor{gap:4px}.tminor button i{width:42px;height:42px;font-size:18px;border-radius:12px}}
+@media (max-width:340px){.tminor button i{width:36px;height:36px}}
+@media (orientation:landscape) and (max-height:500px){.tminor button i{width:38px;height:38px;font-size:16px;border-radius:10px}.tmenu .btn,#btnStage{min-height:50px;font-size:18px}}
+.langbtn{border:2px solid var(--edge);border-radius:999px;font-weight:800;color:#f3e2b4;background:linear-gradient(180deg,rgba(255,255,255,.14) 0 45%,rgba(255,255,255,0) 55%),linear-gradient(180deg,#4a3238,#251619);box-shadow:inset 0 0 0 1px rgba(241,208,122,.5),0 3px 0 var(--edge)}
+.langbtn:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px rgba(241,208,122,.5)}
+
+/* ---- 遊ぶ画面: 状態帯・魔力・罠ボタン ---- */
+.hud{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.07) 0 40%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#3d2b2e,#241819 55%,#160e10);
+  box-shadow:0 0 0 2px var(--edge),inset 0 0 0 1px rgba(201,162,74,.7),inset 0 2px 0 rgba(255,235,190,.15),0 4px 0 var(--edge),0 8px 16px rgba(0,0,0,.45)}
+.hbtn{border:2px solid var(--edge);color:var(--cta-ink);background:linear-gradient(180deg,var(--cta1),var(--cta2) 45%,var(--cta3));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 var(--edge)}
+.hbtn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 0 var(--edge)}
+.facewin{box-shadow:0 0 0 2px var(--edge),0 0 0 4px var(--gold),0 0 0 5px var(--edge),0 3px 6px rgba(0,0,0,.5)}
+.hearts{padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.4);box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 0 0 1px rgba(201,162,74,.4)}
+.hearts span{color:#e04d63;text-shadow:0 1px 0 #3a0b15,0 0 6px rgba(224,77,99,.55)}
+.bar{height:14px;border-radius:999px;background:linear-gradient(180deg,#0b0a12,#1d1a26);box-shadow:inset 0 2px 3px rgba(0,0,0,.8),0 0 0 2px var(--edge),0 0 0 3px rgba(201,162,74,.6)}
+.bar i{position:relative;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.55) 0 30%,rgba(255,255,255,0) 50%),linear-gradient(180deg,#8fc3f2,var(--gem) 55%,var(--gem-dk));box-shadow:0 0 10px rgba(79,143,214,.85);overflow:hidden}
+.bar i::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:manaflow 2.4s linear infinite}
+@keyframes manaflow{to{left:110%}}
+.vial b{color:var(--gem-hi);text-shadow:0 1px 0 #000}
+.where #sWaveBox{padding:1px 10px;border-radius:999px;background:linear-gradient(180deg,var(--wine1),var(--wine2) 60%,var(--wine3));color:#fff3d4;box-shadow:0 0 0 1px var(--gold),0 2px 0 var(--edge)}
+.where #sWaveBox small{color:#f3d9c0}
+.where #sWaveBox b{color:#fff}
+.score b{color:#fff6dc;text-shadow:0 2px 0 var(--edge),0 -1px 0 var(--edge),1px 0 0 var(--edge),-1px 0 0 var(--edge),0 0 10px rgba(241,208,122,.5)}
+.score.bump b{animation:scorebump .25s var(--pop)}
+@keyframes scorebump{0%{transform:scale(1.25)}100%{transform:none}}
+.score b{display:inline-block}
+.dockhead b{color:#fff3d4}
+.slot{border-radius:16px;border:0;background:linear-gradient(180deg,rgba(255,255,255,.12) 0 40%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#4d3f47,#2e2329 60%,#1f171b);
+  box-shadow:0 0 0 2px var(--edge),inset 0 0 0 1px rgba(201,162,74,.6),inset 0 2px 0 rgba(255,235,190,.12),0 4px 0 var(--edge),0 7px 10px rgba(0,0,0,.4);transition:transform .12s var(--pop),box-shadow .12s}
+.slot:active{transform:translateY(3px) scale(.97)}
+.slot .n{color:#fff3d4;text-shadow:0 1px 0 #000}
+.slot .c{border-radius:999px;padding:1px 6px;color:#fff;text-shadow:0 1px 0 var(--gem-dk);background:radial-gradient(circle at 35% 30%,#d4ebff,#7fb5ea 35%,var(--gem) 65%,var(--gem-dk));box-shadow:0 0 0 1.5px var(--edge),0 1px 0 var(--edge)}
+.slot.sel{transform:translateY(-4px);background:linear-gradient(180deg,rgba(255,240,200,.22) 0 40%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#6b4c3c,#3e2b25 60%,#28191a);
+  box-shadow:0 0 0 2px var(--edge),inset 0 0 0 2px var(--gold-hi),0 5px 0 var(--edge),0 0 18px 3px rgba(241,208,122,.55);animation:slotsel 1.4s ease-in-out infinite}
+@keyframes slotsel{50%{box-shadow:0 0 0 2px var(--edge),inset 0 0 0 2px var(--gold-hi),0 5px 0 var(--edge),0 0 8px 1px rgba(241,208,122,.3)}}
+.slot.poor .c{background:radial-gradient(circle at 35% 30%,#a99,#6a4a4a 60%,#3a2626);color:#f3c9b9}
+.slot.fav .n::before{text-shadow:0 0 6px rgba(241,208,122,.9)}
+.go{border:2px solid var(--cta-edge);color:var(--cta-ink);text-shadow:0 1px 0 rgba(255,250,225,.85);overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.55) 0 44%,rgba(255,255,255,0) 54%),linear-gradient(180deg,var(--cta1),var(--cta2) 40%,var(--cta3) 70%,var(--cta4));
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 4px 0 var(--cta-edge),0 7px 14px rgba(0,0,0,.5),0 0 20px rgba(241,208,122,.45);transition:transform .08s}
+.go:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 1px 0 var(--cta-edge)}
+.go::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-40%;width:22%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:ctashine 2.6s ease-in-out infinite}
+.go .ring{background:conic-gradient(var(--wine2) var(--p,100%),rgba(59,32,10,.25) 0)}
+.go .ringwrap span{color:var(--wine3)}
+.frame{border-radius:16px;box-shadow:0 0 0 2px var(--edge),0 0 0 4px rgba(201,162,74,.35),0 12px 30px rgba(0,0,0,.65)}
+.guidebox{border-radius:14px;border:0;box-shadow:0 0 0 2px var(--edge),inset 0 0 0 2px var(--gold),0 4px 0 var(--edge),0 10px 20px rgba(0,0,0,.5)}
+.guidebox .gstep{background:linear-gradient(180deg,var(--wine1),var(--wine2));color:#fff3d4}
+
+/* ---- 結果: クリアの帯・★がひとつずつ・数字が数え上がる ---- */
+#ovOver .result-top h2{display:inline-block}
+#ovOver.win .result-top h2{padding:2px 22px;border-radius:8px;color:var(--cta-ink);text-shadow:0 1px 0 rgba(255,250,225,.9);
+  background:linear-gradient(180deg,rgba(255,255,255,.5) 0 45%,rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--cta1),var(--cta2) 40%,var(--cta3));
+  box-shadow:0 0 0 2px var(--edge),inset 0 0 0 1px rgba(255,255,255,.7),0 4px 0 var(--edge),0 0 24px rgba(241,208,122,.6);animation:stamp .5s .15s var(--pop) both}
+#ovOver.lose .result-top h2{padding:2px 18px;border-radius:8px;color:#e9dfd6;background:linear-gradient(180deg,#5a4a52,#2f262c);box-shadow:0 0 0 2px var(--edge),0 3px 0 var(--edge);text-shadow:0 1px 0 #000;animation:stamp .45s .15s ease-out both}
+@keyframes stamp{0%{transform:scale(1.8);opacity:0}100%{transform:none;opacity:1}}
+#ovOver .rsay{animation:rise .4s .45s ease-out both}
+.rbig > div,.confirm li{border-radius:14px}
+.rbig > div{background:linear-gradient(180deg,rgba(255,255,255,.1) 0 40%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#3d2b2e,#1f1517);box-shadow:0 0 0 2px var(--edge),inset 0 0 0 1px rgba(201,162,74,.7),0 4px 0 var(--edge)}
+#ovOver:not([hidden]) .rbig > div{animation:rise .4s var(--pop) both}
+#ovOver:not([hidden]) .rbig > div:nth-child(1){animation-delay:.35s}
+#ovOver:not([hidden]) .rbig > div:nth-child(2){animation-delay:.47s}
+#ovOver:not([hidden]) .rbig > div:nth-child(3){animation-delay:.59s}
+#ovOver:not([hidden]) .result > div{animation:rise .35s ease-out both}
+#ovOver:not([hidden]) .result > div:nth-child(n){animation-delay:calc(.7s + var(--i,0) * .05s)}
+.result div{border-bottom:1px dashed rgba(142,35,53,.3)}
+@keyframes rise{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+.rbig b{color:#fff6dc;text-shadow:0 2px 0 var(--edge),0 0 10px rgba(241,208,122,.45)}
+.rbig .st{display:inline-block;color:#ffd667;text-shadow:0 0 10px rgba(255,214,103,.8),0 2px 0 var(--edge);animation:starpop .45s var(--pop) both}
+.rbig .st.off{color:#5c5056;text-shadow:0 2px 0 var(--edge)}
+@keyframes starpop{0%{transform:scale(0) rotate(-90deg);opacity:0}100%{transform:none;opacity:1}}
+@property --cnt{syntax:'<integer>';inherits:false;initial-value:0}
+.rbig b.counting{position:relative;color:transparent!important;text-shadow:none!important}
+.rbig b.counting::after{content:counter(c);counter-reset:c var(--cnt);position:absolute;left:0;right:0;top:0;text-align:center;color:#fff6dc;text-shadow:0 2px 0 var(--edge);animation:countup var(--dur,1s) cubic-bezier(.2,.7,.3,1) both;animation-delay:.6s}
+@keyframes countup{from{--cnt:0}to{--cnt:var(--to)}}
+@media (orientation:landscape) and (max-height:430px){.hearts{padding:0;background:none;box-shadow:none}.bar{height:12px}.where #sWaveBox{padding:0 8px}}
+.panel > .phead h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.panel > .phead h2::before{display:none}.panel > .phead{gap:6px}}
+#ovOver .result-top h2{word-break:keep-all}
+#ovOver .result-top > div{flex:1;min-width:0}
+@media (orientation:portrait){#ovOver .result-top .kv{height:clamp(90px,22vh,200px)}}
+@media (orientation:portrait){#ovOver.win .result-top h2,#ovOver.lose .result-top h2{padding:2px 12px;font-size:clamp(18px,5.4vw,30px)}}
+.rbig .st{font-size:1.2em}
+@media (max-width:380px){.panel > .phead .back{font-size:0;gap:0;padding-right:4px}}
+@media (orientation:portrait) and (max-height:640px){.tmenu{gap:8px}.tmenu .btn{min-height:50px;font-size:18px}#btnStage{min-height:54px;font-size:20px}.tminor button i{width:38px;height:38px;font-size:16px}}
+.dlgacts .btn{padding:8px 14px;min-height:44px}
+/* 押したところに金の輪 */
+.tapfx{position:fixed;z-index:200;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;border:3px solid rgba(255,230,160,.95);box-shadow:0 0 10px rgba(241,208,122,.9);animation:tapfx .42s ease-out forwards}
+@keyframes tapfx{to{transform:scale(4.2);opacity:0;border-width:1px}}
+@media (prefers-reduced-motion:reduce){
+  .overlay > .panel,.dlgcard,.cpick.on::after,.stg.next::before,.slot.sel,.go::after,.bar i::after,#ovOver *,.tapfx,
+  #btnBegin::after,#btnNext1::after,#btnNext2::after,#btnRetry::after,#btnNext::after,#btnStage::after,#btnGrowDone::after{animation:none!important}
+  .rbig b.counting{color:inherit!important}.rbig b.counting::after{display:none}
+}
 </style>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -737,13 +1001,14 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
       <p id="bestLine"></p>
     </div>
     <img id="kvTitle" alt="" hidden>
-    <div class="tcorner"><button class="langbtn" id="btnSettings" type="button">⚙ 設定</button><button class="langbtn" id="btnLang" type="button" lang="en" translate="no">English</button></div>
+    <div class="tcorner"><button class="langbtn" id="btnSettings" type="button">⚙ 設定</button><button class="langbtn" id="btnLang" type="button" translate="no" aria-haspopup="true" aria-expanded="false">A/文 ▾</button><div class="langmenu" id="langMenu" hidden><button class="langbtn" type="button" data-lang="ja" lang="ja" translate="no">日本語</button><button class="langbtn" type="button" data-lang="en" lang="en" translate="no">English</button><button class="langbtn" type="button" data-lang="zh-Hans" lang="zh-Hans" translate="no">简体中文</button><button class="langbtn" type="button" data-lang="zh-Hant" lang="zh-Hant" translate="no">繁體中文</button></div></div>
   </div>
 </div>
 
+<style>#ovStages.hardmode .panel{box-shadow:0 0 0 3px #8e2a3a inset,0 0 42px rgba(177,59,79,.5)}#ovStages.hardmode h2{color:#f2a0a8}#btnHard{margin-right:6px}#ovStages .hardrules{margin:10px 4px 0;font-size:13px;line-height:1.6;color:#8e2a3a;font-weight:700;text-align:center}.stg.boss::after{content:"頭目"}:lang(en) .stg.boss::after{content:"BOSS"}:lang(zh-Hans) .stg.boss::after{content:"头目"}:lang(zh-Hant) .stg.boss::after{content:"頭目"}</style>
 <div class="overlay" id="ovStages" hidden>
   <div class="panel">
-    <div class="phead"><button class="back" id="btnStagesBack" type="button">タイトルへ</button><h2>ステージ</h2><span class="meta"><button class="comicbtn growbtn" id="btnStagesGrow" type="button">育成</button><span id="stageInfo"></span></span></div>
+    <div class="phead"><button class="back" id="btnStagesBack" type="button">タイトルへ</button><h2>ステージ</h2><span class="meta"><button class="comicbtn" id="btnHard" type="button" hidden>裏40</button><button class="comicbtn growbtn" id="btnStagesGrow" type="button">育成</button><span id="stageInfo"></span></span></div>
     <div class="pbody" id="stageGrid"></div>
     <div class="chapnav" id="chapNav"></div>
   </div>
@@ -797,9 +1062,10 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
   </div>
 </div>
 
+<style>#btnMastery{margin-left:10px}.mcard{cursor:default}.mbar{display:block;height:5px;background:rgba(0,0,0,.35);border-radius:3px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--gold-hi,#ebd99e)}.mpick{display:flex;gap:6px;margin-top:2px}.mopt{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:4px 6px;border-radius:5px;border:1px solid rgba(193,162,94,.45);background:rgba(0,0,0,.2);color:inherit;font:inherit;cursor:pointer;text-align:left}.mopt b{font-size:12.5px}.mopt small{font-size:11px;opacity:.8}.mopt.on{border-color:#ebd99e;background:rgba(235,217,158,.22)}.mopt:disabled{opacity:.4;cursor:default}</style>
 <div class="overlay" id="ovGrow" hidden>
   <div class="panel">
-    <div class="phead"><button class="back" id="btnGrowBack" type="button">戻る</button><h2>育成</h2><span class="soulpill">ポイント <span id="growPt">0</span></span></div>
+    <div class="phead"><button class="back" id="btnGrowBack" type="button">戻る</button><h2>育成</h2><button class="comicbtn" id="btnMastery" type="button">罠の熟練度</button><span class="soulpill">ポイント <span id="growPt">0</span></span></div>
     <p class="sm" id="growNote">ステージの★1つで1ポイント。4人みんなに効き、ステージで遊ぶとき館の備えに上乗せされる。振り直しは何度でもできる。</p>
     <div class="shopgrid" id="growGrid"></div>
     <div class="pfoot"><span class="note" id="growLeftNote"></span><button class="btn sub" id="btnGrowReset" type="button">振り直す</button><button class="btn" id="btnGrowDone" type="button">決める</button></div>
@@ -885,7 +1151,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
     <div class="setrow"><label for="volBgm">音楽の音量</label><input type="range" id="volBgm" min="0" max="10" step="1"><b id="volBgmV"></b></div>
     <div class="setrow"><label for="volSfx">効果音の音量</label><input type="range" id="volSfx" min="0" max="10" step="1"><b id="volSfxV"></b></div>
     <div class="setrow"><span>文字の速さ</span><div class="setbtns" id="textSpeed"><button class="btn sub" type="button" data-v="1">ゆっくり</button><button class="btn sub" type="button" data-v="2">ふつう</button><button class="btn sub" type="button" data-v="3">すぐ</button></div></div>
-    <div class="setrow"><span>言語</span><div class="setbtns"><button class="btn sub" id="btnLangJa" type="button" lang="ja" translate="no">日本語</button><button class="btn sub" id="btnLangEn" type="button" lang="en" translate="no">English</button></div></div>
+    <div class="setrow"><span>言語</span><div class="setbtns" id="langBtns"><button class="btn sub" id="btnLangJa" type="button" data-lang="ja" lang="ja" translate="no">日本語</button><button class="btn sub" id="btnLangEn" type="button" data-lang="en" lang="en" translate="no">English</button><button class="btn sub" id="btnLangZhs" type="button" data-lang="zh-Hans" lang="zh-Hans" translate="no">简体中文</button><button class="btn sub" id="btnLangZht" type="button" data-lang="zh-Hant" lang="zh-Hant" translate="no">繁體中文</button></div></div>
     <div class="setrow" id="setFullRow" hidden><span>画面</span><div class="setbtns"><button class="btn sub" id="btnSetFull" type="button">全画面の切り替え</button></div></div>
     <div class="setrow" id="setExitRow" hidden><span>ゲーム</span><div class="setbtns"><button class="btn sub" id="btnExit" type="button">ゲームを終了する</button></div></div>
     <div class="pfoot"><button class="btn sub" id="btnCredits" type="button">クレジット</button></div>
@@ -902,13 +1168,17 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
       <dt>音楽</dt><dd>Gemini（Google）で生成</dd>
       <dt>効果音</dt><dd>ゲームの中で合成（Web Audio）</dd>
       <dt>プログラム・お話</dt><dd>Claude（Anthropic）と制作</dd>
-      <dt>フォント</dt><dd>Zen Maru Gothic — Copyright 2021 The Zen Maru Gothic Project Authors（SIL Open Font License 1.1）</dd>
+      <dt>フォント</dt><dd>Zen Maru Gothic — Copyright 2021 The Zen Maru Gothic Project Authors／Noto Sans SC / TC — Copyright 2014-2021 Adobe, with Reserved Font Name 'Source'（SIL Open Font License 1.1）</dd>
       <dt>ロゴのフォント</dt><dd>Shippori Mincho B1 — Copyright 2021 The Shippori Mincho Project Authors／Cinzel Decorative — Copyright (c) 2012 Natanael Gama, Reserved Font Name 'Cinzel'（SIL Open Font License 1.1）</dd>
     </dl>
     <p class="sm">遊んでくれて、ありがとう。</p>
   </div>
 </div>
 
+<div class="overlay ed" id="ovED" role="dialog" aria-label="エンディング" hidden>
+  <canvas id="edCv" aria-hidden="true"></canvas>
+  <button class="btn sub" id="edSkip" type="button">スキップ</button>
+</div>
 <div class="overlay story" id="ovStory" role="dialog" aria-label="おはなし" hidden>
   <div class="sbg" id="storyBg"></div>
   <div class="scast" id="storyCast" aria-hidden="true"></div>
@@ -931,31 +1201,42 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 </div>
 
 <script src="lang/en.js"></script>
+<script src="lang/zh-Hans.js"></script>
+<script src="lang/zh-Hant.js"></script>
 <script>
 (() => {
-// 言語: 日本語（元の文言）と英語。端末の設定で決め、タイトルの切り替えボタンや設定で変えられる（端末に保存）。
-// ゲームの文言は $t`…` で書き、英語のときは src/lang/en.js の訳に置き換える。${} の値は訳では {0} {1} … で入る
+// 言語: 日本語（元の文言）・英語・簡体字中国語・繁体字中国語。端末（ストア版は Steam）の言語で決め、タイトルの言語ボタンや設定で変えられる（端末に保存）。
+// ゲームの文言は $t`…` で書き、日本語以外のときは src/lang/en.js・zh-Hans.js・zh-Hant.js の訳に置き換える。${} の値は訳では {0} {1} … で入る
+// 中国語の訳が無い文言は英語で出す（それも無ければ日本語）
 // host はストア版（Electron。desktop/preload.js）が渡す窓口。ブラウザでは null
 const host = window.trapHost || null;
-const LANG = (() => { try { const v = localStorage.getItem('trapoflily-lang'); if (v === 'ja' || v === 'en') return v; } catch (e) {} const l = (host && host.lang) || navigator.language || 'ja'; return /^ja\b|^japanese$/i.test(l) ? 'ja' : 'en'; })();
+const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant'];
+const langOf = l => { l = String(l || ''); if (/^ja\b|^japanese$/i.test(l)) return 'ja'; if (/^tchinese$|^zh[-_](hant|tw|hk|mo)\b/i.test(l)) return 'zh-Hant'; if (/^schinese$|^zh\b|^chinese$/i.test(l)) return 'zh-Hans'; return l ? 'en' : 'ja'; };
+const LANG = (() => { try { const v = localStorage.getItem('trapoflily-lang'); if (LANGS.includes(v)) return v; } catch (e) {} return langOf((host && host.lang) || (navigator.languages && navigator.languages[0]) || navigator.language || 'ja'); })();
 const EN = window.TRAP_EN || {};
+const TR = LANG === 'en' ? EN : LANG === 'zh-Hans' ? (window.TRAP_ZHS || {}) : LANG === 'zh-Hant' ? (window.TRAP_ZHT || {}) : null;
+const trKey = k => TR[k] != null ? TR[k] : EN[k] != null ? EN[k] : null; // 中国語に無ければ英語
+const ZH = LANG === 'zh-Hans' || LANG === 'zh-Hant';
+// 画面（canvas）に字を書くときの書体。中国語のときは Noto（丸ゴシックに無い字が多い）
+const FF = LANG === 'zh-Hans' ? '"TOL Hans", "Zen Maru Gothic"' : LANG === 'zh-Hant' ? '"TOL Hant", "Zen Maru Gothic"' : '"Zen Maru Gothic"';
+if (ZH && document.fonts) for (const w of [500, 700, 800]) document.fonts.load(`${w} 16px ${FF}`, '的').catch(() => {}); // 盤面やマンガ（canvas）で使う前に読み込んでおく
 const missing = new Set();
 function $t(parts, ...vals) {
   let key = parts[0];
   for (let i = 1; i < parts.length; i++) key += '{' + (i - 1) + '}' + parts[i];
   let tpl = key;
-  if (LANG === 'en') { if (EN[key] != null) tpl = EN[key]; else missing.add(key); }
+  if (TR) { const v = trKey(key); if (v != null && (TR[key] != null)) tpl = v; else { missing.add(key); if (v != null) tpl = v; } }
   return vals.length ? tpl.replace(/\{(\d+)\}/g, (m, n) => String(vals[n])) : tpl;
 }
-const NUM = LANG === 'en' ? 'en-US' : 'ja-JP'; // 数字の区切り
+const NUM = LANG === 'en' ? 'en-US' : LANG === 'zh-Hans' ? 'zh-CN' : LANG === 'zh-Hant' ? 'zh-TW' : 'ja-JP'; // 数字の区切り
 // ページに書いてある文言を訳す。子要素が飾り（id のない b・small・em・i・br・span）だけなら中身まるごと、ほかは直下の文字ごと
 function translateStatic() {
   document.documentElement.lang = LANG;
-  if (LANG !== 'en') return;
-  if (EN[document.title]) document.title = EN[document.title];
+  if (!TR) return;
+  if (trKey(document.title)) document.title = trKey(document.title);
   const JP = /[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/, INL = /^(B|SMALL|EM|I|BR|SPAN|STRONG)$/;
   const inlineOnly = el => [...el.children].every(c => INL.test(c.tagName) && !c.id && inlineOnly(c));
-  const tr = k => { k = k.replace(/\s+/g, ' ').trim(); if (EN[k] != null) return EN[k]; missing.add(k); return null; };
+  const tr = k => { k = k.replace(/\s+/g, ' ').trim(); if (TR[k] == null) missing.add(k); return trKey(k); };
   const walk = el => {
     for (const a of ['aria-label', 'title', 'placeholder']) { const v = el.getAttribute(a); if (v && JP.test(v)) { const e = tr(v); if (e != null) el.setAttribute(a, e); } }
     if (/^(SCRIPT|STYLE)$/.test(el.tagName) || el.getAttribute('translate') === 'no') return; // translate="no" は訳さない（言語名・人名）
@@ -1104,20 +1385,22 @@ function affText(type) { // 罠カード用: 「効く: 盗賊／効きにくい
 }
 // 罠の合成（置いてある罠の上に別の罠を置くと合成）。名前のある組み合わせ以外は「Ａ＋Ｂ」
 const FUSION_NAMES = { 'fire+rock': $t`溶岩落とし`, 'bear+caltrop': $t`鉄の茨`, 'ice+spring': $t`氷のばね`, 'blade+vortex': $t`刃の竜巻`, 'bell+warp': $t`呼び戻しの鐘`, 'fire+ice': $t`霧の陣`, 'bear+rock': $t`押し潰し`, 'fire+keg': $t`大爆発`, 'caltrop+vortex': $t`針の嵐`, 'spring+warp': $t`空の門`, 'bear+blade': $t`断頭台`, 'bell+fire': $t`灯籠`, 'keg+rock': $t`爆岩`, 'bell+keg': $t`鳴る火薬` };
+const FUSION_LIST = Object.entries(FUSION_NAMES).map(([k, name]) => { const [a, b] = k.split('+'); return { a, b, name }; }); // 名前のある合成の一覧（遊び方・罠の説明で見せる）
+const fusionsWith = id => FUSION_LIST.filter(f => f.a === id || f.b === id);
 const fusionName = (a, b) => FUSION_NAMES[[a, b].sort().join('+')] || `${TRAPS[a].name}＋${TRAPS[b].name}`;
 const TRAPS = {
   bear:   { name:$t`トラバサミ`, cost:20, cd:4, desc:$t`挟んで2秒ほど足止め。抜け出すと前へ1歩よろける` },
   spring: { name:$t`跳ね床`,     cost:20, cd:3, desc:$t`矢印の向きへ3マス飛ばす（重装兵は2マス）`, dir:true },
   rock:   { name:$t`落石`,       cost:35, cd:5, desc:$t`少し遅れて真上から大ダメージ。当たると1歩後ずさる` },
   fire:   { name:$t`火柱`,       cost:40, cd:6, desc:$t`十字の5マスを焼く。踏んだ侵入者は1歩前へ、周りは外へ飛びのく` },
-  ice:    { name:$t`氷床`,       cost:20, cd:4, desc:$t`踏んだ侵入者が、進んでいた向きへ壁まで滑る` },
-  warp:   { name:$t`送り返しの陣`, cost:20, cd:7, desc:$t`踏んだ侵入者を、入ってきた扉まで送り返す` },
+  ice:    { name:$t`氷床`,       cost:20, cd:4, desc:$t`踏んだ侵入者が、進んでいた向きへ滑る。壁か、途中にある罠まで滑って、その罠にかかる` },
+  warp:   { name:$t`送り返しの陣`, cost:20, cd:7, desc:$t`踏んだ侵入者を、入ってきた扉まで送り返す。扉の前で止まったあと、館の中へ1歩よろけ出る` },
   blade:  { name:$t`振り子刃`,   cost:35, cd:5, desc:$t`矢印の向きへ4マスを一直線に斬り、1マス押し出す`, dir:true },
   bell:   { name:$t`誘いの鈴`,   cost:20, cd:10, desc:$t`鳴ると侵入者がしばらく鈴へ向かう` },
   caltrop: { name:$t`まきびし`, cost:10, cd:2, desc:$t`侵入者の足もとにも直接置ける。置いた瞬間に刺さり、痛くて足が止まり、3秒ほど歩みが遅くなる。安くてすぐ置ける`, direct:true },
   vortex: { name:$t`つむじ風の陣`, cost:25, cd:6, desc:$t`踏まれると周り5マスの侵入者を陣の上まで吸い寄せ、少しのあいだ目を回させる。集めたところに火柱や落石を` },
-  cage:   { name:$t`捕獲の檻`, cost:25, cd:8, desc:$t`踏んだ侵入者を4秒閉じ込める（ダメージなし）。檻の侵入者に、飛ばした侵入者や振り子刃を当てると、檻ごと転がって「大玉突き」になる` },
-  keg:    { name:$t`火薬樽`, cost:30, cd:7, desc:$t`踏まれて0.8秒あとに爆発し、周り3x3を大きく吹き飛ばす。踏んだ侵入者は樽につまずいて足が止まる。逃げる子も巻き込まれると体力が減る`, delay:.8 },
+  cage:   { name:$t`捕獲の檻`, cost:25, cd:8, desc:$t`踏んだ侵入者を4秒閉じ込める（ダメージなし）。閉じ込めている間は連続が途切れない。檻の侵入者に、飛ばした侵入者や振り子刃を当てると、檻ごと転がって「大玉突き」になる。檻が開くと前へ1歩転がり出る` },
+  keg:    { name:$t`火薬樽`, cost:30, cd:7, desc:$t`踏まれて0.8秒あとに爆発し、周り3x3を2マス吹き飛ばす（踏んだ侵入者は前へ）。踏んだ侵入者は樽につまずいて足が止まる。逃げる子も巻き込まれると体力が減る`, delay:.8 },
 };
 const TRAP_ORDER = ['bear','spring','rock','fire','ice','warp','blade','bell','caltrop','vortex','keg','cage'];
 const DEFAULT_LOADOUT = ['bear','spring','rock','fire'];
@@ -1182,6 +1465,8 @@ Object.assign(ART, {
   px_lily: '../art/pixel48/lily.png', px_mina: '../art/pixel48/mina.png', px_noel: '../art/pixel48/noel.png', px_cecil: '../art/pixel48/cecil.png',
   px_foe_knight: '../art/pixel48/foe_knight.png', px_foe_thief: '../art/pixel48/foe_thief.png', px_foe_heavy: '../art/pixel48/foe_heavy.png', px_foe_ward: '../art/pixel48/foe_ward.png',
   px_room_hall: '../art/pixel/room_hall.png', px_room_library: '../art/pixel/room_library.png', px_room_gallery: '../art/pixel/room_gallery.png', px_room_greenhouse: '../art/pixel/room_greenhouse.png',
+  op1: '../art/op/op1.webp', op2: '../art/op/op2.webp', op4: '../art/op/op4.webp', op6: '../art/op/op6.webp', op7: '../art/op/op7.webp', op8: '../art/op/op8.webp', // エンディングの一枚絵（スマホ版の OP と同じ絵）
+  opb3: '../art/op/opb3.webp', opb4: '../art/op/opb4.webp', opb5: '../art/op/opb5.webp', opb6: '../art/op/opb6.webp', opb7: '../art/op/opb7.webp', opb8: '../art/op/opb8.webp',
   px_room_dungeon: '../art/pixel/room_dungeon.png', px_room_chapel: '../art/pixel/room_chapel.png', px_room_attic: '../art/pixel/room_attic.png', px_room_clock: '../art/pixel/room_clock.png',
 });
 const IMG = {};
@@ -1199,7 +1484,7 @@ const FOES = {
   ward:   { hp:34, speed:1.5, soul:20, score:240, push:3, stunMul:.8, ward:3 }, // 結界騎士: 3連続以上の罠でないと傷つかない
 };
 // 結界が張られているか（連続が足りない間は罠のダメージを弾く）
-const warded = f => !!FOES[f.type].ward && !(G.combo >= FOES[f.type].ward && G.time - G.lastHit <= COMBO_WINDOW);
+const warded = f => !!FOES[f.type].ward && !(G.time < (G.wardBreak || 0)) && !(G.combo >= FOES[f.type].ward && G.time - G.lastHit <= COMBO_WINDOW);
 const UPS = [
   { id:'smart',   name:$t`逃げ方の勉強`, desc:$t`かしこさ +1（逃げ方が上手に）`, base:35, max:5 },
   { id:'regen',   name:$t`魔力の泉`,   desc:$t`魔力の回復 +20%`,   base:30, max:6 },
@@ -1220,10 +1505,11 @@ function makeDevices() {
     if (c === 'c') list.push({ type:'chandelier', x, y, cd:0, cdMax:DEVICES.chandelier.cd });
     if (c === 'S') list.push({ type:'statue', x, y, cd:0, cdMax:DEVICES.statue.cd });
   }));
+  addRoomDevices(list);
   return list;
 }
 // 仕掛けが届くマスか（シャンデリアは周り3x3、石像は上下左右）
-const deviceReach = (dv, x, y) => dv.type === 'chandelier' ? Math.max(Math.abs(dv.x - x), Math.abs(dv.y - y)) <= 1 : Math.abs(dv.x - x) + Math.abs(dv.y - y) === 1;
+const deviceReach = (dv, x, y) => dv.tiles ? newReach(dv, x, y) : dv.type === 'chandelier' ? Math.max(Math.abs(dv.x - x), Math.abs(dv.y - y)) <= 1 : Math.abs(dv.x - x) + Math.abs(dv.y - y) === 1;
 const upCost = (u, lv) => Math.round(u.base * Math.pow(1.55, lv));
 const COMBO_WINDOW = 3.5;
 const WARD_FIRST = 8; // 結界騎士が出はじめるステージ（チャレンジは第3夜から）
@@ -1335,6 +1621,7 @@ const GUIDE = [
   { text: $t`準備ができた。「侵入者を迎える」を押そう`, hl: { go: 1 }, ok: () => G.guide.spawned > 0 },
   { text: $t`トラバサミで止めて、抜けた先の落石が当たれば「連続」。罠を続けて当てると得点が増える`, hl: { tile: 'rock' }, ok: () => G.bestCombo >= 2 },
   { text: $t`うまい！ 光っているシャンデリアを押してみよう。館の仕掛けは魔力いらずで、周り3x3に落ちる`, hl: { ch: 1 }, ok: () => G.devices.some(d => d.type === 'chandelier' && d.cd > 0) },
+  { text: $t`罠は組み合わせるとつながる。跳ね床や氷床で飛ばした先に罠、トラバサミの先に落石など。おすすめのつなぎ方と、セシルの「合成」の組み合わせ一覧は、光っている ≡（メニュー）→「遊び方」でいつでも見られる`, hl: { pause: 1 }, ok: () => G.guide.t > 6 },
   { text: $t`これで基本はおしまい。罠の合成や奈落など、ほかの技は練習の一覧で覚えよう`, hl: {}, ok: () => G.guide.t > 3.5 },
 ];
 function doorSide([x, y]) { return x === 0 ? $t`左` : x === COLS - 1 ? $t`右` : y === 0 ? $t`上` : $t`下`; }
@@ -1351,6 +1638,7 @@ function updateGuide(dt) {
   document.querySelectorAll('.guide-hl').forEach(e => e.classList.remove('guide-hl'));
   if (cur.hl.slot) { const b = document.querySelector(`.slot[data-type="${cur.hl.slot}"]`); if (b) b.classList.add('guide-hl'); }
   if (cur.hl.go) $('#btnGo').classList.add('guide-hl');
+  if (cur.hl.pause) $('#btnPause').classList.add('guide-hl');
   $('#goText').textContent = $t`侵入者を迎える`; $('#goSec').textContent = g.i < 3 ? '…' : '!';
   $('#dockHint').textContent = $t`チュートリアル`;
 }
@@ -1456,7 +1744,7 @@ let growth = { up: {} };
 try { const v = JSON.parse(localStorage.getItem('trapoflily-growth') || 'null'); if (v && v.up) growth = v; } catch (e) {}
 function saveGrowth() { try { localStorage.setItem('trapoflily-growth', JSON.stringify(growth)); } catch (e) {} }
 const growCost = lv => 1 + Math.floor(lv / 2); // 1,1,2,2,3,3 ポイント
-const growEarned = () => Object.values(stageRec.rec).reduce((a, r) => a + (r.stars || 0), 0);
+const growEarned = () => [stageRec.rec, (stageRec.hard || { rec: {} }).rec].reduce((s, rec) => s + Object.values(rec).reduce((a, r) => a + (r.stars || 0), 0), 0);
 const growSpent = () => UPS.reduce((a, u) => { for (let i = 0; i < (growth.up[u.id] || 0); i++) a += growCost(i); return a; }, 0);
 const growLeft = () => growEarned() - growSpent();
 let growBack = null;
@@ -1481,6 +1769,7 @@ function restoreLayout() {
 }
 function openGrow(back) { growBack = back; renderGrow(); showOv('ovGrow'); }
 function renderGrow() {
+  if (growTab === 'mastery') { renderMastery(); return; }
   const left = growLeft();
   $('#growPt').textContent = left;
   $('#growLeftNote').textContent = $t`集めた★ ${growEarned()}　使ったポイント ${growSpent()}`;
@@ -1505,18 +1794,18 @@ const smartL = () => Math.min(5, G.up.smart + CH().smart);
 // 得意な罠（逃げる子ごとのパッシブ）。魔力・再装填が変わるものは passive.cost / passive.cd に書く
 const isFav = type => CH().fav === type;
 const trapCount = () => { let n = 0; for (const t of G.traps.values()) if (!t.free) n++; return n; }; // ノエルが置いていく氷床は数えない
-const trapCost = type => isFav(type) && CH().passive.cost ? CH().passive.cost : TRAPS[type].cost;
-const trapCd = type => (isFav(type) && CH().passive.cd ? CH().passive.cd : TRAPS[type].cd) * stat.cd();
+const trapCost = type => Math.max(5, (isFav(type) && CH().passive.cost ? CH().passive.cost : TRAPS[type].cost) - mBranch(type, 'cost'));
+const trapCd = type => (isFav(type) && CH().passive.cd ? CH().passive.cd : TRAPS[type].cd) * stat.cd() * (mBranch(type, 'cd') || 1);
 function favText(x, y) { addText(x, y - 1.6, CH().passive.name, '#f1d98e', 14); }
 const stat = {
-  regen:   () => CH().regen * (1 + .2 * G.up.regen),
+  regen:   () => CH().regen * (1 + .2 * G.up.regen) * (G.hard === 'mana' ? .5 : 1),
   maxMana: () => CH().maxMana,
   arm:     () => Math.pow(.85, G.up.arm), // 置いてから使えるまでの時間
   power:   () => CH().power * (1 + .2 * G.up.power) * (1 + (CH().rage || 0) * Math.max(0, stat.maxHp() - G.hp)), // ミーナは体力が減るほど強い
   cd:      () => Math.pow(.88, G.up.cd),
   limit:   () => baseLimit() + G.phaseBonus,
   speed:   () => CH().speed * (1 + .08 * G.up.speed),
-  maxHp:   () => CH().hp + G.up.hp,
+  maxHp:   () => G.hard === 'hp1' ? 1 : CH().hp + G.up.hp,
 };
 function makeRun(state, char = 'lily', loadout = DEFAULT_LOADOUT) {
   const up = {}; UPS.forEach(u => up[u.id] = 0);
@@ -1629,7 +1918,8 @@ function sceneBgm() {
   if (!AC || AC.state !== 'running') return;
   for (const k of ['title', 'story', roomBgm()]) bgmLoad(k); // よく使う曲は先にほどいておく
   let want = null;
-  if (storyOn) want = bgmFor(storyBgm);
+  if (edOn) want = 'title';
+  else if (storyOn) want = bgmFor(storyBgm);
   else if (G.state === 'title') want = 'title';
   else if (G.state === 'edit') want = roomBgm();
   else if (G.state === 'shop') want = 'title';
@@ -1687,6 +1977,8 @@ const sfx = {
   flaw:    () => { tone('triangle', 660, 430, .2, .045); tone('triangle', 520, 330, .24, .04, .14); }, // あらら…（弱点が出た）
   hurt:    () => { noise(.08, 400, .2, 1, 0, 0, 'lowpass'); tone('sine', 1300, 950, .18, .06, .03); }, // ポフッと小さな笛
   kill:    () => { bell(880, .05); bell(1320, .035, .06); },  // 小さな鐘の和音
+  comboUp: n => { const b = n >= 20 ? 1568 : n >= 10 ? 1319 : 1047; bell(b, .07, 0, 1.2); bell(b * 1.5, .05, .06, 1); bell(b * 2, .035, .14, .9); noise(.2, 7000, .05, 2, .02); }, // 区切りの鐘
+  comboEnd: n => { [1047, 1319, 1568, 2093].slice(0, n >= 10 ? 4 : 3).forEach((f, i) => pluck(f, .06, i * .07, .6)); }, // しめくくりのアルペジオ
   combo:   n => pluck(MUSIC_BOX[Math.min(Math.max(n - 2, 0), MUSIC_BOX.length - 1)], .08),  // 連続ごとに上がるオルゴール
   door:    () => { noise(.6, 300, .2, 12, 0, 700); bell(196, .09, .45, 1.8); },  // 古い扉のきしみと低い鐘
   wave:    () => { bell(392, .06, 0, 1.2); bell(523, .04, .15, 1); },
@@ -2045,7 +2337,7 @@ function drawIntro() {
   ctx.globalAlpha = 1;
   const n = it.steps.length, dw = 10 * TS; // 進み具合の点
   for (let i = 0; i < n; i++) { ctx.fillStyle = i <= it.idx ? '#f1d98e' : 'rgba(241,217,142,.3)'; ctx.beginPath(); ctx.arc(14 * TS + i * dw, 14 * TS, 3 * TS, 0, 7); ctx.fill(); }
-  ctx.font = `800 ${Math.round(14 * TS)}px "Zen Maru Gothic", sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.font = `800 ${Math.round(14 * TS)}px ${FF}, sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   const sw = ctx.measureText($t`押すと飛ばす ▶▶`).width + 16 * TS;
   ctx.fillStyle = 'rgba(14,10,16,.8)'; ctx.fillRect(VW - sw - 6, 3 * TS, sw, 22 * TS); ctx.strokeStyle = 'rgba(201,162,74,.8)'; ctx.lineWidth = 1; ctx.strokeRect(VW - sw - 6, 3 * TS, sw, 22 * TS);
   ctx.fillStyle = `rgba(255,244,224,${.8 + .2 * Math.sin(t * 3)})`; ctx.fillText($t`押すと飛ばす ▶▶`, VW - 6 - 8 * TS, 14 * TS);
@@ -2055,7 +2347,7 @@ function banner(title, sub) { G.bannerTitle = title; G.bannerSub = sub; G.banner
 // 夜 = 準備フェイズ → フェイズ1〜3。夜明け（時間切れ）か全滅でクリア
 function startWave(n, opt = {}) {
   Object.assign(G.hero, { doze: 0, peek: null, trip: 0, freeze: 0, confused: 0, idle: 0 }); // 弱点や混乱を次の夜に持ち越さない
-  G.wave = n; G.hpScale = 1 + .13 * (n - 1);
+  G.wave = n; G.hpScale = (1 + .13 * (n - 1)) * (opt.hard ? 1.25 : 1); G.bossFoe = null; G.bossDown = false; G.bossHold = false; G.bossOver = 0; G.bossFled = false; G.devTip = false; G.wardBreak = 0;
   G.lilyBell = false; // リリィの館の鐘は夜（ステージ）ごとに1回
   const mi = opt.map ?? Math.floor((n - 1) / 5) % 2; // チャレンジは大広間と東の書庫
   let moved = false;
@@ -2066,7 +2358,7 @@ function startWave(n, opt = {}) {
     Object.assign(h, { tx: sx, ty: sy, nx: sx, ny: sy, x: sx, y: sy, prog: 0, moving: false, goal: null, peek: null, doze: 0, trip: 0, freeze: 0 });
     G.mana = stat.maxMana();
   }
-  const count = 4 + Math.floor(n * 1.2), q = [], wardOk = opt.stage ? opt.stage >= WARD_FIRST : !opt.training && n >= 3;
+  const count = Math.round((4 + Math.floor(n * 1.2)) * (opt.hard ? 1.25 : 1)), q = [], wardOk = opt.stage ? (opt.hard || opt.stage >= WARD_FIRST) : !opt.training && n >= 3;
   for (let i = 0; i < count; i++) {
     const r = Math.random();
     q.push(n >= 4 && r < .2 ? 'heavy' : n >= 2 && r < .5 ? 'thief' : wardOk && r > .86 ? 'ward' : 'knight');
@@ -2077,13 +2369,14 @@ function startWave(n, opt = {}) {
   if (opt.stage && opt.stage % 5 === 0) q.push('heavy', 'thief'); // 部屋の最後のステージは手ごわい
   const a = Math.round(q.length * .3), b = Math.round(q.length * .6);
   G.phaseQ = [q.slice(0, a), q.slice(a, b), q.slice(b)];
+  if (opt.stage && opt.stage % 5 === 0 && FOES['boss' + opt.stage / 5]) G.phaseQ[2].unshift('boss' + opt.stage / 5); // 章の最後のステージには頭目
   G.phase = 0; G.phaseBonus = 0; G.spawnQueue = []; G.clearT = -1; G.nightCombo = 0; G.nightCrash = 0; G.nightPit = 0; G.nightHurt = false; G.items = []; G.itemT = 8;
   G.nightLen = G.nightT = 50 + 3 * (n - 1); G.prepT = 25;
   G.state = 'play';
   if (moved || n === 1 || opt.intro) startIntro(mi);
   if (runMode === 'training') banner($t`トレーニング`, $t`${MAPS[mi].name}・魔力は無限、逃げる子は傷つかない。「侵入者を呼ぶ」で何度でも`);
   else if (runMode === 'endless') banner($t`無限の夜`, $t`侵入者は倒れない。${ENDLESS_TIME}秒で、どこまで連続できるか`);
-  else if (runMode !== 'challenge') banner(runMode === 'edit' ? $t`自作の部屋` : $t`ステージ${runStage}`, $t`${MAPS[mi].name}・準備フェイズ：罠を置いたら「侵入者を迎える」`);
+  else if (runMode !== 'challenge') banner(runMode === 'edit' ? $t`自作の部屋` : stageLabel(runStage), G.hard ? $t`${MAPS[mi].name}・裏の決まり：${hardRule(runStage).name}` : opt.stage && opt.stage % 5 === 0 ? $t`${MAPS[mi].name}・今夜は頭目が来る。倒すまで夜は明けない` : $t`${MAPS[mi].name}・準備フェイズ：罠を置いたら「侵入者を迎える」`);
   else banner(n === LAST_NIGHT ? $t`最後の夜` : $t`第${n}夜`, moved ? $t`${MAPS[mi].name}へ移った。罠は置き直し（魔力は満タン）` : n === LAST_NIGHT ? $t`10夜目の夜明けまで守り抜けばクリア` : $t`準備フェイズ：罠を置いたら「侵入者を迎える」`);
   $('#btnGo').hidden = false;
 }
@@ -2123,8 +2416,9 @@ function spawn(type) {
   const open = DOORS.slice(0, Math.min(DOORS.length, G.wave));
   const [x, y] = open[(Math.random() * open.length) | 0];
   const def = FOES[type], hp = Math.round(def.hp * G.hpScale);
+  if (def.boss) later(0, () => { const bf = G.foes.find(g => g.type === type && !g.boss); if (bf) bossSpawned(bf); });
   G.foes.push({ type, hp, maxhp: hp, tx:x, ty:y, nx:x, ny:y, x, y, z:0, prog:0, moving:false,
-    speed: def.speed * (1 + .03 * (G.wave - 1)), stun:0, slow:0, poison:0, ptick:1, fly:null, face:x === 0 ? 1 : -1, flash:0, dead:false, deadT:0, seed: Math.random() * 9, door: [x, y], lastDir: x === 0 ? 1 : x === COLS - 1 ? 3 : y === ROWS - 1 ? 0 : 2 });
+    speed: def.speed * (1 + .03 * (G.wave - 1)) * (G.hard === 'fast' ? 1.25 : 1), stun:0, slow:0, poison:0, ptick:1, fly:null, face:x === 0 ? 1 : -1, flash:0, dead:false, deadT:0, seed: Math.random() * 9, door: [x, y], lastDir: x === 0 ? 1 : x === COLS - 1 ? 3 : y === ROWS - 1 ? 0 : 2 });
 }
 
 // ---------- 罠の効果 ----------
@@ -2204,6 +2498,10 @@ const ACH = [
   { id: 'all4', name: $t`4人の守り`, desc: $t`4人全員で、いずれかのステージかチャレンジをクリア` },
   { id: 'master', name: $t`百合の館の主`, desc: $t`8つの百合の印をすべてともし、おはなしの結びを見る` },
   { id: 'truth', name: $t`さかさまの夜`, desc: $t`さかさまの夜で、ほんとうの結末を見る` },
+  { id: 'bossFirst', name: $t`頭目討ち`, desc: $t`章の頭目を1人倒す` },
+  { id: 'bossAll', name: $t`頭目狩り`, desc: $t`8人の頭目をすべて倒す` },
+  { id: 'hard10', name: $t`裏の見習い`, desc: $t`裏ステージ10をクリア` },
+  { id: 'hard40', name: $t`裏の館の主`, desc: $t`裏ステージ40をクリア` },
 ];
 let achSaved = {}, stats = {};
 try { achSaved = JSON.parse(localStorage.getItem('trapoflily-ach') || '{}') || {}; stats = JSON.parse(localStorage.getItem('trapoflily-stats') || '{}') || {}; } catch (e) {}
@@ -2237,13 +2535,37 @@ function trapSuccess() {
   G.combo = (G.time - G.lastHit <= COMBO_WINDOW) ? G.combo + 1 : 1;
   G.lastHit = G.time; G.bestCombo = Math.max(G.bestCombo, G.combo); G.nightCombo = Math.max(G.nightCombo || 0, G.combo);
   if (G.combo >= 3) { G.mana = Math.min(stat.maxMana(), G.mana + 4); if (G.time - (G.manaFxT ?? -9) > 1.5) { G.manaFxT = G.time; spr('mana', G.hero.x, G.hero.y, .7, 1, -18); } } // 連続で魔力が戻る
-  if (G.combo >= 2) { G.shake = Math.min(9, 2 + G.combo); sfx.combo(G.combo); }
+  if (G.combo >= 2) { G.shake = Math.min(9, 2 + G.combo); sfx.combo(G.combo); G.comboPop = G.time; }
+  if (G.combo >= 3 && !reduceMotion) G.hitStop = Math.max(G.hitStop || 0, Math.min(.09, .025 + .006 * G.combo)); // 当たった瞬間だけ少し時間をゆるめる（手ごたえ）
+  if (COMBO_MILESTONES.includes(G.combo) || (G.combo > 30 && G.combo % 10 === 0)) comboMilestone(G.combo);
   if (G.combo >= 10) achieve('combo10'); if (G.combo >= 20) achieve('combo20'); if (G.combo >= 30) achieve('combo30');
   if ((G.combo === 5 || G.combo === 12) && G.time - (G.niceT ?? -99) > 8) { G.niceT = G.time; heroBubble(pick(CH().nice), 1.3); } // 鍵番のほめ言葉
 }
+// 連続の区切り（5・10・15…）で、画面に大きく出して鐘を鳴らす
+const COMBO_MILESTONES = [5, 10, 15, 20, 25, 30];
+function comboMilestone(n) {
+  G.comboMile = { n, t: G.time }; sfx.comboUp(n); G.shake = Math.max(G.shake, 9);
+  const h = G.hero; burst(h.x, h.y, comboColor(n), 26, 200);
+  G.score += 100 * n; // 区切りのごほうび
+}
+// 連続の数ごとの色（金 → 橙 → 紅 → 白金）
+const comboColor = n => n >= 20 ? '#fff0c8' : n >= 10 ? '#ff7a8a' : n >= 5 ? '#ffb35a' : '#f1d98e';
+// 連続を途切れさせない間か（侵入者が飛んでいる・滑っている、檻に入っている、火薬樽の導火線や落石が落ちる途中）
+function comboHeld() {
+  if (G.combo <= 0) return false;
+  if (G.foes.some(f => !f.dead && (f.fly || f.caged > 0))) return true;
+  return G.fx.some(fx => (fx.type === 'fuse' && fx.t < fx.dur) || ((fx.type === 'rock' || fx.type === 'chand') && !fx.done));
+}
+// 連続が終わったときのしめくくり（5連続以上でボーナス）
+function comboFinish(n) {
+  if (n < 5) return;
+  const pts = 40 * n * n; G.score += pts;
+  G.comboEnd = { n, pts, t: G.time }; sfx.comboEnd(n);
+}
 function hitFoe(f, base) {
   if (f.dead) return;
-  const aff = (G.hitSrc && AFF[f.type] && AFF[f.type][G.hitSrc]) || 1;
+  let aff = (G.hitSrc && AFF[f.type] && AFF[f.type][G.hitSrc]) || 1;
+  if (isBoss(f) && !(f.down > 0)) { aff = bossAff(f, aff); if (!aff) { f.flash = .1; if (G.time - (f.dodgeT ?? -9) > .6) { f.dodgeT = G.time; addText(f.x, f.y - 1.4, $t`かわした！`, '#c7bbf2', 15); } return; } }
   if (f.down > 0) { // 倒れている侵入者への追い打ち: ダメージは無いが得点が入り、倒れている時間が少し延びる
     const pts = 80 * Math.min(10, Math.max(1, G.combo));
     G.score += pts; G.oiuchi = (G.oiuchi || 0) + 1; f.flash = .15; f.down = Math.max(f.down, 1.5); if (addStat('oiuchi') >= 50) achieve('oiuchi');
@@ -2251,7 +2573,7 @@ function hitFoe(f, base) {
     return;
   }
   if (warded(f)) { wardBlock(f); return; }
-  const dmg = Math.round(base * stat.power() * aff * (G.hitMul || 1));
+  const dmg = Math.round(base * stat.power() * aff * (G.hitMul || 1) * masteryDmg(G.hitSrc));
   if (runMode !== 'endless') f.hp -= dmg; f.flash = .15; // 無限の夜は倒れない
   if (aff !== 1 && G.time - (f.affT ?? -9) > .6) { f.affT = G.time; addText(f.x + .5, f.y - .9, aff > 1 ? $t`効いた！` : $t`いまひとつ`, aff > 1 ? '#ff9b5a' : '#a99cb0', 13); if (aff > 1) { G.weakHits = (G.weakHits || 0) + 1; if (addStat('weak') >= 50) achieve('weak'); } }
   const mult = comboMult();
@@ -2271,7 +2593,7 @@ function killFoe(f) {
   f.down = DOWN_TIME; f.downT = 0; f.hp = 0; f.moving = false; f.stun = 0; f.lurch = null; G.kills++; // その場に倒れて少し残る（罠に当たる）
   if (!f.fly) { f.tx = f.nx = Math.round(f.x); f.ty = f.ny = Math.round(f.y); }
   const def = FOES[f.type], s = Math.round(def.soul * mult);
-  G.soul += s; G.score += Math.round(def.score * mult);
+  G.soul += s; G.score += Math.round(def.score * mult); if (def.boss) bossDown(f);
   addText(f.x, f.y - 1, $t`魂 +${s}`, '#b8a8c8', 16); spr('soul', f.x, f.y, .8, 1, -12);
   burst(f.x, f.y, '#b9a5ff', 18, 160); sfx.kill();
   if (G.time - (G.foeTalkT ?? -99) > 9 && Math.random() < .35) { // お堀へ落ちるときのひとこと（まれに真エンドの伏線）
@@ -2301,6 +2623,7 @@ function activateDevice(dv) {
   const def = DEVICES[dv.type];
   if (dv.cd > 0) { say($t`${def.name}はあと${Math.ceil(dv.cd)}秒で使える`); sfx.bad(); return; }
   dv.cd = dv.cdMax;
+  if (NEWDEV[dv.type]) { fireNewDevice(dv); return; }
   if (dv.type === 'chandelier') {
     G.fx.push({ type: 'chand', x: dv.x, y: dv.y, t: 0, dur: .45 });
     sfx.rope();
@@ -2311,7 +2634,7 @@ function activateDevice(dv) {
     for (const [a, b] of tiles) spr('spear', a, b, .45, 1, 0, Math.atan2(b - dv.y, a - dv.x)); // 槍は外向き（絵は右向き）
     const hits = G.foes.filter(g => !g.dead && !g.fly && tiles.some(([a, b]) => Math.round(g.x) === a && Math.round(g.y) === b));
     if (hits.length) { trapSuccess(); multiHit(hits); G.deviceHits = (G.deviceHits || 0) + 1; }
-    for (const g of hits) { hitFoe(g, 22); if (!g.dead) shove(g, DIRS.findIndex(([dx, dy]) => dx === Math.round(g.x) - dv.x && dy === Math.round(g.y) - dv.y)); }
+    G.hitTag = 'device'; for (const g of hits) { hitFoe(g, 22); if (!g.dead) shove(g, DIRS.findIndex(([dx, dy]) => dx === Math.round(g.x) - dv.x && dy === Math.round(g.y) - dv.y)); }
   }
 }
 // 1回でまとめて当てた（巻き込んだ）ときのボーナス。2体目からは連続にも数える
@@ -2333,12 +2656,23 @@ function foeCrash(f, g, fl) {
   const big = f.caged > 0 || g.caged > 0; // 檻が絡むと大玉突き
   addText(g.x, g.y - 1.3, big ? $t`大玉突き！` : $t`玉突き！`, '#ffb38a', big ? 24 : 20); G.shake = Math.max(G.shake, big ? 8 : 5); sfx.crash();
   burst(g.x, g.y, '#ffd9a0', big ? 20 : 12, 140); if (big) G.score += 300 * Math.min(10, Math.max(1, G.combo));
-  hitFoe(g, big ? 26 : 12); hitFoe(f, 6);
+  G.hitTag = 'crash'; hitFoe(g, big ? 26 : 12); hitFoe(f, 6); G.hitTag = null;
   if (!g.dead) shove(g, dir, 2);
+}
+// 爆風で飛ばす向き: 真ん中なら進んでいた向き、斜めなら床が続く方（どちらも続けば遠い方の軸）
+function blastDir(g, x, y) {
+  const gx = Math.round(g.x) - x, gy = Math.round(g.y) - y;
+  if (!gx && !gy) return g.lastDir ?? 1;
+  const dirOf = (dx, dy) => DIRS.findIndex(([a, b]) => a === dx && b === dy);
+  if (!gx || !gy) return dirOf(Math.sign(gx), Math.sign(gy));
+  const h = dirOf(Math.sign(gx), 0), v = dirOf(0, Math.sign(gy)), gxr = Math.round(g.x), gyr = Math.round(g.y);
+  const ok = d => isFloor(gxr + DIRS[d][0], gyr + DIRS[d][1]);
+  if (ok(h) && !ok(v)) return h; if (ok(v) && !ok(h)) return v;
+  return Math.random() < .5 ? h : v;
 }
 // 罠に当たった侵入者をよろけさせて n マス動かす。着地したマスの罠も連鎖で発動し、奈落なら落ちる
 function shove(f, dir, n = 1) {
-  if (f.dead || f.down > 0 || f.fly || dir == null) return; // 倒れた侵入者はその場から動かない
+  if (f.dead || f.down > 0 || f.fly || dir == null || !DIRS[dir]) return; // 倒れた侵入者はその場から動かない
   if (f.caged > 0) n += 2; // 檻ごと転がる
   const [dx, dy] = DIRS[dir]; let cx = Math.round(f.x), cy = Math.round(f.y), k = 0, fall = false;
   while (k < n) {
@@ -2356,7 +2690,12 @@ function triggerAt(x, y, f, chained) {
   const tr = G.traps.get(x + ',' + y);
   if (!tr || tr.cd > 0 || f.dead) return;
   tr.cdMax = tr.cd = tr.type === 'fusion' ? Math.max(trapCd(tr.parts[0]), trapCd(tr.parts[1])) * 1.15 : trapCd(tr.type); tr.anim = .35;
-  if (chained) { G.score += 50 * Math.max(1, G.combo); G.chains = (G.chains || 0) + 1; addText(x, y - 1.1, $t`連鎖！`, '#f1d98e', 22); }
+  if (chained) {
+    G.score += 50 * Math.max(1, G.combo); G.chains = (G.chains || 0) + 1; addText(x, y - 1.1, $t`連鎖！`, '#f1d98e', 22);
+    if (f.trapXY && (f.trapXY[0] !== x || f.trapXY[1] !== y)) G.fx.push({ type: 'link', x0: f.trapXY[0], y0: f.trapXY[1], x, y, t: 0, dur: .55 });
+    G.fx.push({ type: 'chainring', x, y, t: 0, dur: .4 });
+  }
+  f.trapXY = [x, y];
   const it = G.items.find(i => i.x === x && i.y === y); if (it) takeItem(it, true); // 罠でアイテムを取ると2倍
   if (tr.free) G.traps.delete(x + ',' + y); // ノエルの氷床は1回きり
   if (tr.type !== 'fusion') { fireTrap(tr, tr.type, x, y, f); return; }
@@ -2387,7 +2726,7 @@ function hurtHero(line) {
 }
 function fireTrapBody(tr, ty, x, y, f) {
   const fav = isFav(ty);
-  G.fired ||= {}; G.fired[ty] = (G.fired[ty] || 0) + 1; // 罠ごとの作動回数（ランキングと一緒に送って、調整に使う）
+  G.fired ||= {}; G.fired[ty] = (G.fired[ty] || 0) + 1; masteryAdd(ty); // 罠ごとの作動回数（ランキングと一緒に送って、調整に使う）
   if (fav && G.time - (tr.favT ?? -99) > 6) { tr.favT = G.time; favText(x, y); }
   if (ty === 'keg') { // 火薬樽: 導火線が燃えてから爆発
     sfx.place(); G.fx.push({ type: 'fuse', x, y, t: 0, dur: TRAPS.keg.delay });
@@ -2401,7 +2740,7 @@ function fireTrapBody(tr, ty, x, y, f) {
         if (hits.length) { trapSuccess(); multiHit(hits); G.kegHits = (G.kegHits || 0) + 1; } else addText(x, y - .5, $t`外れた`, '#a99cb0', 15);
         const h = G.hero; // 爆風は逃げる子も巻き込む
         if (G.state === 'play' && h.inv <= 0 && runMode !== 'training' && Math.max(Math.abs(h.x - x), Math.abs(h.y - y)) <= 1.4) { addText(h.x, h.y - 1.7, $t`爆風！`, '#ffb35a', 18); if (hurtHero($t`けほっ……！`)) return; }
-        for (const g of hits) { hitFoe(g, 45); if (!g.dead) { const gx = Math.round(g.x) - x, gy = Math.round(g.y) - y; if (gx || gy) shove(g, DIRS.findIndex(([dx, dy]) => dx === Math.sign(gx) && dy === Math.sign(gy) && (!gx || !gy))); } }
+        for (const g of hits) { hitFoe(g, 45); if (!g.dead) shove(g, blastDir(g, x, y), 2); }
       } finally { G.hitSrc = null; G.hitMul = 1; }
     });
     return;
@@ -2447,6 +2786,7 @@ function fireTrapBody(tr, ty, x, y, f) {
       if (tileAt(cx + dx, cy + dy) === 'O') { cx += dx; cy += dy; steps++; fall = true; break; }
       if (!isFloor(cx + dx, cy + dy)) { slam = steps > 0; break; }
       cx += dx; cy += dy; steps++;
+      const nt = G.traps.get(cx + ',' + cy); if (nt && nt.cd <= 0) break; // 滑った先の罠に引っかかる
     }
     f.moving = false; f.stun = 0; f.lastDir = d;
     f.fly = { fx: x, fy: y, tx: cx, ty: cy, t: 0, dur: .12 + .09 * Math.max(1, steps), slam, fall, slide: true, polish: fav };
@@ -2460,6 +2800,9 @@ function fireTrapBody(tr, ty, x, y, f) {
     if (fav) spr('keys', ddx, ddy, .8, 1, -10); // リリィの館の鍵番
     f.tx = f.nx = ddx; f.ty = f.ny = ddy; f.x = ddx; f.y = ddy; f.moving = false; f.prog = 0;
     f.stun = Math.max(f.stun, fav ? 2.5 : .8); // リリィは扉の前で長く足止め
+    { const fd = G.field, here = fd[ddx + ddy * COLS]; let best = -1, bv = here < 0 ? 9999 : here; // 館の中へよろけ出る向き
+      DIRS.forEach(([a, b], i) => { const v = fd[ddx + a + (ddy + b) * COLS]; if (foeWalk(ddx + a, ddy + b) && v >= 0 && v < bv) { bv = v; best = i; } });
+      f.lurch = best >= 0 ? best : null; f.lastDir = best >= 0 ? best : f.lastDir; }
     addText(ddx, ddy - 1, $t`戻された！`, '#b8a8c8', 16);
   } else if (ty === 'blade') {
     sfx.blade();
@@ -2473,7 +2816,7 @@ function fireTrapBody(tr, ty, x, y, f) {
   } else if (ty === 'cage') { // 捕獲の檻: 閉じ込めて玉突きの玉にする
     sfx.cageFall(); trapSuccess(); f.cageIn = CAGE_FALL;
     later(CAGE_FALL, () => { sfx.cage(); G.shake = Math.max(G.shake, 5); burst(x, y, '#cfcbd8', 18, 140); burst(x, y, '#8c857e', 10, 70); G.fx.push({ type: 'cagering', x, y, t: 0, dur: .45 }); });
-    f.caged = 4; f.stun = Math.max(f.stun, 4); f.moving = false; f.lurch = null; G.captures = (G.captures || 0) + 1;
+    f.caged = 4; f.stun = Math.max(f.stun, 4); f.moving = false; f.lurch = f.lastDir ?? null; G.captures = (G.captures || 0) + 1;
     addText(x, y - 1.1, $t`捕獲！`, '#e8e4f4', 18);
   } else if (ty === 'bell') {
     sfx.handbell(); spr('bell', x, y, .7, 1.4);
@@ -2728,6 +3071,7 @@ function drinkAt(f) {
 function updateFoe(f, dt) {
   f.flash = Math.max(0, f.flash - dt);
   if (f.dead) { f.deadT += dt; return; }
+  if (f.boss) bossTick(f, dt);
   if (f.slow > 0) f.slow -= dt;
   if (f.caged > 0) f.caged -= dt;
   if (f.cageIn > 0) f.cageIn -= dt;
@@ -2736,6 +3080,10 @@ function updateFoe(f, dt) {
   if (f.poison > 0) {
     f.poison -= dt; f.ptick -= dt;
     if (f.ptick <= 0) { f.ptick = 1; poisonTick(f); if (f.dead) return; }
+  }
+  if (f.fly && f.boss && FOES[f.type].noPush && !f.fly.back) { // 軽業師は飛ばされない
+    f.fly = null; f.tx = f.nx = Math.round(f.x); f.ty = f.ny = Math.round(f.y); f.x = f.tx; f.y = f.ty; f.z = 0; f.moving = false; f.stun = Math.max(f.stun, .25);
+    if (G.time - (f.dodgeT ?? -9) > .6) { f.dodgeT = G.time; addText(f.x, f.y - 1.4, $t`ひらり`, '#c7bbf2', 15); }
   }
   if (f.fly) {
     const fl = f.fly; fl.t += dt; const p = Math.min(1, fl.t / fl.dur);
@@ -2751,6 +3099,11 @@ function updateFoe(f, dt) {
       if (fl.fall && warded(f)) { // 結界騎士は連続が足りないと奈落の縁で弾き返される
         wardBlock(f); const bx = Math.round(fl.fx), by = Math.round(fl.fy);
         f.fly = { fx: f.x, fy: f.y, tx: bx, ty: by, t: 0, dur: .3, slam: false, fall: false, hop: true }; return;
+      }
+      if (fl.fall && f.boss) { // 頭目は奈落の縁でこらえる（体力の2割）
+        const d = Math.round(f.maxhp * .2); if (!fl.counted) trapSuccess(); f.hp -= d; f.flash = .2; sfx.pit(); G.shake = Math.max(G.shake, 6);
+        addText(f.x, f.y - 1.1, $t`奈落の縁でこらえた！ ${d}`, '#b6aac3', 18); if (f.hp <= 0) { killFoe(f); return; }
+        f.fly = { fx: f.x, fy: f.y, tx: Math.round(fl.fx), ty: Math.round(fl.fy), t: 0, dur: .3, slam: false, fall: false, hop: true, back: true }; return;
       }
       if (fl.fall) {
         addText(f.x, f.y - 1.1, $t`奈落へ！`, '#b8a8c8', 22); G.nightPit = (G.nightPit || 0) + 1; G.pitFalls = (G.pitFalls || 0) + 1; if (G.nightPit >= 5) achieve('pit'); G.score += 300 * Math.max(1, G.combo);
@@ -2825,7 +3178,7 @@ function update(dt) {
       sfx.crash(); spr('chandelier', fx.x, fx.y, .7, 2.6);
       const hits = G.foes.filter(f => !f.dead && f.z <= 6 && Math.max(Math.abs(f.x - fx.x), Math.abs(f.y - fx.y)) <= 1.2);
       if (hits.length) { trapSuccess(); multiHit(hits); G.deviceHits = (G.deviceHits || 0) + 1; } else addText(fx.x, fx.y - .5, $t`外れた`, '#a99cb0', 15);
-      for (const f of hits) { hitFoe(f, 35); if (!f.dead) f.stun = Math.max(f.stun, 1 * FOES[f.type].stunMul); }
+      G.hitTag = 'device'; for (const f of hits) { hitFoe(f, 35); if (!f.dead) f.stun = Math.max(f.stun, 1 * FOES[f.type].stunMul); } G.hitTag = null;
     }
     if (fx.type === 'rock' && !fx.done && fx.t >= fx.dur) {
       G.hitSrc = 'rock'; G.hitMul = fx.mul || 1;
@@ -2844,7 +3197,9 @@ function update(dt) {
   G.texts = G.texts.filter(t => t.t < t.dur);
   for (const p of G.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; }
   G.parts = G.parts.filter(p => p.t < p.life);
-  if (G.time - G.lastHit > COMBO_WINDOW) G.combo = 0;
+  if (comboHeld()) G.lastHit = Math.min(G.time, G.lastHit + dt); // 連鎖の途中は残り時間を減らさない
+  G.comboHold = comboHeld();
+  if (G.combo > 0 && G.time - G.lastHit > COMBO_WINDOW) { comboFinish(G.combo); G.combo = 0; }
   G.shake = Math.max(0, G.shake - dt * 20);
   G.msgT = Math.max(0, G.msgT - dt); G.banner = Math.max(0, G.banner - dt);
 
@@ -2863,6 +3218,7 @@ function update(dt) {
   }
   if (G.clearT >= 0) { G.clearT -= dt; if (G.clearT <= 0) { if (runMode !== 'challenge' || G.wave >= LAST_NIGHT) gameOver(true); else openShop(); } return; }
   if (G.phase === 0) { G.prepT -= dt; if (G.prepT <= 0) beginDefense(); }
+  roomDevTip();
   if (G.wave === 1 && G.phase === 0) { // 第1夜の準備中だけの案内
     if (!G.tip1 && G.time > 2.6) { G.tip1 = true; say($t`罠ボタンを選んで、扉から来る道に置こう`, 4); }
     if (!G.tip2 && G.time > 7.5) { G.tip2 = true; say($t`光っているシャンデリアと石像は、押すと動く（魔力いらず）`, 4.5); }
@@ -2875,7 +3231,7 @@ function update(dt) {
     const wiped = G.phase === 3 && empty;
     if (!wiped) G.nightT = Math.max(0, G.nightT - dt); // 全滅させたら、HP0 の侵入者が消えるまで夜の時間を止めて待つ
     if (wiped) { if (!ghosts) clearNight(true); }
-    else if (G.nightT <= 0) clearNight(false);
+    else if (G.nightT <= 0) { if (bossLeft() && (G.bossOver = (G.bossOver || 0) + dt) < 30) { if (!G.bossHold) { G.bossHold = true; banner($t`まだ夜は明けない`, $t`頭目が居座っている。30秒のうちに倒そう`); } if (G.phase < 3) advancePhase(); } else { if (bossLeft()) bossFlee(); clearNight(false); } }
     else if (G.phase < 3 && (G.nightT <= G.nightLen * (1 - G.phase / 3) || empty)) advancePhase();
   }
 }
@@ -3051,6 +3407,7 @@ function drawDevices() {
         const over = G.traps.has(dv.x + ',' + (dv.y - 1)) || G.traps.has(dv.x + ',' + dv.y);
         ctx.globalAlpha = over ? .5 : 1; drawChandelier(cx, cy - 16, 1, true); ctx.globalAlpha = 1;
       }
+    } else if (NEWDEV[dv.type]) { drawNewDevice(dv, cx, cy, ready);
     } else if (ready) {
       const a = .6 + Math.sin(G.time * 4) * .3;
       ctx.fillStyle = `rgba(255,70,60,${a})`;
@@ -3073,7 +3430,7 @@ function drawPreview() {
   const dvh = G.devices.find(d => d.x === hv.x && d.y === hv.y);
   if (dvh) { // 仕掛けの届く範囲
     ctx.fillStyle = dvh.cd > 0 ? 'rgba(169,156,176,.12)' : 'rgba(157,136,255,.2)';
-    for (let y = hv.y - 1; y <= hv.y + 1; y++) for (let x = hv.x - 1; x <= hv.x + 1; x++) if (isFloor(x, y) && deviceReach(dvh, x, y)) ctx.fillRect(x * T + 3, y * T + 3, T - 6, T - 6);
+    for (let y = dvh.tiles ? 0 : hv.y - 1; y <= (dvh.tiles ? ROWS - 1 : hv.y + 1); y++) for (let x = dvh.tiles ? 0 : hv.x - 1; x <= (dvh.tiles ? COLS - 1 : hv.x + 1); x++) if (isFloor(x, y) && deviceReach(dvh, x, y)) ctx.fillRect(x * T + 3, y * T + 3, T - 6, T - 6);
     ctx.strokeStyle = 'rgba(157,136,255,.8)'; ctx.lineWidth = 2; ctx.strokeRect(hv.x * T + 2, hv.y * T + 2, T - 4, T - 4);
     return;
   }
@@ -3283,7 +3640,7 @@ function drawJoy(px, top) {
 function drawHeroBubble(px, by) {
   const h = G.hero;
   if (h.bubbleT > 0 && h.bubble) { // 吹き出し
-    ctx.font = `700 ${Math.round(14 * TS)}px "Zen Maru Gothic", sans-serif`;
+    ctx.font = `700 ${Math.round(14 * TS)}px ${FF}, sans-serif`;
     const w = Math.max(24, ctx.measureText(h.bubble).width + 14);
     ctx.fillStyle = '#eadbbd'; ctx.strokeStyle = '#7d5f22'; ctx.lineWidth = 1.5;
     const bh = 22 * TS;
@@ -3332,7 +3689,8 @@ function drawCage(px, footY, D, left = 1) { // 捕獲の檻（鉄の格子と丸
   ctx.restore();
 }
 function downAlpha(f) { return f.down < .5 && Math.floor(G.time * 16) % 2 ? .35 : .85; } // 倒れた侵入者は消える前に点滅
-function drawFoe(f) {
+function drawFoe(f) { if (f.boss) { drawBoss(f); return; } drawFoeBase(f); }
+function drawFoeBase(f) {
   const t = G.time, px = f.x * T + T / 2, gy = f.y * T + T / 2 + 2, py = gy - f.z;
   const sc = f.type === 'heavy' ? 1.18 : 1;
   const key = `foe_${f.type}`;
@@ -3430,6 +3788,7 @@ function drawTorches() {
   }
 }
 function drawFx() {
+  for (const fx of G.fx) if (fx.type === 'shelfFall' && fx.t < fx.dur) drawShelfFall(fx);
   for (const fx of G.fx) {
     if (fx.type === 'rock') {
       const cx = fx.x * T + T / 2, cy = fx.y * T + T / 2, p = Math.min(1, fx.t / fx.dur);
@@ -3472,6 +3831,21 @@ function drawFx() {
       ctx.fillStyle = '#f4ecdf';
       for (const [x, y] of fx.tiles) ctx.fillRect(x * T + 4, y * T + T / 2 - 3, T - 8, 6);
       ctx.globalAlpha = 1;
+    } else if (fx.type === 'link') { // 連鎖の線: 前の罠から次の罠へ光が走る
+      const p = Math.min(1, fx.t / fx.dur), ax = fx.x0 * T + T / 2, ay = fx.y0 * T + T / 2, bx = fx.x * T + T / 2, by = fx.y * T + T / 2;
+      const head = Math.min(1, p * 2.2), tail = Math.max(0, p * 2.2 - 1), mx = (ax + bx) / 2, my = (ay + by) / 2 - Math.hypot(bx - ax, by - ay) * .25;
+      const pt = u => [(1 - u) * (1 - u) * ax + 2 * (1 - u) * u * mx + u * u * bx, (1 - u) * (1 - u) * ay + 2 * (1 - u) * u * my + u * u * by];
+      ctx.save(); ctx.lineCap = 'round';
+      for (const [w, c] of [[7, 'rgba(241,217,142,.35)'], [3, '#fff4d0']]) {
+        ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath();
+        for (let i = 0; i <= 12; i++) { const [px2, py2] = pt(tail + (head - tail) * i / 12); i ? ctx.lineTo(px2, py2) : ctx.moveTo(px2, py2); }
+        ctx.stroke();
+      }
+      const [hx2, hy2] = pt(head); ctx.fillStyle = '#fff8e0'; ell(hx2, hy2, 5, 5);
+      ctx.restore();
+    } else if (fx.type === 'chainring') { // 連鎖した罠の上の金の輪
+      const p = Math.min(1, fx.t / fx.dur), cx = fx.x * T + T / 2, cy = fx.y * T + T / 2;
+      ctx.strokeStyle = `rgba(241,217,142,${.9 * (1 - p)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 10 + p * 30, 0, 7); ctx.stroke();
     } else if (fx.type === 'cagering') { // 檻が落ちた衝撃の輪
       const p = Math.min(1, fx.t / fx.dur), cx = fx.x * T + T / 2, cy = fx.y * T + T / 2 + 16;
       ctx.strokeStyle = `rgba(232,229,241,${.85 * (1 - p)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx, cy, 14 + p * 34, 5 + p * 12, 0, 0, 7); ctx.stroke();
@@ -3512,13 +3886,13 @@ function drawFx() {
 }
 function outlined(text, x, y, size, color, align = 'center') {
   size *= TS;
-  ctx.font = `800 ${size}px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.font = `800 ${size}px ${FF}, "Hiragino Maru Gothic ProN", sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
   ctx.lineWidth = Math.max(3, size / 5); ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(52,38,96,.92)'; ctx.strokeText(text, x, y);
   ctx.fillStyle = color; ctx.fillText(text, x, y);
 }
 // 盤面の幅に入らない文は、読点などの区切りで 2 行に分ける
 function wrapText(text, x, y, size, color, up = false) {
-  ctx.font = `800 ${size * TS}px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif`;
+  ctx.font = `800 ${size * TS}px ${FF}, "Hiragino Maru Gothic ProN", sans-serif`;
   if (ctx.measureText(text).width <= VW - 24) { outlined(text, x, y, size, color); return; }
   const mid = text.length / 2; let cut = -1;
   for (let i = 0; i < text.length; i++) if ('、。：（）・ 　'.includes(text[i]) && (cut < 0 || Math.abs(i - mid) < Math.abs(cut - mid))) cut = i;
@@ -3539,15 +3913,38 @@ function drawHudCanvas() {
   if (!vignette) { vignette = ctx.createRadialGradient(VW / 2, VH / 2, VH * .35, VW / 2, VH / 2, VW * .65); vignette.addColorStop(0, 'rgba(12,8,14,0)'); vignette.addColorStop(1, 'rgba(12,8,14,.45)'); }
   ctx.fillStyle = vignette; ctx.fillRect(0, 0, VW, VH);
   if (G.combo >= 2) {
-    const left = Math.max(0, 1 - (G.time - G.lastHit) / COMBO_WINDOW), pop = 1 + Math.max(0, .25 - (G.time - G.lastHit)) * 1.6;
-    const cx = VW - 70 * TS, bw = 80 * TS;
-    ctx.save(); ctx.translate(cx, 34 + 36 * TS); ctx.scale(pop, pop);
-    outlined(`${G.combo}`, 0, -6 * TS, 44, '#f1d98e');
+    const left = Math.max(0, 1 - (G.time - G.lastHit) / COMBO_WINDOW), since = G.time - (G.comboPop ?? -9);
+    const pop = 1 + Math.max(0, .22 - since) * (2.2 + Math.min(10, G.combo) * .12), col = comboColor(G.combo);
+    const cx = VW - 70 * TS, cy = 34 + 36 * TS, bw = 80 * TS, warn = left < .3 && !G.comboHold;
+    ctx.save(); ctx.translate(cx, cy);
+    if (G.combo >= 5) { // 5連続から後ろに光の輪
+      const r = 46 * TS * (1 + .05 * Math.sin(G.time * 8)), gl = ctx.createRadialGradient(0, -2 * TS, 4, 0, -2 * TS, r);
+      gl.addColorStop(0, col + '66'); gl.addColorStop(1, col + '00'); ctx.fillStyle = gl; ctx.fillRect(-r, -r - 2 * TS, r * 2, r * 2);
+    }
+    if (warn) ctx.globalAlpha = .55 + .45 * Math.abs(Math.sin(G.time * 14)); // もうすぐ途切れる
+    ctx.scale(pop, pop); if (since < .22 && !reduceMotion) ctx.rotate(Math.sin(since * 40) * .06);
+    outlined(`${G.combo}`, 0, -6 * TS, G.combo >= 10 ? 52 : 44, col);
     outlined($t`連続`, 0, 24 * TS, 16, '#fff4e0');
-    ctx.restore();
+    ctx.restore(); ctx.globalAlpha = 1;
     outlined($t`得点 +${Math.round((comboMult() - 1) * 100)}%`, cx, 34 + 84 * TS, 13, '#ffc0d3');
-    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(cx - bw / 2, 34 + 96 * TS, bw, 4);
-    ctx.fillStyle = '#f1d98e'; ctx.fillRect(cx - bw / 2, 34 + 96 * TS, bw * left, 4);
+    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(cx - bw / 2, 34 + 96 * TS, bw, 5);
+    ctx.fillStyle = G.comboHold ? '#9fd8f0' : warn ? '#ff7a6a' : col; ctx.fillRect(cx - bw / 2, 34 + 96 * TS, bw * left, 5);
+    if (G.comboHold) outlined($t`連鎖中`, cx, 34 + 108 * TS, 11, '#9fd8f0'); // 飛んでいる・檻の間は時計が止まる
+  }
+  if (G.comboMile && G.time - G.comboMile.t < 1.1) { // 区切りの大きな文字
+    const t = G.time - G.comboMile.t, n = G.comboMile.n, a = Math.min(1, (1.1 - t) / .3), sc = t < .15 ? 1.8 - t / .15 * .8 : 1;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(VW / 2, VH * .32); ctx.scale(sc, sc);
+    outlined($t`${n}連続！`, 0, 0, 40, comboColor(n));
+    outlined(n >= 20 ? $t`止まらない！` : n >= 10 ? $t`見事な連鎖！` : $t`いい流れ！`, 0, 34, 16, '#fff4e0');
+    ctx.restore(); ctx.globalAlpha = 1;
+    if (t < .12 && !reduceMotion) { ctx.fillStyle = `rgba(255,240,210,${.18 * (1 - t / .12)})`; ctx.fillRect(0, 0, VW, VH); } // 一瞬の光
+  }
+  if (G.comboEnd && G.time - G.comboEnd.t < 1.6) { // しめくくり
+    const t = G.time - G.comboEnd.t, a = Math.min(1, t / .15, (1.6 - t) / .4), cy = VH * .2 - t * 12; // 盤面の上のほうに出す（端で切れないように真ん中）
+    ctx.globalAlpha = a;
+    outlined($t`${G.comboEnd.n}連続 フィニッシュ`, VW / 2, cy, 20, comboColor(G.comboEnd.n));
+    outlined(`+${G.comboEnd.pts}`, VW / 2, cy + 26, 20, '#fff4e0');
+    ctx.globalAlpha = 1;
   }
   if (G.intro) { drawIntro(); return; }
   if (G.banner > 0) {
@@ -3567,6 +3964,7 @@ function drawHudCanvas() {
     ctx.fillStyle = '#f1d98e'; for (const k of [1, 2]) ctx.fillRect(x0 + (x1 - x0) * k / 3 - 1, y - 3, 2, 12);
     outlined($t`夜`, x0 - 16 * TS, y + 3, 13, '#b8a8c8'); outlined($t`朝`, x1 + 16 * TS, y + 3, 13, '#ffd98a');
   }
+  if (G.phase > 0) drawBossBar();
   if (G.msgT > 0 && G.state === 'edit') { // ゲーム中のシステムメッセージは出さない（部屋を作る画面だけ）
     ctx.globalAlpha = Math.min(1, G.msgT / .3);
     wrapText(G.msg, VW / 2, VH - 26 * TS, 16, '#ffd0c0', true);
@@ -3707,7 +4105,37 @@ function showOv(id) {
   OVS.forEach(o => $('#' + o).hidden = o !== id);
   if (id === 'ovTitle') refreshTitle();
   document.body.classList.toggle('scene', !!id);
+  if (id === 'ovOver') resultFx();
 }
+// ---------- ソシャゲ風の手ごたえ（2026-11-22）: 押したところの金の輪と小さな音、結果の★と数え上げ、得点の弾み ----------
+const TAP_SEL = '.btn, .back, .slot, .pick, .cpick, .stg, .up, .lesson, .tminor button, .hbtn, .langbtn, .chapnav button, .comicbtn, .achlist li, .go';
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest && e.target.closest(TAP_SEL);
+  if (!el || el.disabled) return;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fx = document.createElement('i'); fx.className = 'tapfx'; fx.style.left = e.clientX + 'px'; fx.style.top = e.clientY + 'px';
+    document.body.append(fx); setTimeout(() => fx.remove(), 450);
+  }
+  if (!el.matches('.slot, .go')) { try { if (actxReady()) { const gold = el.matches('#btnStage, #btnBegin, #btnNext1, #btnNext2, #btnRetry, #btnNext, #btnResume, #btnGrowDone'); pluck(gold ? 1568 : 1175, .035, 0, .25); if (gold) pluck(2093, .03, .06, .3); } } catch (er) {} }
+}, { capture: true, passive: true });
+function actxReady() { try { return !!AC && AC.state === 'running' && !!bus(); } catch (e) { return false; } }
+function resultFx() {
+  const ov = $('#ovOver'), won = $('#kvOver').classList.contains('joy') || /★/.test($('#rWave').textContent);
+  ov.classList.toggle('win', won); ov.classList.toggle('lose', !won);
+  [...ov.querySelectorAll('.result > div')].forEach((d, i) => d.style.setProperty('--i', i));
+  const w = $('#rWave'), t = w.textContent;
+  if (/^[★☆]+$/.test(t)) { w.innerHTML = [...t].map((c, i) => `<span class="st${c === '☆' ? ' off' : ''}" style="animation-delay:${.55 + i * .22}s">${c}</span>`).join(''); }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const id of ['rScore', 'rCombo']) {
+    const b = $('#' + id), n = parseInt(b.textContent.replace(/[^0-9]/g, ''), 10);
+    if (!(n > 0)) continue;
+    const dur = id === 'rScore' ? 1.1 : .6;
+    b.style.setProperty('--to', n); b.style.setProperty('--dur', dur + 's'); b.classList.remove('counting'); void b.offsetWidth; b.classList.add('counting');
+    clearTimeout(b._cnt); b._cnt = setTimeout(() => b.classList.remove('counting'), (dur + .65) * 1000);
+  }
+}
+{ const sc = $('#sScore'); let last = sc.textContent;
+  new MutationObserver(() => { if (sc.textContent === last) return; last = sc.textContent; const box = sc.parentElement; box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }).observe(sc, { childList: true, characterData: true, subtree: true }); }
 // ---------- 遊び方（図つきのページ） ----------
 const hc = $('#helpCv').getContext('2d');
 function miniGrid(cols, rows) { // 図の床。1マス 80px（キャンバスは 880x440）
@@ -3737,9 +4165,44 @@ function miniArrow(g, a, b, color = '#f1d98e', dash = false) {
 }
 function miniLabel(g, x, y, text, color = '#f1d98e') {
   const [cx, cy] = g.at(x, y);
-  hc.font = '800 26px "Zen Maru Gothic", sans-serif'; hc.textAlign = 'center'; hc.textBaseline = 'middle';
+  hc.font = `800 26px ${FF}, sans-serif`; hc.textAlign = 'center'; hc.textBaseline = 'middle';
   hc.lineWidth = 6; hc.strokeStyle = '#140a10'; hc.strokeText(text, cx, cy); hc.fillStyle = color; hc.fillText(text, cx, cy);
 }
+function helpBg() { hc.setTransform(1, 0, 0, 1, 0, 0); hc.fillStyle = '#120d16'; hc.fillRect(0, 0, 880, 440); }
+function helpText(text, x, y, size, color = '#fff4e0', align = 'left') {
+  hc.font = `800 ${size}px ${FF}, sans-serif`; hc.textAlign = align; hc.textBaseline = 'middle';
+  hc.lineWidth = 5; hc.strokeStyle = '#140a10'; hc.strokeText(text, x, y); hc.fillStyle = color; hc.fillText(text, x, y);
+}
+// 名前のある合成14組を 2列×7段で並べる
+function drawFusionTable() {
+  helpBg();
+  FUSION_LIST.forEach((f, i) => {
+    const col = i % 2, row = Math.floor(i / 2), x = 24 + col * 432, y = 32 + row * 62;
+    hc.fillStyle = row % 2 ? 'rgba(94,86,166,.22)' : 'rgba(94,86,166,.36)'; hc.fillRect(x - 10, y - 28, 420, 56);
+    drawTrapUI(hc, f.a, x + 24, y, 46); helpText('＋', x + 62, y, 22, '#c9bfe0', 'center');
+    drawTrapUI(hc, f.b, x + 100, y, 46); helpText('＝', x + 138, y, 22, '#c9bfe0', 'center');
+    helpText(f.name, x + 160, y - 8, 22, '#f1d98e');
+    helpText(`${TRAPS[f.a].name}＋${TRAPS[f.b].name}`, x + 160, y + 15, 13, '#b8a8c8');
+  });
+}
+// おすすめのつなぎ方（左の罠 → 右の罠）
+const LINKS = [['bear', 'rock'], ['spring', '*'], ['ice', '*'], ['vortex', 'fire'], ['cage', 'spring'], ['keg', '*']];
+function drawLinkTable() {
+  helpBg();
+  LINKS.forEach(([a, b], i) => {
+    const col = i % 2, row = Math.floor(i / 2), x = 30 + col * 430, y = 74 + row * 146;
+    hc.fillStyle = 'rgba(94,86,166,.3)'; hc.fillRect(x - 12, y - 58, 404, 128);
+    drawTrapUI(hc, a, x + 50, y, 74);
+    hc.strokeStyle = '#f1d98e'; hc.fillStyle = '#f1d98e'; hc.lineWidth = 5; hc.beginPath(); hc.moveTo(x + 100, y); hc.lineTo(x + 170, y); hc.stroke();
+    hc.beginPath(); hc.moveTo(x + 186, y); hc.lineTo(x + 166, y - 12); hc.lineTo(x + 166, y + 12); hc.closePath(); hc.fill();
+    if (b === '*') { hc.strokeStyle = '#c9bfe0'; hc.setLineDash([8, 6]); hc.lineWidth = 3; hc.strokeRect(x + 200, y - 36, 72, 72); hc.setLineDash([]); helpText($t`どの罠`, x + 236, y, 16, '#c9bfe0', 'center'); }
+    else drawTrapUI(hc, b, x + 236, y, 74);
+    helpText(TRAPS[a].name, x + 50, y + 50, 14, '#fff4e0', 'center');
+    helpText(b === '*' ? $t`でも` : TRAPS[b].name, x + 236, y + 50, 14, '#fff4e0', 'center');
+    helpText(LINK_NOTE[i], x + 290, y, 15, '#f1d98e');
+  });
+}
+const LINK_NOTE = [$t`抜けた先`, $t`矢印の先`, $t`途中で止まる`, $t`集めて焼く`, $t`大玉突き`, $t`2マス飛ぶ`];
 function miniTile(g, x, y, kind) {
   const [cx, cy] = g.at(x, y), s = g.s;
   if (kind === 'pit') { hc.fillStyle = '#000'; hc.beginPath(); hc.arc(cx, cy, 30, 0, 7); hc.fill(); hc.strokeStyle = 'rgba(157,136,255,.4)'; hc.lineWidth = 2; hc.stroke(); }
@@ -3754,10 +4217,14 @@ const HELP = [
     draw() { const g = miniGrid(9, 3); miniTile(g, 0, 1, 'door'); miniFoe(g, 1, 1); miniTrap(g, 'bear', 4, 1); miniGirl(g, 8, 1); miniArrow(g, [1, 1], [7, 1], '#d0503f', true); } },
   { t: $t`罠の置き方`, d: $t`下の罠ボタンを選んでから床を押すと置ける（魔力を使う）。同じ罠をもう一度押すと撤去して、魔力が半分戻る。侵入者の足もとには置けないが、まきびしだけは直接置けて、置いた瞬間に刺さる。矢印のある罠（跳ね床・振り子刃）は、置きたいマスから向けたい方向へ指を払う（フリック。PC はドラッグ）と、その向きで置ける。置いた罠の上でフリックすると向きだけ変わる。ボタンをもう一度押すか Q / E でも回せる。`,
     draw() { const g = miniGrid(7, 3); miniTrap(g, 'spring', 2, 1, 1); miniTrap(g, 'blade', 4, 1, 2); miniLabel(g, 2, 0, $t`向き →`); miniLabel(g, 4, 0, $t`向き ↓`); miniLabel(g, 6, 1, $t`押して置く`, '#fff4e0'); } },
-  { t: $t`連続で得点アップ`, d: $t`罠を3秒半以内に続けて当てると「連続」。続くほど得点と魂が増え、3連続からは魔力も少し戻る。罠に当たった侵入者はよろけて動く（火柱・まきびしは1歩前、落石は1歩後ろ、トラバサミは抜け出したあと1歩前、振り子刃は刃の向き、槍の石像は外へ）。動いた先に罠を置いておけば連鎖する。`,
+  { t: $t`連続で得点アップ`, d: $t`罠を3秒半以内に続けて当てると「連続」。続くほど得点と魂が増え、3連続からは魔力も少し戻る。罠に当たった侵入者はよろけて動く（火柱・まきびしは1歩前、落石は1歩後ろ、トラバサミは抜け出したあと1歩前、振り子刃は刃の向き、槍の石像は外へ）。動いた先に罠を置いておけば連鎖する。侵入者が飛んでいる・滑っている間、檻に入っている間、火薬樽や落石を待つ間は、連続の時計が止まる。5連続ごとにごほうび、5連続以上で途切れるとしめくくりのボーナス。`,
     draw() { const g = miniGrid(7, 3); miniFoe(g, 1, 1); miniTrap(g, 'bear', 3, 1); miniTrap(g, 'rock', 5, 1); miniArrow(g, [1, 1], [3, 1]); miniArrow(g, [3, 1], [5, 1]); miniLabel(g, 3, 0, '1'); miniLabel(g, 5, 0, $t`2連続！`); } },
+  { t: $t`つながる罠の組み合わせ`, id: 'links', d: $t`罠は組み合わせで連続がつながる。左の罠に当たった侵入者が、右の罠まで運ばれる。トラバサミ→落石（抜けた先に落ちる）、跳ね床→どの罠でも（矢印の先の3マス目）、氷床→どの罠でも（滑る途中の罠で止まる）、つむじ風の陣→火柱（集めて焼く）、捕獲の檻→跳ね床（檻に飛ばして大玉突き）、火薬樽→どの罠でも（周りへ2マス吹き飛ぶ）。飛んでいる・滑っている・檻の中・火薬樽や落石を待つ間は、連続の時計が止まる。`,
+    draw() { drawLinkTable(); } },
   { t: $t`敵との相性・合成・火薬樽`, d: $t`侵入者には罠との相性がある。騎士は火柱に弱く、振り子刃とまきびしに強い。盗賊はまきびし・トラバサミ・火薬樽に弱く、落石に強い。重装兵は火柱と火薬樽に弱く、落石・振り子刃・まきびしに強い。弱点に当てると「効いた！」。金の鎧の結界騎士は、3連続以上になった罠でないと結界に弾かれる（足止めや飛ばしは効く）。頭の上の菱形が連続の数。セシルだけは、置いてある罠の上に別の罠を置くと「合成」になり、2つの罠が1マスで続けて作動する（少し強くなり、罠の数は1つのまま）。ほかの子が別の罠を重ねると置き換えになる。火薬樽は踏まれて0.8秒後に爆発する。踏んだ侵入者は樽につまずいて止まるので、後ろに続く侵入者もまとめて巻き込める。`,
     draw() { const g = miniGrid(7, 3); miniTrap(g, 'fire', 1, 1); miniTrap(g, 'rock', 2, 1); miniArrow(g, [1, 1], [3.3, 1]); miniTrap(g, 'fire', 4, 1); miniTrap(g, 'rock', 4.5, 1.4); miniLabel(g, 4.3, 0, $t`合成「溶岩落とし」`); miniFoe(g, 6, 1); miniLabel(g, 6, 2, $t`効いた！`, '#ff9b5a'); } },
+  { t: $t`合成の組み合わせ一覧（セシル）`, id: 'fusion', d: $t`セシルだけは、置いてある罠の上に別の罠を置くと「合成」になる。1マスで2つの罠が続けて作動し、威力は1.3倍、罠の数は1つのまま。上の14組には名前があり、作動すると名前が出る。ほかの組み合わせも「Ａ＋Ｂ」として合成できる（強さは同じ）。順番は関係ない。`,
+    draw() { drawFusionTable(); } },
   { t: $t`巻き込み・玉突き・追い打ち`, d: $t`1回の罠で2体以上に当てると「ダブルヒット」（3体なら「トリプル」）。2体目からは連続にも数える。跳ね床や氷床などで飛ばした侵入者を、他の侵入者にぶつけると「玉突き」。ぶつけられた方も2マス飛んで、その先の罠や奈落につながる。ダブルヒットと玉突きは得点が大きく増える。倒した侵入者も3秒ほどその場に倒れたまま残り、罠に当てると「追い打ち」で連続が続く（逃げる子には当たらない）。捕獲の檻で閉じ込めた侵入者に、飛ばした侵入者や振り子刃を当てると、檻ごと遠くまで転がって「大玉突き」になる（威力も得点も大きい）。`,
     draw() { const g = miniGrid(9, 3); miniTrap(g, 'spring', 1, 1, 1); miniFoe(g, 1, 1); miniFoe(g, 4, 1); miniTile(g, 7, 1, 'pit'); miniArrow(g, [1, 1], [4, 1]); miniArrow(g, [4, 1], [7, 1], '#ffb38a'); miniLabel(g, 4, 0, $t`玉突き！`, '#ffb38a'); miniLabel(g, 7, 0, $t`奈落へ！`); miniLabel(g, 2.5, 2, $t`飛ばして、ぶつける`, '#fff4e0'); } },
   { t: $t`跳ね床と奈落`, d: $t`跳ね床は踏んだ侵入者を矢印の向きへ3マス（重装兵は2マス）飛ばす。飛んだ先に罠があれば「連鎖」ボーナス。奈落に落とせば一撃で倒せる。壁にぶつけても追加ダメージ。`,
@@ -3776,8 +4243,8 @@ const HELP = [
       miniTile(g, 8, 1, 'spike'); miniLabel(g, 1, 2, $t`押すと落ちる`); miniLabel(g, 5, 2, $t`押すと槍`); miniLabel(g, 8, 2, $t`トゲ床`, '#fff4e0'); } },
   { t: $t`夜の流れとクリア`, d: $t`夜は「準備」（25秒。罠を置いたら「侵入者を迎える」で早く始められる）のあと、フェイズ1〜3と進む。フェイズが進むたびに置ける罠が1つ増え、魔力も補充される。夜明けまで守るか、全滅させればクリア。夜明けには集めた魂で強くなれる。第6夜からは別の部屋（東の書庫）に移り、罠は置き直しになる。`,
     draw() { miniGrid(1, 1); hc.fillStyle = '#120d16'; hc.fillRect(0, 0, 880, 440);
-      const steps = [$t`準備`, $t`フェイズ1`, $t`フェイズ2`, $t`フェイズ3`, $t`夜明け`]; hc.font = '800 30px "Zen Maru Gothic", sans-serif'; hc.textAlign = 'center'; hc.textBaseline = 'middle';
-      steps.forEach((st, i) => { const x = 100 + i * 170; hc.fillStyle = i === 4 ? '#c9a24a' : '#5e56a6'; hc.fillRect(x - 70, 180, 140, 70); hc.fillStyle = i === 4 ? '#2a1a0c' : '#f1d98e'; hc.fillText(st, x, 215); if (i < 4) { hc.fillStyle = '#f1d98e'; hc.fillText('→', x + 85, 215); } if (i >= 2 && i <= 3) { hc.fillStyle = '#ffc0d3'; hc.font = '700 22px "Zen Maru Gothic", sans-serif'; hc.fillText($t`罠 +1`, x, 290); hc.font = '800 30px "Zen Maru Gothic", sans-serif'; } }); } },
+      const steps = [$t`準備`, $t`フェイズ1`, $t`フェイズ2`, $t`フェイズ3`, $t`夜明け`]; hc.font = `800 30px ${FF}, sans-serif`; hc.textAlign = 'center'; hc.textBaseline = 'middle';
+      steps.forEach((st, i) => { const x = 100 + i * 170; hc.fillStyle = i === 4 ? '#c9a24a' : '#5e56a6'; hc.fillRect(x - 70, 180, 140, 70); hc.fillStyle = i === 4 ? '#2a1a0c' : '#f1d98e'; hc.fillText(st, x, 215); if (i < 4) { hc.fillStyle = '#f1d98e'; hc.fillText('→', x + 85, 215); } if (i >= 2 && i <= 3) { hc.fillStyle = '#ffc0d3'; hc.font = `700 22px ${FF}, sans-serif`; hc.fillText($t`罠 +1`, x, 290); hc.font = `800 30px ${FF}, sans-serif`; } }); } },
   { t: $t`逃げる子と得意な罠`, d: $t`4人はそれぞれ能力と弱点が違い、得意な罠を1つずつ持つ（リリィ＝送り返しの陣、ミーナ＝火柱、ノエル＝氷床、セシル＝落石）。得意な罠を持っていくと、その罠がとても強くなる。罠ボタンの★が目印。`,
     draw() { const g = miniGrid(7, 3); ['lily', 'mina', 'noel', 'cecil'].forEach((id, i) => { miniGirl(g, 1 + i * 1.6, 1, id); miniLabel(g, 1 + i * 1.6, 2, CHARS[id].name, '#fff4e0'); }); miniLabel(g, 3.4, 0, $t`得意な罠に★`); } },
 ];
@@ -3791,12 +4258,12 @@ function renderHelp() {
   $('#helpPrev').disabled = helpPage === 0;
   $('#helpNext').textContent = helpPage === HELP.length - 1 ? $t`最初へ` : $t`次へ`;
 }
-function openHelp() {
+function openHelp(pageId) {
   if (!$('#ovHelp').hidden) return;
   audio();
   if (G.state === 'play' && !paused) { paused = true; $('#btnGo').hidden = true; helpBack = 'resume'; }
   else helpBack = OVS.find(o => !$('#' + o).hidden) || null;
-  helpPage = 0; renderHelp(); showOv('ovHelp');
+  helpPage = Math.max(0, typeof pageId === 'string' ? HELP.findIndex(h => h.id === pageId) : 0); renderHelp(); showOv('ovHelp');
 }
 function closeHelp() {
   if (helpBack === 'resume') { paused = false; $('#btnGo').hidden = G.phase !== 0; showOv(null); }
@@ -3805,8 +4272,8 @@ function closeHelp() {
 $('#helpPrev').addEventListener('click', () => { if (helpPage > 0) { helpPage--; renderHelp(); } });
 $('#helpNext').addEventListener('click', () => { helpPage = (helpPage + 1) % HELP.length; renderHelp(); });
 $('#helpClose').addEventListener('click', closeHelp);
-$('#btnHowto').addEventListener('click', openHelp);
-$('#btnHelp').addEventListener('click', openHelp);
+$('#btnHowto').addEventListener('click', () => openHelp());
+$('#btnHelp').addEventListener('click', () => openHelp());
 function bestText() { return best > 0 ? $t`これまでの最高得点 ${best.toLocaleString(NUM)}` : ''; }
 // 前回の支度を覚えておく（この端末だけ）
 let sel = { char: 'lily', traps: DEFAULT_LOADOUT.slice() };
@@ -3919,18 +4386,18 @@ function vertCols(chars, per) { // 縦書きの列分け。列の頭に句読点
   return cols;
 }
 function vertText(c, text, x, y, w, h) { // 戻り値は使った字の大きさ // 吹き出しの中に縦書き（右の列から）。入る一番大きい字で
-  if (LANG !== 'ja') return horzText(c, text, x, y, w, h); // 英語は横書き
+  if (LANG === 'en') return horzText(c, text, x, y, w, h); // 英語は横書き（中国語は日本語と同じ縦書き）
   const chars = [...text];
   let size = Math.floor(Math.min(w, h) / 2), cols;
   for (; size > 6; size--) { const per = Math.floor(h / size); if (per < 1) continue; cols = vertCols(chars, per); if (cols.length * size * 1.18 <= w && Math.max(...cols.map(l => l.length)) * size <= h + size * .6) break; }
   cols = vertCols(chars, Math.max(1, Math.floor(h / size)));
   const total = cols.length * size * 1.18 - size * .18, x0 = x + (w + total) / 2 - size / 2;
   const colH = Math.min(Math.floor(h / size), Math.max(...cols.map(l => l.length))) * size, y0 = y + (h - colH) / 2;
-  c.font = `700 ${size}px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif`; c.fillStyle = '#4a3434'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `700 ${size}px ${FF}, "Hiragino Maru Gothic ProN", sans-serif`; c.fillStyle = '#4a3434'; c.textAlign = 'center'; c.textBaseline = 'middle';
   cols.forEach((line, col) => line.forEach((ch, row) => {
     const cx = x0 - col * size * 1.18, cy = y0 + row * size + size / 2;
     if (COMIC_ROT.includes(ch)) { c.save(); c.translate(cx, cy); c.rotate(Math.PI / 2); c.fillText(ch, 0, 0); c.restore(); }
-    else if ('、。，．'.includes(ch)) c.fillText(ch, cx + size * .6, cy - size * .58); // 横書き用の字は左下にあるので、縦書きの位置（右上）へ
+    else if ('、。，．'.includes(ch) && LANG !== 'zh-Hant') c.fillText(ch, cx + size * .6, cy - size * .58); // 横書き用の字は左下にあるので、縦書きの位置（右上）へ（繁体字の字体は句読点がまん中にあるのでそのまま）
     else if ('っゃゅょぁぃぅぇぉッャュョァィゥェォ'.includes(ch)) c.fillText(ch, cx + size * .1, cy - size * .08);
     else c.fillText(ch, cx, cy);
   }));
@@ -3940,7 +4407,7 @@ function horzText(c, text, x, y, w, h) { // 英語の吹き出し: 横書きで�
   const words = text.split(/\s+/);
   let size = Math.floor(h / 2), lines = [];
   for (; size > 6; size--) {
-    c.font = `700 ${size}px "Zen Maru Gothic", sans-serif`; lines = [];
+    c.font = `700 ${size}px ${FF}, sans-serif`; lines = [];
     let cur = '';
     for (const wd of words) { const t = cur ? cur + ' ' + wd : wd; if (c.measureText(t).width > w && cur) { lines.push(cur); cur = wd; } else cur = t; }
     if (cur) lines.push(cur);
@@ -3971,7 +4438,7 @@ function drawComic(flip = true) {
   cc.restore();
   cc.setTransform(1, 0, 0, 1, 0, 0); cc.strokeStyle = 'rgba(255,248,240,.9)'; cc.lineWidth = 3 * d; cc.strokeRect(ox, oy, (x1 - x0) * k, (y1 - y0) * k);
   const say = $('#comicSay'), small = fs < 13; // 横長のコマをスマホで見ると吹き出しの字が小さいので、下にも同じセリフを出す
-  say.innerHTML = pn.b.map(b => `<span><b>${esc(b[4])}</b>${LANG === 'ja' ? `「${esc(b[5])}」` : ` “${esc(b[5])}”`}</span>`).join('');
+  say.innerHTML = pn.b.map(b => `<span><b>${esc(b[4])}</b>${LANG === 'en' ? ` “${esc(b[5])}”` : `「${esc(b[5])}」`}</span>`).join('');
   if (say.classList.contains('show') !== small && flip) { say.classList.toggle('show', small); return drawComic(false); }
   $('#comicPg').textContent = $t`${pi + 1} / ${COMIC.length} ページ`;
   $('#comicPrev').disabled = comicI === 0;
@@ -4249,6 +4716,7 @@ const STORY = {
     ['lily', 'h', $t`館さま。四十の夜、ありがとうございました。これからも、どうかわたしたちを見守っていてくださいね`],
     { fx: 'flash' },
     ['', '', $t`――おしまい。`],
+    { ed: 'main' },
     { bg: 'morning dark', bgm: 'over', clear: 1 },
     ['rosa', '', $t`……リリィ。あなた、鍵穴に差したのね`],
     ['', '', $t`おばあさまの笑顔が、止まった。タイトルの「おはなし」に『さかさまの夜』が増えた。`],
@@ -4307,6 +4775,7 @@ const STORY = {
     ['noel', 'h', $t`お茶が冷めないうちに、どうぞ`],
     ['chirin', 'p', $t`チリン♪`],
     ['', '', $t`――お客さまエンド`],
+    { ed: 'A' },
   ] },
   endB: { title: $t`結末B　見守る人`, true: 1, lines: [
     { bg: 'outside morning', bgm: 'ending', clear: 1 },
@@ -4316,6 +4785,7 @@ const STORY = {
     ['rosa', '', $t`封印はわたしが結び直すわ。今度は閉じ込めるためじゃない。帰ってこられる窓として、ね`],
     ['chirin', 'n', $t`……ありがと、リリィ`],
     ['', '', $t`――見守りエンド`],
+    { ed: 'B' },
   ] },
 };
 // おはなしの一覧に並べる順（導入はマンガ＋intro1＋intro2）
@@ -4342,6 +4812,312 @@ function markSeen(id) {
 }
 let textSpeed = 2; // 1 ゆっくり 2 ふつう 3 すぐ
 try { const v = +localStorage.getItem('trapoflily-textspeed'); if (v >= 1 && v <= 3) textSpeed = v; } catch (e) {}
+// ---------- エンディング用: スマホ版（yuruge/trap-of-lily）の OP の描き方を持ってきたもの（ストア版には OP の動画が無いので） ----------
+let OP_CUTS = [], opDrops = [], opParts = [];
+let oc = null;
+function ocSwap(c) { const p = oc; oc = c; return p; }
+// 一枚絵を置く枠（横長の画面はいっぱいに、縦長の画面は上下に帯を入れて 16:9 を保つ）
+function opFrameRect(W, H) {
+  if (W / H < 1.25) { const h = W * 9 / 16; return { x: 0, y: (H - h) / 2, w: W, h }; }
+  const s = Math.max(W / 16, H / 9); return { x: (W - 16 * s) / 2, y: (H - 9 * s) / 2, w: 16 * s, h: 9 * s };
+}
+const opEase = p => p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+function opDrawCut(i, lt, alpha, R) {
+  const cut = OP_CUTS[i], im = IMG[cut.img]; if (!im || !im.complete || !im.naturalWidth) return;
+  const p = opEase(Math.min(1, lt / cut.t)), z = cut.z[0] + (cut.z[1] - cut.z[0]) * p;
+  const cx = cut.c[0][0] + (cut.c[1][0] - cut.c[0][0]) * p, cy = cut.c[0][1] + (cut.c[1][1] - cut.c[0][1]) * p;
+  let sx = 0, sy = 0;
+  if (cut.fx.includes('bounce')) for (const b of [.9, 2.5, 4.1, 5.7]) { const k = lt - b; if (k > 0 && k < .35) { const a = (1 - k / .35) * R.w * .012; sx += Math.sin(k * 90) * a; sy += Math.cos(k * 70) * a; } } // ドタバタの揺れ
+  const w = R.w * z, h = R.h * z;
+  let x = R.x + R.w / 2 - w * cx, y = R.y + R.h / 2 - h * cy;
+  x = Math.min(R.x, Math.max(R.x + R.w - w, x)); y = Math.min(R.y, Math.max(R.y + R.h - h, y)); // 端が見えないように
+  oc.save(); oc.globalAlpha = alpha; oc.beginPath(); oc.rect(R.x, R.y, R.w, R.h); oc.clip();
+  oc.drawImage(im, x + sx, y + sy, w, h);
+  const W = R.w, H = R.h, d = W / 1000;
+  if (cut.fx.includes('candle')) { oc.fillStyle = `rgba(255,190,110,${.05 + .04 * Math.sin(lt * 11) * Math.sin(lt * 7.3)})`; oc.fillRect(R.x, R.y, W, H); }
+  if (cut.fx.includes('rain')) {
+    oc.strokeStyle = 'rgba(200,215,235,.32)'; oc.lineWidth = 1.2 * d; oc.beginPath();
+    for (const r of opDrops) { const yy = ((r.y + lt * r.v * .9) % 1.1) - .05, xx = (r.x + yy * .08) % 1; oc.moveTo(R.x + xx * W, R.y + yy * H); oc.lineTo(R.x + (xx + r.l * .08) * W, R.y + (yy + r.l) * H); }
+    oc.stroke();
+  }
+  if (cut.fx.includes('bolt')) for (const b of [2.6, 3.0, 5.4]) { const k = lt - b; if (k > 0 && k < .25) { oc.fillStyle = `rgba(225,232,255,${.55 * (1 - k / .25)})`; oc.fillRect(R.x, R.y, W, H); } }
+  if (cut.fx.includes('glint')) for (let k = 0; k < 14; k++) { // 磨いた床のきらめき
+    const gx = R.x + ((k * 0.618 + .07) % 1) * W, gy = R.y + (.62 + ((k * 0.377) % 1) * .34) * H, ph = (lt * 1.6 + k * .37) % 1.6;
+    if (ph > .9) continue; const a = Math.sin(ph / .9 * Math.PI), r = W * .012 * (.6 + (k % 3) * .3) * a;
+    oc.save(); oc.globalAlpha = alpha * a * .9; oc.fillStyle = '#fffbe8'; oc.shadowColor = '#ffffff'; oc.shadowBlur = r * 2;
+    oc.beginPath(); oc.moveTo(gx, gy - r * 2); oc.lineTo(gx + r * .35, gy - r * .35); oc.lineTo(gx + r * 2, gy); oc.lineTo(gx + r * .35, gy + r * .35); oc.lineTo(gx, gy + r * 2); oc.lineTo(gx - r * .35, gy + r * .35); oc.lineTo(gx - r * 2, gy); oc.lineTo(gx - r * .35, gy - r * .35); oc.closePath(); oc.fill(); oc.restore();
+  }
+  if (cut.fx.includes('torch')) { oc.fillStyle = `rgba(255,140,60,${.05 + .03 * Math.sin(lt * 13)})`; oc.fillRect(R.x, R.y, W, H); }
+  if (cut.fx.includes('dawn')) { const g = oc.createLinearGradient(0, R.y, 0, R.y + H); g.addColorStop(0, `rgba(255,214,150,${.18 * p})`); g.addColorStop(.6, 'rgba(255,214,150,0)'); oc.fillStyle = g; oc.fillRect(R.x, R.y, W, H); }
+  oc.restore();
+}
+function opDrawLogo(R, k) { // 夜明けのカットに重ねるタイトルロゴ
+  if (k <= 0) return;
+  const W = R.w, a = Math.min(1, k), cx = R.x + W / 2, cy = R.y + R.h * .2, fs = Math.round(W * .072);
+  oc.save(); oc.globalAlpha = a; oc.textAlign = 'center'; oc.textBaseline = 'middle';
+  oc.shadowColor = 'rgba(20,12,24,.85)'; oc.shadowBlur = fs * .35;
+  const g = oc.createLinearGradient(0, cy - fs / 2, 0, cy + fs / 2); g.addColorStop(0, '#fff3d0'); g.addColorStop(.55, '#e8c472'); g.addColorStop(1, '#b8873c');
+  oc.fillStyle = g; oc.font = `800 ${fs}px "TOL Logo Mincho","TOL Logo Latin",serif`;
+  const band = oc.createRadialGradient(cx, cy + fs * .3, 0, cx, cy + fs * .3, W * .42); band.addColorStop(0, 'rgba(24,14,22,.5)'); band.addColorStop(.55, 'rgba(24,14,22,.28)'); band.addColorStop(1, 'rgba(24,14,22,0)'); // 明るい空でも読めるように、ロゴの後ろを少し暗くする
+  oc.save(); oc.shadowBlur = 0; oc.fillStyle = band; oc.translate(cx, cy + fs * .3); oc.scale(1, .38); oc.translate(-cx, -(cy + fs * .3)); oc.fillRect(R.x, R.y - R.h, W, R.h * 3); oc.restore();
+  oc.save(); oc.translate(cx, cy); const sc = 1.06 - .06 * Math.min(1, k); oc.scale(sc, sc); oc.lineJoin = 'round'; oc.strokeStyle = 'rgba(40,22,30,.8)'; oc.lineWidth = fs * .08; oc.strokeText($t`トラップオブリリー`, 0, 0); oc.fillText($t`トラップオブリリー`, 0, 0); oc.restore();
+  oc.shadowBlur = fs * .2; oc.fillStyle = '#f2dfae'; oc.font = `700 ${Math.round(fs * .3)}px "TOL Logo Latin",serif`;
+  oc.fillText(LANG !== 'ja' ? '❦' : '❦  TRAP OF LILY  ❦', cx, cy + fs * .82); // 日本語以外ではロゴがもう英字なので飾りだけ
+  oc.restore();
+}
+// ---------- エンディング（スタッフロール。タイトル曲「おやすみ、夜明けの館」の頭から約2分） ----------
+// 左（縦長の画面では上）に思い出の一枚絵と部屋、右（下）に流れるスタッフロール、その下を4人と侵入者のドット絵が歩く。最後は夜明けの一枚絵を画面いっぱいに
+const ED_MEM = [ // 思い出のカット（OP の一枚絵を、少し色あせた思い出の色で）
+  { img: 'op1', z: [1.12, 1], c: [[.5, .4], [.5, .5]], fx: ['rain'] },
+  { img: 'op2', z: [1, 1.12], c: [[.5, .5], [.42, .5]], fx: ['candle'] },
+  { img: 'op4', z: [1.14, 1.02], c: [[.5, .55], [.5, .5]], fx: ['candle'] },
+  { img: 'op6', z: [1.18, 1.04], c: [[.3, .55], [.5, .5]], fx: ['rain', 'torch'] },
+  { img: 'opb3', z: [1.02, 1.14], c: [[.5, .5], [.62, .45]], fx: ['glint'] },
+  { img: 'opb4', z: [1.14, 1.02], c: [[.35, .45], [.5, .5]], fx: ['torch'] },
+  { img: 'opb5', z: [1.02, 1.14], c: [[.5, .5], [.55, .4]], fx: [] },
+  { img: 'opb6', z: [1.14, 1.02], c: [[.4, .45], [.5, .5]], fx: ['candle'] },
+  { img: 'op7', z: [1.04, 1.12], c: [[.5, .5], [.5, .55]], fx: ['bounce'] },
+  { img: 'opb7', z: [1.12, 1], c: [[.4, .55], [.5, .5]], fx: [] },
+];
+const ED_T0 = 3, ED_MEM_T = 7, ED_ROOM_T = 3; // 思い出は 3秒目から1カット7秒、続いて8つの部屋を3秒ずつ
+const ED_ROOM0 = ED_T0 + ED_MEM.length * ED_MEM_T, ED_FIN = ED_ROOM0 + 8 * ED_ROOM_T; // 97秒目から最後の一枚絵
+const ED_FIN_IMG = { main: 'op8', A: 'opb8', B: 'opb8' };
+const ED_XF = 1.2;
+let edOn = false, edT0 = 0, edRaf = 0, edDone = null, edVer = 'main', edRoll = null, edRoomCv = [], edPetals = [], edEndAt = 0;
+const edCv = $('#edCv'), ec = edCv.getContext('2d');
+// スタッフロールの中身（クレジット画面の文言をそのまま使う。言語を切り替えても合う）
+function edRollItems() {
+  const it = [{ k: 'logo' }, { k: 'gap', h: 2.2 }, { k: 'h', text: $t`登場人物` }];
+  for (const id of ['lily', 'mina', 'noel', 'cecil']) it.push({ k: 'role', text: CHARS[id].title }, { k: 'name', text: CHARS[id].name, px: `px_${id}` });
+  it.push({ k: 'gap', h: .6 }, { k: 'role', text: $t`鍵束の精` }, { k: 'name', text: SPEAKER.chirin.name() });
+  it.push({ k: 'role', text: $t`館のあるじ（旅行中）` }, { k: 'name', text: SPEAKER.rosa.name() });
+  it.push({ k: 'role', text: $t`年に一度の勝負相手` }, { k: 'name', text: SPEAKER.baron.name() });
+  it.push({ k: 'role', text: $t`お堀に落ちた人たち` }, { k: 'name', text: SPEAKER.knight.name(), px: 'px_foe_knight' }, { k: 'name', text: SPEAKER.thief.name(), px: 'px_foe_thief' }, { k: 'name', text: SPEAKER.heavy.name(), px: 'px_foe_heavy' });
+  it.push({ k: 'gap', h: 2 }, { k: 'h', text: $t`舞台` });
+  for (const mi of STAGE_MAPS) it.push({ k: 'small', text: MAPS[mi].name });
+  it.push({ k: 'gap', h: 2 }, { k: 'h', text: $t`スタッフ` });
+  const dl = $('#ovCredits .credits');
+  if (dl) for (const dt of dl.querySelectorAll('dt')) { const dd = dt.nextElementSibling; it.push({ k: 'role', text: dt.textContent.trim() }, { k: dd && dd.textContent.length > 40 ? 'small' : 'name', text: dd ? dd.textContent.trim() : '' }); }
+  it.push({ k: 'gap', h: 2 }, { k: 'h', text: $t`そして` }, { k: 'name', text: $t`四十の夜を見守ってくれた` }, { k: 'big', text: $t`館さま` });
+  return it;
+}
+// 画面の割り付け（F: 絵の枠、S: ドット絵が歩く帯、L: スタッフロールの欄）
+function edLayout(W, H) {
+  let F, S, L;
+  if (W / H >= 1.25) {
+    const fw = Math.min(W * .58, H * .7 * 16 / 9), fh = fw * 9 / 16, fx = W * .035, fy = Math.max(H * .07, (H - fh - H * .2) / 2);
+    F = { x: fx, y: fy, w: fw, h: fh }; S = { x: fx, y: fy + fh + H * .03, w: fw, h: Math.min(H * .17, H - (fy + fh + H * .05)) };
+    L = { x: fx + fw + W * .03, y: H * .05, w: W - (fx + fw + W * .03) - W * .03, h: H * .9 };
+  } else {
+    const fw = W * .92, fh = fw * 9 / 16, fx = W * .04, fy = Math.max(H * .04, 10);
+    F = { x: fx, y: fy, w: fw, h: fh }; S = { x: fx, y: fy + fh + H * .01, w: fw, h: Math.min(H * .11, fw * .2) };
+    L = { x: W * .06, y: S.y + S.h + H * .015, w: W * .88, h: H - (S.y + S.h + H * .015) - H * .03 };
+  }
+  return { F, S, L };
+}
+const edWrap = (s, maxW) => { // 1行に収まるよう折り返す（日本語は字ごと、英語は語ごと）
+  const out = []; let line = '';
+  for (const tok of s.match(/[\x21-\x7e -ɏ'’]+\s*|\s+|./gu) || []) {
+    if (line && ec.measureText(line + tok).width > maxW) { out.push(line.trimEnd()); line = tok.trimStart(); } else line += tok;
+  }
+  if (line) out.push(line); return out;
+};
+function edMeasureRoll(L) { // 項目ごとの高さと行を決める（大きさが変わったときだけ）
+  const u = Math.max(12, Math.min(L.w * .055, 26 * (window.devicePixelRatio || 1)));
+  const font = { h: `700 ${u * .95}px ${FF},sans-serif`, role: `500 ${u * .72}px ${FF},sans-serif`, name: `700 ${u * 1.08}px ${FF},sans-serif`, small: `500 ${u * .78}px ${FF},sans-serif`, big: `800 ${u * 1.5}px ${FF},sans-serif` };
+  const lh = { h: u * 1.5, role: u * 1.1, name: u * 1.5, small: u * 1.15, big: u * 2.1 };
+  let y = 0; const rows = [];
+  for (const it of edRoll.items) {
+    if (it.k === 'gap') { y += it.h * u; continue; }
+    if (it.k === 'logo') { rows.push({ it, y, h: u * 4.2 }); y += u * 4.2; continue; }
+    ec.font = font[it.k]; const lines = edWrap(it.text, L.w * (it.px ? .74 : .96));
+    const h = lines.length * lh[it.k] + (it.k === 'h' ? u * .5 : it.k === 'name' ? u * .45 : 0) + (it.px ? u * .5 : 0);
+    rows.push({ it, y, h, lines, font: font[it.k], lh: lh[it.k] }); y += h;
+  }
+  edRoll.u = u; edRoll.rows = rows; edRoll.total = y; edRoll.key = `${L.w}x${L.h}`;
+}
+function edRecord() { // 遊んだ記録（星・最大連続・実績）
+  let stars = 0; for (const r of Object.values(stageRec.rec)) stars += r.stars || 0;
+  let bc = 0; try { bc = +localStorage.getItem('wanakan-bestcombo') || 0; } catch (e) {}
+  const ach = ACH.filter(a => achSaved[a.id]).length;
+  return $t`集めた★ ${stars}／${STAGE_COUNT * 3}　・　最大 ${bc}連続　・　実績 ${ach}／${ACH.length}`;
+}
+function playED(ver, then) {
+  edVer = ED_FIN_IMG[ver] ? ver : 'main'; edDone = then || null; edOn = true; edEndAt = 0;
+  edRoll = { items: edRollItems(), key: '' };
+  edRoomCv = STAGE_MAPS.map(mi => { const c = document.createElement('canvas'); drawRoomThumb(c, mi); return c; });
+  edPetals = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), v: .018 + Math.random() * .02, s: .5 + Math.random(), w: Math.random() * 7, r: Math.random() * 7 }));
+  opDrops = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), v: .9 + Math.random() * .8, l: .03 + Math.random() * .04 })); // 雨（OP と同じもの）
+  $('#ovED').hidden = false; edSize(); audio();
+  bgmKey = null; playBgm('title'); // 曲の頭から
+  edT0 = performance.now();
+  cancelAnimationFrame(edRaf); edRaf = requestAnimationFrame(edFrame);
+  try { $('#edSkip').focus({ preventScroll: true }); } catch (e) {}
+}
+function edEnd() {
+  if (!edOn) return; edOn = false; cancelAnimationFrame(edRaf);
+  $('#ovED').hidden = true; edRoomCv = [];
+  const f = edDone; edDone = null; if (f) f();
+}
+function edSize() {
+  const r = edCv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  edCv.width = Math.max(1, Math.round(r.width * d)); edCv.height = Math.max(1, Math.round(r.height * d));
+}
+// 一枚絵を枠 R にカメラを動かしながら描く（OP の描き方を使う。mem: 思い出の色にする）
+function edDrawImg(cut, lt, dur, alpha, R, mem) {
+  const save = OP_CUTS, prev = ocSwap(ec); OP_CUTS = [Object.assign({ t: dur }, cut)]; // opDrawCut は OP のキャンバス（oc）に描くので、ここだけ ED のキャンバスに差し替える
+  try { opDrawCut(0, lt, alpha, R); } finally { ocSwap(prev); OP_CUTS = save; }
+  if (mem) { ec.save(); ec.globalAlpha = alpha; ec.beginPath(); ec.rect(R.x, R.y, R.w, R.h); ec.clip(); ec.fillStyle = 'rgba(255,226,180,.13)'; ec.fillRect(R.x, R.y, R.w, R.h); const g = ec.createRadialGradient(R.x + R.w / 2, R.y + R.h / 2, R.h * .35, R.x + R.w / 2, R.y + R.h / 2, R.w * .62); g.addColorStop(0, 'rgba(30,18,26,0)'); g.addColorStop(1, 'rgba(30,18,26,.45)'); ec.fillStyle = g; ec.fillRect(R.x, R.y, R.w, R.h); ec.restore(); }
+}
+function edFrameBox(R, a) { // 金の額縁
+  ec.save(); ec.globalAlpha = a; const d = Math.max(1, R.w / 500);
+  ec.strokeStyle = 'rgba(232,196,114,.85)'; ec.lineWidth = 2 * d; ec.strokeRect(R.x - 4 * d, R.y - 4 * d, R.w + 8 * d, R.h + 8 * d);
+  ec.strokeStyle = 'rgba(232,196,114,.35)'; ec.lineWidth = 1 * d; ec.strokeRect(R.x - 8 * d, R.y - 8 * d, R.w + 16 * d, R.h + 16 * d);
+  ec.fillStyle = '#e8c472'; ec.font = `${12 * d}px serif`; ec.textAlign = 'center'; ec.textBaseline = 'middle';
+  for (const [x, y] of [[R.x - 8 * d, R.y - 8 * d], [R.x + R.w + 8 * d, R.y - 8 * d], [R.x - 8 * d, R.y + R.h + 8 * d], [R.x + R.w + 8 * d, R.y + R.h + 8 * d]]) ec.fillText('❦', x, y);
+  ec.restore();
+}
+function edDrawRoom(i, lt, alpha, R) { // 思い出の部屋（盤面のドット絵）と、その部屋で取った★
+  const c = edRoomCv[i]; if (!c) return;
+  ec.save(); ec.globalAlpha = alpha; ec.beginPath(); ec.rect(R.x, R.y, R.w, R.h); ec.clip();
+  ec.fillStyle = '#191210'; ec.fillRect(R.x, R.y, R.w, R.h);
+  const z = 1.02 + .06 * Math.min(1, lt / ED_ROOM_T), s = Math.max(R.w / c.width, R.h / c.height) * z;
+  ec.imageSmoothingEnabled = false; ec.drawImage(c, R.x + (R.w - c.width * s) / 2, R.y + (R.h - c.height * s) / 2, c.width * s, c.height * s); ec.imageSmoothingEnabled = true;
+  const g = ec.createLinearGradient(0, R.y + R.h * .62, 0, R.y + R.h); g.addColorStop(0, 'rgba(18,10,16,0)'); g.addColorStop(1, 'rgba(18,10,16,.85)'); ec.fillStyle = g; ec.fillRect(R.x, R.y, R.w, R.h);
+  let st = 0; for (let n = i * 5 + 1; n <= i * 5 + 5; n++) st += (stageRec.rec[n] && stageRec.rec[n].stars) || 0;
+  const fs = R.h * .075; ec.textAlign = 'center'; ec.textBaseline = 'middle'; ec.shadowColor = 'rgba(0,0,0,.8)'; ec.shadowBlur = fs * .3;
+  ec.fillStyle = '#f2dfae'; ec.font = `700 ${fs}px ${FF},sans-serif`; ec.fillText(MAPS[STAGE_MAPS[i]].name, R.x + R.w / 2, R.y + R.h - fs * 2.1);
+  ec.font = `700 ${fs * .8}px ${FF},sans-serif`; ec.fillStyle = '#e8c472';
+  ec.fillText($t`ステージ${i * 5 + 1}〜${i * 5 + 5}　★ ${st}／15`, R.x + R.w / 2, R.y + R.h - fs * .9);
+  ec.restore();
+}
+// 下の帯を歩くドット絵（20秒ごとに顔ぶれと向きを変える）
+const ED_PARADE = [
+  { dir: 1, sp: .11, who: ['px_lily', 'px_noel', 'px_mina', 'px_cecil', null, 'px_foe_knight', 'px_foe_thief', 'px_foe_heavy'] },  // 追いかけられる4人
+  { dir: -1, sp: .13, who: ['px_foe_knight', 'px_foe_knight', 'px_foe_thief', null, 'px_cecil', 'px_mina'] },                       // 今度は追いかける
+  { dir: 1, sp: .07, who: ['px_foe_heavy', null, 'px_noel', 'px_lily', 'px_cecil', 'px_mina'] },                                     // のんびり
+  { dir: -1, sp: .1, who: ['px_mina', 'px_cecil', 'px_lily', 'px_noel', null, null, 'px_foe_knight'] },
+];
+function edDrawParade(t, S, a) {
+  if (a <= 0 || S.h < 8) return;
+  ec.save(); ec.globalAlpha = a; ec.beginPath(); ec.rect(S.x, S.y - S.h * .3, S.w, S.h * 1.3); ec.clip();
+  ec.fillStyle = 'rgba(232,196,114,.35)'; ec.fillRect(S.x, S.y + S.h * .9, S.w, Math.max(1, S.h * .015));
+  const pt = t - 4; if (pt < 0) { ec.restore(); return; }
+  const P = ED_PARADE[Math.floor(pt / 22) % ED_PARADE.length], lt = pt % 22, D = S.h * .95, gap = D * .72;
+  const span = S.w + P.who.length * gap + D, head = -D + Math.min(1, lt / (21 * (.09 / P.sp))) * span; // 先頭の位置（帯の端から）。遅い組は途中までしか進まない
+  ec.imageSmoothingEnabled = false;
+  P.who.forEach((k, j) => {
+    if (!k || !imgReady(k)) return;
+    const im = IMG[k], cs = im.naturalWidth / 4, pos = head - j * gap; if (pos < -D || pos > S.w + D) return;
+    const x = P.dir > 0 ? S.x + pos - D : S.x + S.w - pos, row = P.dir > 0 ? 2 : 1, col = Math.floor(t * (k.includes('foe') ? 6 : 8) + j) % 4;
+    const bob = Math.abs(Math.sin(t * 8 + j)) * D * .02;
+    ec.fillStyle = 'rgba(0,0,0,.3)'; ec.beginPath(); ec.ellipse(x + D / 2, S.y + S.h * .9, D * .16, D * .04, 0, 0, 7); ec.fill();
+    ec.drawImage(im, col * cs, row * cs, cs, cs, Math.round(x), Math.round(S.y + S.h * .9 - D * 15 / 16 - bob), D, D);
+  });
+  ec.imageSmoothingEnabled = true; ec.restore();
+}
+function edDrawRoll(t, L, a) {
+  if (a <= 0) return;
+  if (edRoll.key !== `${L.w}x${L.h}`) edMeasureRoll(L);
+  const u = edRoll.u, span = edRoll.total + L.h, k = Math.max(0, Math.min(1, (t - ED_T0) / (ED_FIN - 1 - ED_T0))), off = L.y + L.h - k * span;
+  ec.save(); ec.globalAlpha = a; ec.beginPath(); ec.rect(L.x - u, L.y, L.w + 2 * u, L.h); ec.clip();
+  ec.textAlign = 'center'; ec.textBaseline = 'top'; const cx = L.x + L.w / 2;
+  for (const r of edRoll.rows) {
+    const y = off + r.y; if (y > L.y + L.h || y + r.h < L.y) continue;
+    const fadeA = Math.min(1, (y + r.h - L.y) / (u * 3), (L.y + L.h - y) / (u * 3)); ec.globalAlpha = a * Math.max(0, fadeA); // 欄の上下でにじむ
+    if (r.it.k === 'logo') {
+      const fs = u * 1.9, g = ec.createLinearGradient(0, y, 0, y + fs); g.addColorStop(0, '#fff3d0'); g.addColorStop(.55, '#e8c472'); g.addColorStop(1, '#b8873c');
+      ec.font = `800 ${fs}px "TOL Logo Mincho","TOL Logo Latin",serif`; ec.lineJoin = 'round'; ec.strokeStyle = 'rgba(40,22,30,.8)'; ec.lineWidth = fs * .08; ec.strokeText($t`トラップオブリリー`, cx, y + u * .4); ec.fillStyle = g; ec.fillText($t`トラップオブリリー`, cx, y + u * .4);
+      ec.font = `700 ${u * .62}px "TOL Logo Latin",serif`; ec.fillStyle = '#f2dfae'; ec.fillText(LANG !== 'ja' ? '❦' : '❦  TRAP OF LILY  ❦', cx, y + u * .6 + fs); continue;
+    }
+    let yy = y;
+    ec.font = r.font;
+    if (r.it.px && imgReady(r.it.px)) { const im = IMG[r.it.px], cs = im.naturalWidth / 4, D = u * 2.6, tw = ec.measureText(r.lines[0]).width; ec.imageSmoothingEnabled = false; ec.drawImage(im, Math.floor(t * 3) % 4 * cs, 0, cs, cs, cx - tw / 2 - D * .95, yy + r.lh * .45 - D * .62, D, D); ec.imageSmoothingEnabled = true; } // 名前の左に、盤面のドット絵
+    ec.fillStyle = r.it.k === 'h' ? '#e8c472' : r.it.k === 'role' ? 'rgba(242,223,174,.7)' : r.it.k === 'big' ? '#fff3d0' : '#fbf3e4';
+    if (r.it.k === 'h') { const w = Math.min(L.w * .4, ec.measureText(r.lines[0]).width * .6 + u * 2); ec.save(); ec.strokeStyle = 'rgba(232,196,114,.5)'; ec.lineWidth = Math.max(1, u * .05); const tw = ec.measureText(r.lines[0]).width; ec.beginPath(); ec.moveTo(cx - tw / 2 - u * .6, yy + r.lh * .38); ec.lineTo(cx - tw / 2 - u * .6 - w * .5, yy + r.lh * .38); ec.moveTo(cx + tw / 2 + u * .6, yy + r.lh * .38); ec.lineTo(cx + tw / 2 + u * .6 + w * .5, yy + r.lh * .38); ec.stroke(); ec.restore(); }
+    if (r.it.k === 'big') { ec.shadowColor = 'rgba(255,214,140,.7)'; ec.shadowBlur = u * .8; }
+    r.lines.forEach((ln, j) => ec.fillText(ln, cx, yy + j * r.lh));
+    ec.shadowBlur = 0;
+  }
+  ec.restore();
+}
+function edDrawPetals(W, H, dt, a) { // 舞い落ちる百合の花びら
+  ec.save(); ec.globalAlpha = a * .75; ec.fillStyle = '#fbf3e4';
+  for (const p of edPetals) {
+    p.y += p.v * dt; p.x += Math.sin(p.w + p.y * 6) * .0006; p.r += dt * 1.3; if (p.y > 1.05) { p.y = -.05; p.x = Math.random(); }
+    const s = Math.min(W, H) * .007 * p.s; ec.save(); ec.translate(p.x * W, p.y * H); ec.rotate(p.r); ec.scale(1, .45 + .35 * Math.sin(p.r * 1.7)); ec.beginPath(); ec.ellipse(0, 0, s * 1.6, s, 0, 0, 7); ec.fill(); ec.restore();
+  }
+  ec.restore();
+}
+let edLast = 0;
+function edFrame(now) {
+  if (!edOn) return;
+  const t = (now - edT0) / 1000, dt = Math.min(.05, Math.max(0, (now - (edLast || now)) / 1000)); edLast = now;
+  const W = edCv.width, H = edCv.height, { F, S, L } = edLayout(W, H);
+  ec.setTransform(1, 0, 0, 1, 0, 0);
+  const dawn = Math.max(0, Math.min(1, (t - 20) / (ED_FIN - 20))); // 夜の色から少しずつ夜明けの色へ
+  const bg = ec.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, `rgb(${18 + 40 * dawn | 0},${12 + 18 * dawn | 0},${26 + 20 * dawn | 0})`); bg.addColorStop(1, `rgb(${12 + 70 * dawn | 0},${9 + 34 * dawn | 0},${16 + 18 * dawn | 0})`);
+  ec.fillStyle = bg; ec.fillRect(0, 0, W, H);
+  edDrawPetals(W, H, dt, Math.min(1, t / 3));
+  const fin = t - ED_FIN, grow = opEase(Math.max(0, Math.min(1, fin / 2.5))), side = 1 - Math.max(0, Math.min(1, fin / 1.5)); // 最後: 枠が画面いっぱいへ広がり、ロールと帯は消える
+  const FR = edFinRect(W, H), R = { x: F.x + (FR.x - F.x) * grow, y: F.y + (FR.y - F.y) * grow, w: F.w + (FR.w - F.w) * grow, h: F.h + (FR.h - F.h) * grow };
+  const fadeIn = Math.max(0, Math.min(1, (t - 1) / 2));
+  if (t < ED_ROOM0 + ED_XF) { // 思い出のカット
+    const mt = Math.max(0, t - ED_T0), i = Math.min(ED_MEM.length - 1, Math.floor(mt / ED_MEM_T)), lt = mt - i * ED_MEM_T;
+    edDrawImg(ED_MEM[i], lt, ED_MEM_T + ED_XF, fadeIn, R, true);
+    if (i > 0 && lt < ED_XF) edDrawImg(ED_MEM[i - 1], ED_MEM_T + lt, ED_MEM_T + ED_XF, 1 - lt / ED_XF, R, true);
+  }
+  if (t >= ED_ROOM0 && t < ED_FIN + ED_XF) { // 8つの部屋
+    const rt = t - ED_ROOM0, i = Math.min(7, Math.floor(rt / ED_ROOM_T)), lt = rt - i * ED_ROOM_T;
+    edDrawRoom(i, lt, Math.min(1, rt / ED_XF), R);
+    if (i > 0 && lt < ED_XF * .6) edDrawRoom(i - 1, ED_ROOM_T + lt, 1 - lt / (ED_XF * .6), R);
+  }
+  if (fin >= 0) { // 夜明けの一枚絵
+    const cut = { img: ED_FIN_IMG[edVer], z: [1.12, 1], c: [[.5, .62], [.5, .5]], fx: ['dawn'] };
+    edDrawImg(cut, fin, 12, Math.min(1, fin / ED_XF), R, false);
+    if (edVer === 'main' && fin > 4) { if (Math.random() < .5) opParts.push({ x: .33 + (Math.random() - .5) * .06, y: .42, vx: (Math.random() - .5) * .03, vy: -.05 - Math.random() * .06, t: 0, life: 1.4 + Math.random(), s: 1.5 + Math.random() * 2.5 }); }
+    ec.save(); ec.beginPath(); ec.rect(R.x, R.y, R.w, R.h); ec.clip();
+    for (const q of opParts) { q.t += 1 / 60; q.x += q.vx / 60; q.y += q.vy / 60; const qa = Math.max(0, 1 - q.t / q.life); ec.fillStyle = `rgba(255,224,140,${qa})`; ec.shadowColor = '#ffd27a'; ec.shadowBlur = 8; ec.beginPath(); ec.arc(R.x + q.x * R.w, R.y + q.y * R.h, q.s * R.w / 1000 * 1.6, 0, 7); ec.fill(); }
+    ec.restore(); opParts = opParts.filter(q => q.t < q.life);
+    edDrawFinal(fin, R, W, H);
+  }
+  if (side > 0) edFrameBox(R, side * fadeIn);
+  edDrawRoll(t, L, side * Math.min(1, t / 2));
+  edDrawParade(t, S, side * fadeIn);
+  if (t < 1.2) { ec.fillStyle = `rgba(0,0,0,${1 - t / 1.2})`; ec.fillRect(0, 0, W, H); } // 黒から
+  if (edEndAt) { const k = (now - edEndAt) / 900; ec.fillStyle = `rgba(0,0,0,${Math.min(1, k)})`; ec.fillRect(0, 0, W, H); if (k >= 1) { edEnd(); return; } }
+  else if (fin > 40) edClose(); // 何も押されなければ、しばらくして自動で次へ
+  edRaf = requestAnimationFrame(edFrame);
+}
+function edFinRect(W, H) { // 最後の一枚絵の枠。縦長の画面では 16:9 のまま横にはみ出させ、4人のいるあたりを真ん中に
+  if (W / H >= 1.25) return opFrameRect(W, H);
+  const h = Math.min(H * .62, edVer === 'main' ? W * .9 : W * 9 / 16), w = h * 16 / 9, fx = edVer === 'main' ? .35 : .5; // 4人が全員入る幅まで
+  return { x: Math.min(0, Math.max(W - w, W / 2 - w * fx)), y: Math.max(H * .04, (H - h) / 2 - H * .07), w, h };
+}
+function edDrawFinal(fin, R, W, H) { // 最後の一枚絵に重ねる言葉と記録
+  const V = { x: Math.max(0, R.x), y: R.y, w: Math.min(W, R.x + R.w) - Math.max(0, R.x), h: R.h }; // 画面に見えている部分
+  const fs = Math.round(Math.min(V.w * (W / H >= 1.25 ? .042 : .062), H * .065)), cx = V.x + V.w / 2;
+  const say = { main: $t`四十の夜を、ありがとう。`, A: $t`ようこそ、百合の館へ。`, B: $t`これからも、上から見守っていてね。` }[edVer];
+  const a1 = Math.max(0, Math.min(1, (fin - 3) / 1.5)), a2 = Math.max(0, Math.min(1, (fin - 6) / 1.5)), a3 = Math.max(0, Math.min(1, (fin - 9) / 1.5));
+  if (a1 <= 0) return;
+  ec.save(); ec.textAlign = 'center'; ec.textBaseline = 'middle';
+  const tall = W / H < 1.25, by = tall ? R.y + R.h + fs * 2.2 : R.y + R.h * .82, band = ec.createLinearGradient(0, by - fs * 2.6, 0, R.y + R.h); band.addColorStop(0, 'rgba(24,14,22,0)'); band.addColorStop(.35, 'rgba(24,14,22,.55)'); band.addColorStop(1, 'rgba(24,14,22,.75)');
+  ec.globalAlpha = a1; ec.fillStyle = band; if (!tall) ec.fillRect(R.x, by - fs * 2.6, R.w, R.y + R.h - (by - fs * 2.6));
+  ec.shadowColor = 'rgba(20,12,24,.9)'; ec.shadowBlur = fs * .4; ec.fillStyle = '#fff3d0'; ec.font = `700 ${fs}px ${FF},sans-serif`;
+  const fit = (txt, px, y) => { ec.font = `700 ${px}px ${FF},sans-serif`; const w = ec.measureText(txt).width, mw = Math.min(V.w, W) * .92; if (w > mw) ec.font = `700 ${Math.floor(px * mw / w)}px ${FF},sans-serif`; ec.fillText(txt, cx, y); }; // 画面の幅に収まるように縮める
+  fit(say, fs, by - fs * .7);
+  ec.globalAlpha = a2; ec.fillStyle = '#e8c472'; fit(edRecord(), Math.round(fs * .52), by + fs * .55);
+  ec.globalAlpha = a3 * (.55 + .3 * Math.sin(fin * 3)); ec.fillStyle = '#f2dfae'; ec.font = `700 ${Math.round(fs * .42)}px ${FF},sans-serif`;
+  ec.fillText($t`タップで次へ`, cx, tall ? by + fs * 2.4 : Math.min(R.y + R.h, H) - fs * .7);
+  ec.restore();
+  if (fin > 5) { const prev = ocSwap(ec); try { opDrawLogo(V, (fin - 5) / 1.6); } finally { ocSwap(prev); } }
+}
+function edClose() { if (edOn && !edEndAt) edEndAt = performance.now(); } // 黒へ溶かしてから閉じる
+$('#edSkip').addEventListener('click', e => { e.stopPropagation(); audio(); edEnd(); });
+edCv.addEventListener('click', () => { if ((performance.now() - edT0) / 1000 > ED_FIN + 3) edClose(); }); // 最後の一枚絵になったら、タップで次へ（途中の誤タップでは飛ばない）
+addEventListener('keydown', e => { if (!edOn) return; if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (e.code === 'Escape') edEnd(); else if ((performance.now() - edT0) / 1000 > ED_FIN + 3) edClose(); } }, true);
+addEventListener('resize', () => { if (edOn) edSize(); });
 let storyOn = false, storyBgm = null, story = null, storyTut = false;
 // 台本を流す。ids は1つか配列（続けて流す）。done(skipped) は最後に呼ぶ。replay: 一覧から見直すとき（選択肢のあとも続けない）
 function playStory(ids, done, opt = {}) {
@@ -4371,6 +5147,7 @@ function storyNext() {
     }
     const ln = sc.lines[story.li];
     if (Array.isArray(ln)) { storySay(ln); return; }
+    if (ln.ed) { storyED(ln.ed); return; }
     storyDirect(ln);
     if (ln.choice) return;
   }
@@ -4401,6 +5178,11 @@ function storyDirect(d) {
     }));
     try { box.querySelector('button').focus({ preventScroll: true }); } catch (e) {}
   }
+}
+// エンディング（スタッフロール）を流し、終わったら台本の続きへ
+function storyED(ver) {
+  story.wait = true; clearTimeout(story.autoT); $('#ovStory').hidden = true;
+  playED(ver, () => { if (!story) return; $('#ovStory').hidden = false; story.wait = false; storyNext(); });
 }
 function storyClearCast() { story.cast = []; $('#storyCast').innerHTML = ''; }
 function storySay([who, face, text]) {
@@ -4452,6 +5234,8 @@ function storySkip() {
     const sc = STORY[story.ids[si]];
     for (let k = si === story.si ? story.li + 1 : 0; k < sc.lines.length; k++) {
       const ln = sc.lines[k]; if (Array.isArray(ln)) continue;
+      if (ln.ed && !storySeen[story.ids[si]]) { story.si = si; story.li = k; storyED(ln.ed); return; } // はじめて見る結末は、飛ばしてもエンディングは流す（エンディング側でも飛ばせる）
+      if (ln.ed) continue;
       if (ln.choice) { story.si = si; story.li = k; storyDirect(ln); return; }
       storyDirect(Object.assign({}, ln, { fx: null }));
     }
@@ -4492,9 +5276,9 @@ function toStage1() { runMode = 'stage'; runStage = 1; sel.char = 'lily'; openSe
 // ステージに入る前（章のはじめ）とクリアしたあと（夜明け・章の終わり・結び）の場面
 // 自動テスト（webdriver）ではおはなしを挟まない（?story を付けたときだけ流す）
 const STORY_AUTO = !navigator.webdriver || /story/.test(location.search);
-function stageEnterScene(n) { const k = Math.floor((n - 1) / 5) + 1; return STORY_AUTO && n % 5 === 1 && k > 1 && !storySeen[`ch${k}s`] ? `ch${k}s` : null; }
+function stageEnterScene(n) { const k = Math.floor((n - 1) / 5) + 1; return !hardMode && STORY_AUTO && n % 5 === 1 && k > 1 && !storySeen[`ch${k}s`] ? `ch${k}s` : null; }
 function stageClearScenes(n) {
-  const ids = []; if (!STORY_AUTO) return ids;
+  const ids = []; if (!STORY_AUTO || hardMode) return ids;
   if (n === 1 && !storySeen.dawn1) ids.push('dawn1');
   if (n % 5 === 0 && !storySeen[`ch${n / 5}e`]) ids.push(`ch${n / 5}e`);
   if (n === STAGE_COUNT && !storySeen.ending) ids.push('ending');
@@ -4550,8 +5334,14 @@ function setSelStep(n) {
 let trapInfoId = null;
 function showTrapInfo(id) { // 罠の説明（選択画面の詳細欄）
   const d = TRAPS[id], ch = CHARS[sel.char], fv = ch.fav === id, box = $('#trapInfo'); if (!box || !d) return;
-  box.innerHTML = $t`<div class="hd"><div><b>${d.name}</b><div class="t">魔力 ${fv && ch.passive.cost || d.cost}・再装填 ${fv && ch.passive.cd || d.cd}秒${d.dir ? $t`・向きあり` : ''}</div></div></div><p>${d.desc}</p>${affText(id) ? `<p class="aff">${affText(id)}</p>` : ''}${fv ? $t`<p class="fvl">★${ch.name}の得意「${ch.passive.name}」: ${ch.passive.desc}</p>` : ''}`;
+  box.innerHTML = $t`<div class="hd"><div><b>${d.name}</b><div class="t">魔力 ${fv && ch.passive.cost || d.cost}・再装填 ${fv && ch.passive.cd || d.cd}秒${d.dir ? $t`・向きあり` : ''}</div></div></div><p>${d.desc}</p>${affText(id) ? `<p class="aff">${affText(id)}</p>` : ''}${fv ? $t`<p class="fvl">★${ch.name}の得意「${ch.passive.name}」: ${ch.passive.desc}</p>` : ''}${sel.char === 'cecil' ? fusionLine(id) : ''}`;
   box.querySelector('.hd').prepend(trapIconCanvas(id, 40));
+  const fb = box.querySelector('.fusbtn'); if (fb) fb.onclick = () => openHelp('fusion');
+}
+// セシルの罠の説明に出す「この罠でできる名前つきの合成」
+function fusionLine(id) {
+  const list = fusionsWith(id).map(f => { const o = f.a === id ? f.b : f.a, have = sel.traps.includes(o) && sel.traps.includes(id); return `<span class="${have ? 'on' : ''}">${f.name}（${TRAPS[o].name}）</span>`; }).join('、');
+  return $t`<p class="fus">合成: ${list || $t`名前つきの組み合わせはない（どの罠とも「Ａ＋Ｂ」で合成できる）`} <button type="button" class="fusbtn">一覧</button></p>`;
 }
 function renderConfirm() {
   const ch = CHARS[sel.char], box = $('#selConfirm'), has = sel.traps.includes(ch.fav);
@@ -4561,7 +5351,9 @@ function renderConfirm() {
     return $t`<li class="${fv ? 'fav' : ''}" data-t="${t}"><div><b>${fv ? '★' : ''}${d.name}</b><small>魔力 ${fv && ch.passive.cost || d.cost}・再装填 ${fv && ch.passive.cd || d.cd}秒</small></div></li>`;
   }).join('');
   const fvline = has ? $t`<p class="fvline">★得意「<b>${ch.passive.name}</b>」：${ch.passive.desc}</p>` : $t`<p class="fvline warn">得意な罠（${TRAPS[ch.fav].name}）を持っていないので、得意の力は使えない</p>`;
-  box.innerHTML = `<div class="cf-ph">${pic ? `<img alt="" src="${pic}">` : ''}<div class="nm">${ch.name}</div></div><div><p class="say">${ch.ready}</p><ul>${items}</ul>${fvline}</div>`;
+  const fus = sel.char === 'cecil' ? FUSION_LIST.filter(f => sel.traps.includes(f.a) && sel.traps.includes(f.b)) : null;
+  const fusline = !fus ? '' : fus.length ? $t`<p class="fvline">合成できる組み合わせ: ${fus.map(f => `<b>${f.name}</b>（${TRAPS[f.a].name}＋${TRAPS[f.b].name}）`).join('、')}</p>` : $t`<p class="fvline">この支度に名前つきの合成はない（「Ａ＋Ｂ」の合成はできる）</p>`;
+  box.innerHTML = `<div class="cf-ph">${pic ? `<img alt="" src="${pic}">` : ''}<div class="nm">${ch.name}</div></div><div><p class="say">${ch.ready}</p><ul>${items}</ul>${fvline}${fusline}</div>`;
   box.querySelectorAll('li').forEach(li => li.prepend(trapIconCanvas(li.dataset.t, 30)));
 }
 function openSelect() { audio(); renderSelect(); showOv('ovSelect'); setSelStep(1); $('#selMode').textContent = runMode === 'stage' ? $t`ステージ${runStage}（${MAPS[stageMap(runStage)].name}）` : runMode === 'edit' ? $t`自作の部屋を試す` : runMode === 'training' ? $t`トレーニング` : runMode === 'endless' ? $t`無限の夜` : $t`チャレンジ（全10夜）`; $('#btnBack1').textContent = runMode === 'stage' ? $t`ステージ一覧` : runMode === 'edit' ? $t`部屋づくり` : runMode === 'training' ? $t`練習の一覧` : $t`タイトルへ`; }
@@ -4576,11 +5368,12 @@ function startRun(char = sel.char, loadout = sel.traps, noSave = false) {
     const k = runStage - 1;
     Object.assign(G.up, { limit: Math.min(3, Math.floor(k / 8)), smart: Math.min(5, Math.floor(k / 6)), regen: Math.min(3, Math.floor(k / 9)), power: Math.min(2, Math.floor(k / 14)), hp: k >= 16 && k < 24 ? 1 : 0 }); // 書庫（16〜20）は少し体力を足す
     for (const u of UPS) G.up[u.id] = Math.min(u.max, G.up[u.id] + (growth.up[u.id] || 0)); // 育成で振った分を上乗せ
+    G.hard = hardMode ? hardRule(runStage).id : null; if (G.hard === 'traps') G.up.limit -= 2;
     G.hp = stat.maxHp();
     G.mana = stat.maxMana();
   }
   $('#editBar').hidden = true; buildPalette(); showOv(null);
-  if (runMode === 'stage') { startWave(stageWave(runStage), { map: mi, stage: runStage, intro: (runStage - 1) % 5 === 0 }); const kept = restoreLayout(); if (kept) banner($t`ステージ${runStage}`, $t`${MAPS[mi].name}・前の罠の並びをそのまま置いた（動かすのも自由）`); }
+  if (runMode === 'stage') { startWave(hardMode ? Math.min(10, stageWave(runStage) + 3) : stageWave(runStage), { map: mi, stage: runStage, hard: hardMode, intro: (runStage - 1) % 5 === 0 }); const kept = restoreLayout(); if (kept && !hardMode) banner(stageLabel(runStage), $t`${MAPS[mi].name}・前の罠の並びをそのまま置いた（動かすのも自由）`); }
   else if (runMode === 'edit') startWave(editLv, { map: mi, intro: true });
   else if (runMode === 'training') { G.up.limit = 3; startWave(4, { map: lesson ? 0 : mi, training: true }); G.prepT = Infinity; $('#goText').textContent = $t`侵入者を呼ぶ`; endGuide(); if (lesson) { banner(lesson.name, $t`目標: ${lesson.goal}`); $('#dockHint').textContent = $t`目標: ${lesson.goal}`; if (lesson.kind === 'guide') { G.banner = 0; initGuide(); } } }
   else if (runMode === 'endless') {
@@ -4665,22 +5458,24 @@ function clearedBy() { // 4人全員でクリアした実績
 }
 // ステージ（と自作の部屋）の結果
 function stageResult(won) {
+  const stageRec = curRec(); // 裏のときは裏の記録
   if (runMode === 'endless') { endlessResult(); return; }
   G.state = 'over'; $('#btnGo').hidden = true;
   if (runMode === 'stage') saveLayout(); // 次のステージ・やり直しで同じ罠の並びから始める
   sendUsage();
-  const n = runStage, stars = won ? 1 + (G.hpLost ? 0 : 1) + (G.bestCombo >= 8 + Math.floor(n / 5) ? 1 : 0) : 0;
+  const n = runStage, stars = won ? Math.max(1, 1 + (G.hpLost ? 0 : 1) + (G.bestCombo >= 8 + Math.floor(n / 5) ? 1 : 0) - (G.bossFled ? 1 : 0)) : 0;
   let newBest = false, gain = 0;
   if (runMode === 'stage') {
     const r = stageRec.rec[n] || { best: 0, stars: 0 };
     gain = won ? Math.max(0, stars - r.stars) : 0; // 新しく取った★の数だけ育成ポイント
     if (won) { newBest = G.score > r.best; r.best = Math.max(r.best, G.score); r.stars = Math.max(r.stars, stars); stageRec.rec[n] = r; stageRec.open = Math.max(stageRec.open, Math.min(STAGE_COUNT, n + 1)); saveStages(); clearedBy(); }
+    if (won && hardMode && n >= 10) achieve('hard10'); if (won && hardMode && n >= 40) achieve('hard40');
     if (won && n >= 10) achieve('stage10'); if (won && n >= 20) achieve('stage20'); if (won && n >= 40) achieve('stage40');
   } else if (won) { achieve('editor'); clearedBy(); }
   setKv($('#kvOver'), kvFace(won));
   $('#kvOver').classList.toggle('joy', !!won);
   $('#rSay').textContent = won ? pick(CH().joy) : CH().lose;
-  const label = runMode === 'edit' ? $t`自作の部屋` : $t`ステージ${n}`;
+  const label = runMode === 'edit' ? $t`自作の部屋` : stageLabel(n);
   $('#rTitle').textContent = won ? $t`${label} クリア！` : $t`${label}　鍵束を取られた…`;
   $('#rWaveL').textContent = $t`評価`; $('#rWave').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '—';
   const sec = Math.floor(G.time);
@@ -4692,10 +5487,11 @@ function stageResult(won) {
   $('#rOiuchi').textContent = $t`${G.oiuchi || 0}回`; $('#rMulti').textContent = $t`${G.multiHits || 0}回`; $('#rCrash').textContent = $t`${G.crashes || 0}回`; $('#rItems').textContent = $t`${G.itemsGot || 0}個`;
   $('#rKills').textContent = G.kills;
   $('#rBest').textContent = (won ? '' : rewindLine() + '　') + (runMode === 'stage' && won ? (newBest ? $t`このステージの最高得点を更新！　` : $t`このステージの最高得点 ${stageRec.rec[n].best.toLocaleString(NUM)}　`) : '') + $t`★の条件: クリア／体力を減らさない／${8 + Math.floor(n / 5)}連続以上` + (gain ? $t`　新しい★で育成ポイント +${gain}` : '');
+  if (G.bossDown) $('#rBest').textContent += $t`　頭目を倒した！`; else if (G.bossFled) $('#rBest').textContent += $t`　頭目には逃げられた（倒せば★がもう1つ）`;
   $('#btnGrow').hidden = runMode !== 'stage'; $('#btnRank').hidden = true; refreshGrowBtns();
   const next = runMode === 'stage' && won && n < STAGE_COUNT;
   G.goNext = next;
-  $('#btnRetry').textContent = runMode === 'edit' ? $t`部屋づくりに戻る` : next ? $t`ステージ${n + 1}へ` : won ? $t`もう一度` : $t`時を戻してやり直す`;
+  $('#btnRetry').textContent = runMode === 'edit' ? $t`部屋づくりに戻る` : next ? $t`${stageLabel(n + 1)}へ` : won ? $t`もう一度` : $t`時を戻してやり直す`;
   $('#btnRetry2').hidden = false; $('#btnRetry2').textContent = runMode === 'stage' ? $t`ステージ一覧` : $t`タイトルへ`;
   if (bgmBuf[won ? 'dawn' : 'over']) { if (!won || bgmKey !== 'dawn') { bgmKey = null; playBgm(won ? 'dawn' : 'over'); } } else if (won) sfx.dawn(); else sfx.lose();
   const scenes = runMode === 'stage' && won ? stageClearScenes(n) : []; // 夜明け・章の終わり・結びのおはなしを先に流す
@@ -4755,6 +5551,7 @@ function drawRoomThumb(c, mi) { // 部屋の見取り図を、盤面と同じド
   x2.fillStyle = '#f1d98e'; x2.beginPath(); x2.arc(cx, cy, 2.5, 0, 7); x2.fill();
 }
 function renderStages() {
+  stagesChrome(); const stageRec = curRec(); // 裏のときは裏の記録
   let total = 0; for (const r of Object.values(stageRec.rec)) total += r.stars || 0;
   const g = $('#stageGrid'), first = chapter * 5 + 1, mi = stageMap(first), open = first <= stageRec.open;
   g.innerHTML = `<div class="chapter"><div class="roomcard${open ? '' : ' lock'}"><canvas></canvas><h3>${MAPS[mi].name}</h3>${open ? '' : $t`<div class="lockmsg">前の部屋をクリアすると開く</div>`}</div><div class="medals"></div></div>`;
@@ -4765,7 +5562,7 @@ function renderStages() {
     b.type = 'button'; b.className = 'stg' + (ok ? '' : ' lock') + (n % 5 === 0 ? ' boss' : '') + (ok && !r ? ' next' : ''); b.id = 'stg-' + n; b.disabled = !ok;
     b.setAttribute('aria-label', $t`ステージ${n}${r ? $t` 星${r.stars}` : ''}`);
     b.innerHTML = `<b>${n}</b><span>${ok ? (r ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : $t`はじめて`) : $t`鍵`}</span>`;
-    b.addEventListener('click', () => enterStage(n));
+    b.addEventListener('click', () => enterStage(n)); if (n % 5 === 0 && FOES['boss' + n / 5]) b.title = $t`頭目: ${FOES['boss' + n / 5].name}`;
     md.append(b);
   }
   const chs = STAGE_COUNT / 5, nav = $('#chapNav');
@@ -4773,9 +5570,329 @@ function renderStages() {
   $('#chapPrev').onclick = () => { chapter--; renderStages(); };
   $('#chapNext').onclick = () => { chapter++; renderStages(); };
   nav.querySelectorAll('.dots i').forEach(i => i.onclick = () => { chapter = +i.dataset.i; renderStages(); });
-  $('#stageInfo').textContent = $t`星 ${total} / ${STAGE_COUNT * 3}`;
+  $('#stageInfo').textContent = (hardMode ? $t`裏 ` : '') + $t`星 ${total} / ${STAGE_COUNT * 3}`;
+  if (hardMode) md.insertAdjacentHTML('afterend', $t`<p class="hardrules">裏の決まり（ステージごとに順番）: ${HARD_RULES.map(r => r.name).join(' → ')}<br>侵入者は強く多く、結界騎士も最初から来る</p>`);
 }
-function openStages() { audio(); refreshGrowBtns(); chapter = Math.min(STAGE_COUNT / 5 - 1, Math.floor((Math.min(stageRec.open, STAGE_COUNT) - 1) / 5)); renderStages(); showOv('ovStages'); }
+function openStages() { audio(); refreshGrowBtns(); chapter = Math.min(STAGE_COUNT / 5 - 1, Math.floor((Math.min(curRec().open, STAGE_COUNT) - 1) / 5)); renderStages(); showOv('ovStages'); }
+// ---------- 追加: 章の頭目（ステージ5・10・…・40）・部屋ごとの仕掛け・裏40 ----------
+// 頭目は FOES に足す（boss = 章の番号）。look は見た目に借りる侵入者、armor は弱点以外の効き、weak は弱点（hitSrc か crash・device・pit）
+Object.assign(FOES, {
+  boss1: { boss: 1, look: 'heavy', hp: 230, speed: 1.0, soul: 60, score: 3000, push: 1, stunMul: .4, armor: .45, weak: { crash: 1.7, device: 1.7, keg: 1.3 },
+           name: $t`鉄ぶた隊長ガンコ`, hint: $t`鎧が硬い。玉突きか館の仕掛けでたたけ` },
+  boss2: { boss: 2, look: 'thief', hp: 160, speed: 2.8, soul: 60, score: 3200, push: 3, stunMul: .8, armor: 1, dodge: true, weak: { bear: 1.3, caltrop: 1.5, cage: 1 },
+           name: $t`ネコババ団の頭スルリ`, hint: $t`足を止めないと罠をかわす。トラバサミ・まきびし・檻で止めてから` },
+  boss3: { boss: 3, look: 'knight', hp: 200, speed: 1.4, soul: 70, score: 3400, push: 2, stunMul: .7, armor: .8, regen: 2.5, weak: { fire: 2 },
+           name: $t`茨使いのトゲコ`, hint: $t`傷がふさがっていく。火柱で焼くと、しばらく治らない` },
+  boss4: { boss: 4, look: 'knight', hp: 190, speed: 1.3, soul: 70, score: 3600, push: 2, stunMul: .7, armor: 1, ward: 5, summon: { every: 9, types: ['knight', 'thief'] }, weak: {},
+           name: $t`禁書番ヒソヒソ卿`, hint: $t`5連続でないと結界を破れない。手下も呼ぶ` },
+  boss5: { boss: 5, look: 'heavy', hp: 240, speed: 1.0, soul: 80, score: 3800, push: 1, stunMul: .5, armor: .7, charge: 8, weak: { keg: 1.8, rock: 1.4 },
+           name: $t`ドッシン兵長ドドン`, hint: $t`ときどき突進してくる。火薬樽と落石が効く` },
+  boss6: { boss: 6, look: 'knight', hp: 200, speed: 1.3, soul: 80, score: 4000, push: 2, stunMul: .6, armor: 1, ward: 4, summon: { every: 12, types: ['ward', 'knight'] }, weak: { device: 1.3 },
+           name: $t`結界騎士団長キラリ`, hint: $t`4連続の結界と、結界騎士を呼ぶ。祈りの鐘で結界が消える` },
+  boss7: { boss: 7, look: 'thief', hp: 180, speed: 2.1, soul: 90, score: 4200, push: 3, stunMul: .7, armor: .65, noPush: true, weak: { rock: 1.7, blade: 1.7, fire: 1.2 },
+           name: $t`軽業師ピョンタ`, hint: $t`跳ね床や氷床では飛ばせない。落石と振り子刃が効く` },
+  boss8: { boss: 8, look: 'heavy', hp: 260, speed: 1.15, soul: 120, score: 6000, push: 1, stunMul: .5, armor: .9, ward: 3, jam: 12, summon: { every: 14, types: ['knight', 'thief'] }, weak: { device: 1.5, fire: 1.2 },
+           name: $t`時盗りのカチコチ伯`, hint: $t`ときどき罠の時を止める。結界は3連続、館の仕掛けがよく効く` },
+});
+const BOSS_COUNT = 8;
+const isBoss = f => !!(f && FOES[f.type] && FOES[f.type].boss);
+// 頭目への効き（0 はかわした）
+function bossAff(f, aff) {
+  const B = FOES[f.type], src = G.hitTag || G.hitSrc;
+  if (B.dodge && !(f.stun > 0 || f.slow > 0 || f.caged > 0 || f.dizzy > 0) && !(src && B.weak[src])) return 0;
+  if (src === 'fire' && B.regen) f.noRegen = G.time + 4;
+  return (src && B.weak[src]) || (aff !== 1 ? aff : B.armor);
+}
+// 頭目の行動（毎フレーム）
+function bossTick(f, dt) {
+  const B = FOES[f.type]; f.bt = (f.bt || 0) + dt;
+  if (f.down > 0) return;
+  if (B.regen && f.hp < f.maxhp && G.time > (f.noRegen || 0)) {
+    f.rg = (f.rg || 0) + B.regen * G.hpScale * dt;
+    if (f.rg >= 1) { const n = Math.floor(f.rg); f.rg -= n; f.hp = Math.min(f.maxhp, f.hp + n); if (Math.random() < .08) burst(f.x, f.y, '#97ca7a', 3, 40); }
+  }
+  if (B.summon && f.bt >= (f.nextSum ?? B.summon.every)) {
+    f.nextSum = f.bt + B.summon.every;
+    if (G.foes.filter(g => g.minion && !g.dead && !(g.down > 0)).length < 3) {
+      spawn(pick(B.summon.types)); G.foes[G.foes.length - 1].minion = true;
+      addText(f.x, f.y - 1.7, $t`手下を呼んだ！`, '#f2b797', 16); sfx.door();
+    }
+  }
+  if (B.charge) {
+    if (f.chargeT > 0) { f.chargeT -= dt; if (f.chargeT <= 0) f.speed = f.baseSpeed; else if (Math.random() < .5) G.parts.push({ x: f.x * T + T / 2, y: f.y * T + T / 2 + 14, vx: rnd(-30, 30), vy: rnd(-30, 0), life: .4, t: 0, color: '#d5c9af', size: 3 }); }
+    else if (f.bt >= (f.nextCh ?? B.charge)) { f.nextCh = f.bt + B.charge; f.chargeT = 1.8; f.speed = f.baseSpeed * 2.6; addText(f.x, f.y - 1.7, $t`突進！`, '#eea06d', 18); G.shake = Math.max(G.shake, 4); sfx.spear(); }
+  }
+  if (B.jam && f.bt >= (f.nextJam ?? B.jam)) {
+    f.nextJam = f.bt + B.jam;
+    for (const tr of G.traps.values()) { tr.cd = Math.max(tr.cd, 3); tr.cdMax = Math.max(tr.cdMax || 0, tr.cd); }
+    addText(f.x, f.y - 1.7, $t`罠の時を盗んだ！`, '#c7bbf2', 18); sfx.flaw(); G.shake = Math.max(G.shake, 3);
+  }
+}
+function bossSpawned(f) {
+  const B = FOES[f.type];
+  f.boss = true; f.baseSpeed = f.speed;
+  if (G.hard) { f.hp = f.maxhp = Math.round(f.maxhp * 1.2); }
+  G.bossFoe = f; banner(B.name, B.hint); G.shake = Math.max(G.shake, 6); sfx.door();
+}
+function bossDown(f) {
+  const B = FOES[f.type];
+  G.bossDown = true; G.score += 5000 * G.wave; G.shake = Math.max(G.shake, 10);
+  burst(f.x, f.y, '#ebd99e', 40, 220); burst(f.x, f.y, '#f2b797', 24, 160); sfx.chain();
+  banner($t`頭目を倒した！`, B.name);
+  achieve('bossFirst');
+  stats['boss_' + B.boss] = 1; try { localStorage.setItem('trapoflily-stats', JSON.stringify(stats)); } catch (e) {}
+  let all = true; for (let k = 1; k <= BOSS_COUNT; k++) if (!stats['boss_' + k]) all = false;
+  if (all) achieve('bossAll');
+}
+// 夜明けを過ぎても頭目が残っていたら、30秒で逃げていく（★が1つ減る）
+function bossFlee() { for (const f of G.foes) if (isBoss(f) && !f.dead) { f.dead = true; f.deadT = 0; burst(f.x, f.y, '#a79dad', 20, 120); } G.spawnQueue = G.spawnQueue.filter(t => !FOES[t].boss); G.bossFled = true; }
+const bossLeft = () => G.spawnQueue.some(t => FOES[t] && FOES[t].boss) || G.foes.some(f => isBoss(f) && !f.dead && !(f.down > 0) && f.hp > 0);
+// 頭目は大きく描き、頭に冠をのせる（見た目は look の侵入者を借りる）
+function drawBoss(f) {
+  const B = FOES[f.type], px = f.x * T + T / 2, footY = f.y * T + T / 2 + 18, s = 1.45;
+  if (!f.dead && !(f.down > 0)) { // 足もとの赤いもや
+    ctx.save(); ctx.globalAlpha = .35 + .15 * Math.sin(G.time * 4); ctx.fillStyle = '#b13b4f'; ell(px, footY, 22, 7); ctx.restore();
+  }
+  const look = Object.create(f); look.type = B.look;
+  ctx.save(); ctx.translate(px, footY); ctx.scale(s, s); ctx.translate(-px, -footY);
+  drawFoeBase(look);
+  ctx.restore();
+  if (f.dead || f.down > 0) return;
+  const top = footY - 64 * s - f.z;
+  ctx.save(); ctx.fillStyle = '#ebd99e'; ctx.strokeStyle = '#6e4f1f'; ctx.lineWidth = 1.5; // 冠
+  ctx.beginPath(); ctx.moveTo(px - 9, top + 6); ctx.lineTo(px - 9, top - 2); ctx.lineTo(px - 4.5, top + 2); ctx.lineTo(px, top - 5); ctx.lineTo(px + 4.5, top + 2); ctx.lineTo(px + 9, top - 2); ctx.lineTo(px + 9, top + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  if (B.ward) drawWard(f, px, footY - 34, 70, top - 6);
+  if (f.chargeT > 0) { ctx.save(); ctx.strokeStyle = 'rgba(238,160,109,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, footY - 30, 30 + Math.sin(G.time * 20) * 3, 0, 7); ctx.stroke(); ctx.restore(); }
+}
+// 盤面の上に頭目の体力
+function drawBossBar() {
+  const f = G.foes.find(g => isBoss(g) && !g.dead); if (!f || G.state !== 'play') return;
+  const B = FOES[f.type], x0 = 90, x1 = VW - 90, y = 30 + 8 * TS, p = Math.max(0, f.hp / f.maxhp);
+  ctx.fillStyle = 'rgba(12,8,13,.7)'; ctx.fillRect(x0 - 2, y - 2, x1 - x0 + 4, 12);
+  ctx.fillStyle = f.down > 0 ? '#6b6375' : '#b13b4f'; ctx.fillRect(x0, y, (x1 - x0) * p, 8);
+  ctx.fillStyle = '#c1a25e'; ctx.fillRect(x0, y + 8, x1 - x0, 1);
+  outlined(B.name + (B.ward && warded(f) ? $t`（結界）` : ''), VW / 2, y + 24 * TS, 13, '#f2b797');
+}
+
+// 部屋ごとの仕掛け（大広間はシャンデリアと槍の石像）。置き物（#）か床の上にあり、押すと動く（魔力いらず）
+var NEWDEV = {
+  portrait: { name: $t`肖像画の眼`, cd: 12, desc: $t`押すと、肖像画の縦一列の侵入者がすくんで2秒止まる` },
+  vine:     { name: $t`人食いの蔓`, cd: 14, desc: $t`押すと、鉢の周りの侵入者に蔓が絡み、止めて足を遅くする` },
+  shelf:    { name: $t`倒れる本棚`, cd: 16, desc: $t`押すと、本棚が手前の3マスへ倒れて大ダメージ` },
+  gate:     { name: $t`落とし檻`, cd: 15, desc: $t`押すと、周りの侵入者を檻に閉じ込める（玉突きの玉になる）` },
+  chime:    { name: $t`祈りの鐘`, cd: 24, desc: $t`押すと、6秒のあいだ結界が消え、侵入者が鐘の前に集まる` },
+  window:   { name: $t`風の窓`, cd: 14, desc: $t`押すと、窓の前の3列の侵入者を左右へ吹き飛ばす` },
+  clock:    { name: $t`止まる大時計`, cd: 28, desc: $t`押すと、すべての侵入者が2.5秒止まる` },
+};
+function addRoomDevices(list) {
+  const R = { 2: [['portrait', 6, 2], ['portrait', 8, 7]], 3: [['vine', 7, 4]], 1: [['shelf', 7, 4, 2], ['shelf', 7, 7, 0]], 4: [['gate', 7, 3]], 5: [['chime', 3, 3]], 6: [['window', 7, 4]], 7: [['clock', 7, 4]] }[mapIdx];
+  if (!R || portraitBoard || !NEWDEV) return;
+  for (const [type, x, y, dir] of R) { const dv = { type, x, y, dir, cd: 0, cdMax: NEWDEV[type].cd }; dv.tiles = devTiles(dv); list.push(dv); }
+}
+function devTiles(dv) {
+  const out = [], { x, y } = dv;
+  if (dv.type === 'portrait') for (const d of [-1, 1]) for (let yy = y + d; isFloor(x, yy); yy += d) out.push([x, yy]);
+  if (dv.type === 'vine' || dv.type === 'gate') for (let yy = y - 2; yy <= y + 2; yy++) for (let xx = x - 2; xx <= x + 2; xx++) if (Math.abs(xx - x) + Math.abs(yy - y) <= 2 && isFloor(xx, yy)) out.push([xx, yy]);
+  if (dv.type === 'shelf') { const yy = y + (dv.dir === 2 ? 1 : -1); for (let xx = x - 1; xx <= x + 1; xx++) if (isFloor(xx, yy)) out.push([xx, yy]); }
+  if (dv.type === 'window') for (let yy = y - 1; yy <= y + 1; yy++) for (let xx = 1; xx < COLS - 1; xx++) if (isFloor(xx, yy)) out.push([xx, yy]);
+  return out;
+}
+function newReach(dv, x, y) { return !!(dv.tiles && dv.tiles.some(([a, b]) => a === x && b === y)); }
+function devHits(dv) { return G.foes.filter(g => !g.dead && !g.fly && g.z <= 6 && dv.tiles.some(([a, b]) => Math.round(g.x) === a && Math.round(g.y) === b)); }
+function fireNewDevice(dv) {
+  const t = dv.type; let hits = [];
+  G.hitTag = 'device';
+  try {
+    if (t === 'portrait') {
+      sfx.flaw(); hits = devHits(dv); for (const [a, b] of dv.tiles) burst(a, b, '#c7bbf2', 3, 50);
+      addText(dv.x, dv.y + (dv.y < ROWS / 2 ? 1 : -1), $t`見ているぞ…`, '#c7bbf2', 16);
+      for (const g of hits) { hitFoe(g, 10); if (!g.dead) { g.stun = Math.max(g.stun, 2 * FOES[g.type].stunMul); g.moving = false; } }
+    } else if (t === 'vine') {
+      sfx.vortex(); hits = devHits(dv); for (const [a, b] of dv.tiles) burst(a, b, '#97ca7a', 4, 60);
+      for (const g of hits) { hitFoe(g, 12); if (!g.dead) { g.stun = Math.max(g.stun, 1.2 * FOES[g.type].stunMul); g.slow = Math.max(g.slow, 4); g.moving = false; } }
+      addText(dv.x, dv.y - 1, $t`蔓が絡みつく！`, '#97ca7a', 18);
+    } else if (t === 'shelf') {
+      sfx.rope(); G.fx.push({ type: 'shelfFall', x: dv.x, y: dv.y, dir: dv.dir, t: 0, dur: .35 });
+      G.hitTag = null;
+      later(.35, () => {
+        G.hitTag = 'device';
+        try {
+          sfx.crash(); G.shake = Math.max(G.shake, 8);
+          for (const [a, b] of dv.tiles) burst(a, b, '#ad786c', 10, 120);
+          const h = devHits(dv);
+          if (h.length) { trapSuccess(); multiHit(h); G.deviceHits = (G.deviceHits || 0) + 1; } else addText(dv.x, dv.y + (dv.dir === 2 ? 1 : -1), $t`外れた`, '#a79dad', 15);
+          for (const g of h) { hitFoe(g, 40); if (!g.dead) g.stun = Math.max(g.stun, 1.5 * FOES[g.type].stunMul); }
+          addText(dv.x, dv.y, $t`本棚が倒れた！`, '#f2b797', 18);
+        } finally { G.hitTag = null; }
+      });
+      return;
+    } else if (t === 'gate') {
+      sfx.cageFall(); hits = devHits(dv);
+      for (const g of hits) { if (g.down > 0) continue; g.cageIn = CAGE_FALL; g.caged = 3.5; g.stun = Math.max(g.stun, 3.5 * (isBoss(g) ? .4 : 1)); g.moving = false; g.lurch = null; }
+      later(CAGE_FALL, () => { sfx.cage(); G.shake = Math.max(G.shake, 5); });
+      addText(dv.x, dv.y + 1, hits.length ? $t`落とし檻！` : $t`誰もいない`, '#e8e5f1', 18);
+    } else if (t === 'chime') {
+      sfx.handbell(); bell(392, .08, .1, 2); G.wardBreak = G.time + 6;
+      const spot = DIRS.map(([a, b]) => [dv.x + a, dv.y + b]).find(([a, b]) => foeWalk(a, b));
+      if (spot) G.lure = { x: spot[0], y: spot[1], t: 4 };
+      for (const g of G.foes) if (!g.dead) { g.flash = .2; if (FOES[g.type].ward) burst(g.x, g.y, '#ebd99e', 10, 120); }
+      banner(NEWDEV.chime.name, $t`6秒のあいだ、結界が消える`);
+    } else if (t === 'window') {
+      sfx.vortex(); hits = devHits(dv);
+      for (const g of hits) { if (g.down > 0) continue; hitFoe(g, 6); if (!g.dead) shove(g, g.x >= dv.x ? 1 : 3, 2); }
+      for (const [a, b] of dv.tiles) if (Math.random() < .35) burst(a, b, '#daeff6', 2, 80);
+      addText(dv.x, dv.y - 1, $t`突風！`, '#daeff6', 18);
+    } else if (t === 'clock') {
+      bell(196, .1, 0, 2.4); bell(262, .06, .2, 2); G.shake = Math.max(G.shake, 4);
+      hits = G.foes.filter(g => !g.dead && !(g.down > 0));
+      for (const g of hits) { g.stun = Math.max(g.stun, isBoss(g) ? 1.2 : 2.5); g.moving = false; burst(g.x, g.y, '#c7bbf2', 4, 50); }
+      banner(NEWDEV.clock.name, $t`時が止まった`); hits = [];
+    }
+    if (hits.length) { trapSuccess(); multiHit(hits); G.deviceHits = (G.deviceHits || 0) + 1; }
+  } finally { G.hitTag = null; }
+}
+// 新しい仕掛けの絵（ドット絵の部屋にも合うように、単純な形で）
+function drawNewDevice(dv, cx, cy, ready) {
+  const a = ready ? 1 : .55, t = dv.type;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(25,21,28,.55)'; ctx.beginPath(); ctx.arc(cx, cy, 21, 0, 7); ctx.fill();
+  if (ready) { ctx.strokeStyle = `rgba(235,217,158,${.5 + .4 * Math.sin(G.time * 4 + dv.x)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 21, 0, 7); ctx.stroke(); }
+  if (ready) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 30); g.addColorStop(0, 'rgba(199,187,242,.35)'); g.addColorStop(1, 'rgba(199,187,242,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 30, cy - 30, 60, 60); ctx.restore(); }
+  ctx.lineWidth = 2;
+  if (t === 'portrait') {
+    ctx.fillStyle = '#c1a25e'; ctx.fillRect(cx - 14, cy - 18, 28, 32); ctx.fillStyle = '#2b2630'; ctx.fillRect(cx - 10, cy - 14, 20, 24);
+    ctx.fillStyle = '#e8e5f1'; ell(cx, cy - 3, 7, 4); ctx.fillStyle = ready ? '#e2524a' : '#6b6375'; ell(cx, cy - 3, 2.6, 2.6);
+  } else if (t === 'vine') {
+    ctx.fillStyle = '#8c5a3a'; ctx.fillRect(cx - 12, cy + 4, 24, 12);
+    ctx.strokeStyle = '#6fae5c'; ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(cx - 8 + i * 8, cy + 4); ctx.quadraticCurveTo(cx - 14 + i * 10, cy - 10, cx - 6 + i * 8, cy - 18 + Math.sin(G.time * 3 + i) * 2); } ctx.stroke();
+    ctx.fillStyle = '#e191a9'; ell(cx, cy - 16, 4, 4);
+  } else if (t === 'shelf') {
+    ctx.fillStyle = '#664c4c'; ctx.fillRect(cx - 16, cy - 18, 32, 34);
+    for (let k = 0; k < 3; k++) { ctx.fillStyle = ['#ad786c', '#a3d3c1', '#b7a7e3'][k]; ctx.fillRect(cx - 13, cy - 15 + k * 11, 26, 8); }
+    ctx.fillStyle = '#ebd99e'; const d = dv.dir === 2 ? 1 : -1; ctx.beginPath(); ctx.moveTo(cx - 6, cy + d * 14); ctx.lineTo(cx + 6, cy + d * 14); ctx.lineTo(cx, cy + d * 22); ctx.closePath(); ctx.fill();
+  } else if (t === 'gate') {
+    ctx.strokeStyle = '#a8a5b4'; ctx.strokeRect(cx - 14, cy - 14, 28, 28);
+    ctx.beginPath(); for (let k = -1; k <= 1; k++) { ctx.moveTo(cx + k * 7, cy - 14); ctx.lineTo(cx + k * 7, cy + 14); ctx.moveTo(cx - 14, cy + k * 7); ctx.lineTo(cx + 14, cy + k * 7); } ctx.stroke();
+  } else if (t === 'chime') {
+    ctx.fillStyle = '#ebd99e'; ctx.beginPath(); ctx.moveTo(cx - 13, cy + 10); ctx.quadraticCurveTo(cx - 12, cy - 16, cx, cy - 16); ctx.quadraticCurveTo(cx + 12, cy - 16, cx + 13, cy + 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c1a25e'; ell(cx, cy + 12, 4, 4);
+  } else if (t === 'window') {
+    ctx.fillStyle = '#2f4057'; ctx.fillRect(cx - 14, cy - 16, 28, 30); ctx.strokeStyle = '#c1a25e'; ctx.strokeRect(cx - 14, cy - 16, 28, 30);
+    ctx.beginPath(); ctx.moveTo(cx, cy - 16); ctx.lineTo(cx, cy + 14); ctx.moveTo(cx - 14, cy - 1); ctx.lineTo(cx + 14, cy - 1); ctx.stroke();
+    ctx.strokeStyle = '#daeff6'; ctx.beginPath(); const w = (G.time * 20) % 10; ctx.moveTo(cx - 22 - w, cy - 6); ctx.lineTo(cx - 30 - w, cy - 6); ctx.moveTo(cx + 22 + w, cy + 4); ctx.lineTo(cx + 30 + w, cy + 4); ctx.stroke();
+  } else if (t === 'clock') {
+    ctx.fillStyle = '#e8e5f1'; ell(cx, cy, 16, 16); ctx.strokeStyle = '#c1a25e'; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#2b2630'; ctx.beginPath(); const r = ready ? G.time : 0; ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(r - 1.57) * 11, cy + Math.sin(r - 1.57) * 11); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(r / 12) * 7, cy + Math.sin(r / 12) * 7); ctx.stroke();
+  }
+  ctx.restore();
+}
+// 本棚が倒れていく絵
+function drawShelfFall(fx) {
+  const p = Math.min(1, fx.t / fx.dur), d = fx.dir === 2 ? 1 : -1, x0 = (fx.x - 1) * T, y0 = (fx.y + (d > 0 ? 1 : 0)) * T, h = T * p;
+  ctx.save(); ctx.globalAlpha = .85;
+  ctx.fillStyle = '#4b3636'; ctx.fillRect(x0 + 4, d > 0 ? y0 : y0 - h, T * 3 - 8, h);
+  ctx.fillStyle = '#ad786c'; for (let k = 0; k < 6; k++) ctx.fillRect(x0 + 10 + k * 22, d > 0 ? y0 + h - 10 : y0 - h + 4, 14, 6);
+  ctx.restore();
+}
+// 部屋に入ったとき、新しい仕掛けを一度だけ紹介する
+function roomDevTip() {
+  if (G.devTip || G.phase !== 0 || G.intro || G.banner > 0 || G.time < 1) return;
+  G.devTip = true;
+  const dv = G.devices.find(d => NEWDEV[d.type]); if (!dv || (runMode === 'training' && lesson)) return;
+  banner(NEWDEV[dv.type].name, NEWDEV[dv.type].desc);
+}
+
+// 裏40: ステージ40をクリアすると開く。侵入者が強く多く、ステージごとに決まりがつく。記録は stageRec.hard
+let hardMode = false;
+var HARD_RULES = [
+  { id: 'traps', name: $t`置ける罠 −2` },
+  { id: 'mana', name: $t`魔力の回復が半分` },
+  { id: 'hp1', name: $t`体力1（捕まったら終わり）` },
+  { id: 'fast', name: $t`侵入者が速い` },
+];
+const hardRec = () => stageRec.hard || (stageRec.hard = { open: 1, rec: {} });
+const hardOpen = () => !!(stageRec.rec && stageRec.rec[40]);
+function curRec() { return hardMode ? hardRec() : stageRec; }
+const stageLabel = n => hardMode && runMode === 'stage' ? $t`裏ステージ${n}` : $t`ステージ${n}`;
+const hardRule = n => HARD_RULES[(n - 1) % HARD_RULES.length];
+function stagesChrome() {
+  if (hardMode && !hardOpen()) hardMode = false;
+  const b = $('#btnHard'); b.hidden = !hardOpen(); b.textContent = hardMode ? $t`表のステージへ` : $t`裏40`;
+  $('#ovStages').classList.toggle('hardmode', hardMode);
+  $('#ovStages h2').textContent = hardMode ? $t`裏ステージ` : $t`ステージ`;
+}
+$('#btnHard').addEventListener('click', () => {
+  hardMode = !hardMode; const R = curRec();
+  chapter = Math.min(STAGE_COUNT / 5 - 1, Math.floor((Math.min(R.open, STAGE_COUNT) - 1) / 5));
+  renderStages(); sfx.door();
+});
+
+// 罠の熟練度: 罠を作動させるほど罠ごとに Lv が上がる（Lv1〜5）。Lv が1つ上がるごとに威力 +4%。Lv5 で強化を2つから選ぶ（いつでも選び直せる）
+// トレーニングと無限の夜では数えない。無限の夜（ランキング）では効かない
+var MASTERY_LV = [0, 12, 35, 70, 120];
+var MASTERY_B = {
+  bear:    [{ name: $t`鋼の歯`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`軽い留め金`, desc: $t`魔力 −6`, cost: 6 }],
+  spring:  [{ name: $t`強いばね`, desc: $t`再装填 ×0.65`, cd: .65 }, { name: $t`安いばね`, desc: $t`魔力 −8`, cost: 8 }],
+  rock:    [{ name: $t`大岩`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`小石まじり`, desc: $t`魔力 −10`, cost: 10 }],
+  fire:    [{ name: $t`業火`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`種火`, desc: $t`再装填 ×0.7`, cd: .7 }],
+  ice:     [{ name: $t`早がわき`, desc: $t`再装填 ×0.6`, cd: .6 }, { name: $t`薄氷`, desc: $t`魔力 −8`, cost: 8 }],
+  warp:    [{ name: $t`早い陣`, desc: $t`再装填 ×0.6`, cd: .6 }, { name: $t`簡単な陣`, desc: $t`魔力 −8`, cost: 8 }],
+  blade:   [{ name: $t`研いだ刃`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`軽い振り子`, desc: $t`再装填 ×0.7`, cd: .7 }],
+  bell:    [{ name: $t`よく鳴る鈴`, desc: $t`再装填 ×0.6`, cd: .6 }, { name: $t`安い鈴`, desc: $t`魔力 −8`, cost: 8 }],
+  caltrop: [{ name: $t`鋭いびし`, desc: $t`威力 ×1.4`, dmg: 1.4 }, { name: $t`ばらまき`, desc: $t`再装填 ×0.6`, cd: .6 }],
+  vortex:  [{ name: $t`早い風`, desc: $t`再装填 ×0.7`, cd: .7 }, { name: $t`安い陣`, desc: $t`魔力 −8`, cost: 8 }],
+  keg:     [{ name: $t`大樽`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`小樽`, desc: $t`魔力 −10`, cost: 10 }],
+  cage:    [{ name: $t`早い檻`, desc: $t`再装填 ×0.7`, cd: .7 }, { name: $t`安い檻`, desc: $t`魔力 −8`, cost: 8 }],
+};
+var mastery = { n: {}, pick: {} };
+try { const v = JSON.parse(localStorage.getItem('trapoflily-mastery') || 'null'); if (v && v.n) mastery = Object.assign({ pick: {} }, v); } catch (e) {}
+function saveMastery() { try { localStorage.setItem('trapoflily-mastery', JSON.stringify(mastery)); } catch (e) {} }
+function masteryLv(type) { const n = (mastery && mastery.n[type]) || 0; let lv = 1; for (let i = 1; i < MASTERY_LV.length; i++) if (n >= MASTERY_LV[i]) lv = i + 1; return lv; }
+function mBranch(type, key) {
+  if (!mastery || runMode === 'endless' || masteryLv(type) < 5) return 0;
+  const p = mastery.pick[type], b = p != null && MASTERY_B[type] && MASTERY_B[type][p];
+  return (b && b[key]) || 0;
+}
+function masteryDmg(src) {
+  if (!src || !mastery || !TRAPS[src] || runMode === 'endless') return 1;
+  return (1 + .04 * (masteryLv(src) - 1)) * (mBranch(src, 'dmg') || 1);
+}
+function masteryAdd(type) {
+  if (!mastery || !TRAPS[type] || runMode === 'training' || runMode === 'endless') return;
+  const before = masteryLv(type);
+  mastery.n[type] = (mastery.n[type] || 0) + 1; saveMastery();
+  const lv = masteryLv(type);
+  if (lv > before) toast($t`${TRAPS[type].name} 熟練度 Lv${lv}`, lv >= 5 ? $t`育成の「罠の熟練度」で強化を選べる` : $t`この罠の威力 +${(lv - 1) * 4}%`);
+}
+let growTab = 'up';
+function renderMastery() {
+  const grid = $('#growGrid'); grid.innerHTML = '';
+  $('#growPt').textContent = growLeft();
+  $('#growLeftNote').textContent = $t`罠は作動させるほど上達する（トレーニングと無限の夜は数えない）`;
+  for (const type of TRAP_ORDER) {
+    const lv = masteryLv(type), n = mastery.n[type] || 0, next = MASTERY_LV[lv], pick = mastery.pick[type];
+    const card = document.createElement('div'); card.className = 'up mcard'; card.id = 'mst-' + type;
+    const bar = next ? Math.min(1, (n - MASTERY_LV[lv - 1]) / (next - MASTERY_LV[lv - 1])) : 1;
+    card.innerHTML = $t`<span class="n">${TRAPS[type].name}　Lv${lv}</span><span class="d">威力 +${(lv - 1) * 4}%${lv >= 5 ? '' : $t`　次まで あと${next - n}回`}</span><span class="mbar"><i style="width:${Math.round(bar * 100)}%"></i></span>`;
+    const row = document.createElement('span'); row.className = 'mpick';
+    MASTERY_B[type].forEach((b, i) => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mopt' + (pick === i && lv >= 5 ? ' on' : '');
+      btn.disabled = lv < 5; btn.innerHTML = `<b>${b.name}</b><small>${b.desc}</small>`;
+      btn.addEventListener('click', () => { if (masteryLv(type) < 5) return; mastery.pick[type] = i; saveMastery(); sfx.kill(); renderMastery(); });
+      row.append(btn);
+    });
+    card.append(row); grid.append(card);
+  }
+  $('#btnGrowReset').disabled = true;
+}
+$('#btnMastery').addEventListener('click', () => {
+  growTab = growTab === 'up' ? 'mastery' : 'up'; sfx.door();
+  $('#btnMastery').textContent = growTab === 'up' ? $t`罠の熟練度` : $t`館の備え`;
+  $('#ovGrow h2').textContent = growTab === 'up' ? $t`育成` : $t`罠の熟練度`;
+  $('#growNote').hidden = growTab !== 'up';
+  renderGrow();
+});
 // ---------- エディット ----------
 const ETOOLS = [['.', $t`床`], ['#', $t`壁`], ['O', $t`奈落`], ['^', $t`トゲ床`], ['c', $t`シャンデリア`], ['S', $t`槍の石像`], ['D', $t`扉`], ['start', $t`開始位置`]];
 let etool = '#';
@@ -4931,7 +6048,7 @@ let setBack = 'ovTitle';
 function openSettings(from) {
   setBack = from;
   for (const k of ['bgm', 'sfx']) { const K = k[0].toUpperCase() + k.slice(1); $('#vol' + K).value = vol[k]; $('#vol' + K + 'V').textContent = vol[k]; }
-  $('#btnLangJa').setAttribute('aria-pressed', LANG === 'ja'); $('#btnLangEn').setAttribute('aria-pressed', LANG === 'en');
+  document.querySelectorAll('#langBtns [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
   $('#textSpeed').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === textSpeed));
   $('#setExitRow').hidden = !(host && host.quit); $('#setFullRow').hidden = !(host && host.toggleFullscreen);
   showOv('ovSettings');
@@ -4951,10 +6068,15 @@ $('#textSpeed').querySelectorAll('button').forEach(b => b.addEventListener('clic
 }));
 // 言語の切り替え: 保存して読み込み直す（文言は起動時に決まるため）
 const setLang = l => { if (l === LANG) return; try { localStorage.setItem('trapoflily-lang', l); } catch (e) {} location.reload(); };
-$('#btnLangJa').addEventListener('click', () => setLang('ja'));
-$('#btnLangEn').addEventListener('click', () => setLang('en'));
-$('#btnLang').textContent = LANG === 'en' ? '日本語' : 'English'; $('#btnLang').lang = LANG === 'en' ? 'ja' : 'en';
-$('#btnLang').addEventListener('click', () => setLang(LANG === 'en' ? 'ja' : 'en'));
+document.querySelectorAll('#langBtns [data-lang], #langMenu [data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+document.querySelectorAll('#langMenu [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+{ // タイトル右上の言語ボタン: 押すと4つの言語の一覧が開く
+  const menu = $('#langMenu'), btn = $('#btnLang');
+  btn.setAttribute('aria-label', 'Language / 言語 / 语言 / 語言');
+  const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) close(); });
+}
 $('#btnSettings').addEventListener('click', () => { audio(); openSettings('ovTitle'); });
 $('#btnPauseSet').addEventListener('click', () => openSettings('ovPause'));
 $('#btnSetBack').addEventListener('click', () => showOv(setBack));
@@ -4985,7 +6107,7 @@ function frame(ts) {
   const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
   if ((G.state === 'play' || G.state === 'edit') !== playingCls) { playingCls = G.state === 'play' || G.state === 'edit'; document.body.classList.toggle('playing', playingCls); requestAnimationFrame(setViewportVars); }
   if (G.state === 'play' && !paused && G.intro) { G.time += dt; updateIntro(dt); }
-  else if (G.state === 'play' && !paused) update(dt);
+  else if (G.state === 'play' && !paused) { let d = dt; if (G.hitStop > 0) { G.hitStop -= dt; d = dt * .2; } update(d); } // 連続の当たりで一瞬ゆっくり
   else if (G.state === 'title') G.time += dt;
   else if (G.state === 'over') { G.time += dt; for (const p of G.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; } }
   // ショップ・タイトル・結果などの画面が重なっている間は、盤面を描く回数を減らす（電池と熱のため）
@@ -4998,3 +6120,4 @@ requestAnimationFrame(frame);
 if (location.hostname === '127.0.0.1') window.__wanakan = { get G() { return G; }, lang: LANG, missing: () => [...missing], api: { face: () => faceShown, playStory, storySkip, openStoryList, storyState: () => story && { ids: story.ids.slice(), si: story.si, li: story.li, wait: story.wait }, storySeen: () => Object.assign({}, storySeen), sfx, doors: () => DOORS.map(d => d.slice()), activateDevice, deviceReach, update, startRun, startWave, beginDefense, placeTrap, trapCd, isFav, triggerAt, gameOver, showTrain: () => openTrain(), view: () => ({ VW, VH, VX, VY }), setMap: i => { setMap(i); }, setRun: (m, n) => { runMode = m; runStage = n; }, mapName: () => MAPS[mapIdx].name, editTool: k => { etool = k; }, editAt: (x, y) => editAt({ x, y }), customRow: y => MAPS[CUSTOM_MAP].rows[y], showAch: () => { renderAch(); showOv('ovAch'); }, bgm: () => [bgmKey, !!bgmVoice, Object.keys(bgmBuf).join('+'), AC && AC.state].join(' '), setPaused: v => { paused = v; }, UPS, upCost, TRAPS, CHARS, CHAR_ORDER, TRAP_ORDER, trapCost, isFloor, canPlace, foeWalk, bfs, DIRS, stat, smartL } };
 })();
 </script>
+
