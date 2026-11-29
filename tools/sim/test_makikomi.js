@@ -57,16 +57,16 @@ const url = process.env.GAME_URL || (which === 'index' ? 'http://127.0.0.1:8766/
     G2.lure = null; G2.foes.length = 0; G2.traps.clear(); G2.later = []; G2.texts = [];
     const mx = x0 + 4; G2.springDir = 1; A.placeTrap(mx, row, 'mirror'); G2.traps.get(mx + ',' + row).cd = 0;
     const m1 = foe('knight', mx, row), m2 = foe('knight', mx + 1, row); m1.stun = 0; m2.stun = 0; m1.lastDir = 3; m2.lastDir = 3; G2.foes.push(m1, m2);
-    const hd = (f) => Math.abs(f.tx - G2.hero.tx) + Math.abs(f.ty - G2.hero.ty);
-    A.triggerAt(mx, row, m1, false); const d0 = hd(m1);
+    const hd = (f) => { const fd = G2.runField || G2.field, c = fd.length / 10; return fd[f.tx + f.ty * c]; }; // 逃げる子までの歩く距離（直線ではなく、通路をたどった距離）
+    A.triggerAt(mx, row, m1, false);
     res.さかさ鏡 = `さかさの残り=${m1.rev}`;
     let bumped = false; for (let i = 0; i < 180 && !bumped; i++) { A.update(1 / 60); if (G2.bumps) bumped = true; }
     res.さかさ鏡 += ` 鉢合わせ=${G2.bumps || 0}（1以上） 文字=${G2.texts.map(t => t.text).filter(t => /鉢合わせ|Head-on|迎面/.test(t)).join(',')}`;
     G2.foes.length = 0; const m3 = foe('knight', mx, row); m3.stun = 0; G2.foes.push(m3); G2.traps.get(mx + ',' + row).cd = 0; A.triggerAt(mx, row, m3, false);
-    const e0 = hd(m3); run(2.5); res.さかさ鏡 += ` 逃げる子との距離 ${e0}→${hd(m3)}（増えれば遠ざかった）`;
+    A.update(1 / 60); const e0 = hd(m3); const hq = { tx: G2.hero.tx, ty: G2.hero.ty, nx: G2.hero.tx, ny: G2.hero.ty, x: G2.hero.tx, y: G2.hero.ty }; for (let i = 0; i < 150; i++) { Object.assign(G2.hero, hq, { moving: false }); A.update(1 / 60); } res.さかさ鏡 += ` 逃げる子との距離 ${e0}→${hd(m3)}（増えれば遠ざかった）`;
     // 鈴が鳴っている間も、さかさまの侵入者は逃げる子から遠ざかる（鈴の場所を逃げる子の向こうに）
     G2.foes.length = 0; const m4 = foe('knight', mx, row); m4.stun = 0; G2.foes.push(m4); G2.traps.get(mx + ',' + row).cd = 0; A.triggerAt(mx, row, m4, false);
-    G2.hero.inv = 99; const f0 = hd(m4); let worst = 0; for (let i = 0; i < 150; i++) { G2.lure = { x: G2.hero.tx, y: G2.hero.ty === 1 ? 8 : 1, t: 3 }; A.update(1 / 60); worst = Math.min(worst, hd(m4) - f0); }
+    G2.hero.inv = 99; A.update(1 / 60); const f0 = hd(m4); let worst = 0; const hp0 = { tx: G2.hero.tx, ty: G2.hero.ty, nx: G2.hero.tx, ny: G2.hero.ty, x: G2.hero.tx, y: G2.hero.ty }; for (let i = 0; i < 150; i++) { Object.assign(G2.hero, hp0, { moving: false }); G2.lure = { x: G2.hero.tx, y: G2.hero.ty === 1 ? 8 : 1, t: 3 }; A.update(1 / 60); worst = Math.min(worst, hd(m4) - f0); }
     res.さかさ鏡 += ` 鈴の間も遠ざかる=${hd(m4) >= f0}（${f0}→${hd(m4)}）`;
     return res;
   });

@@ -6028,7 +6028,7 @@ function foeCrash(f, g, fl) {
 }
 // さかさまの侵入者が、ほかの侵入者と鉢合わせしてぶつかる（どちらもよろけて止まる。連続に数える）
 function foeBump(f, g) {
-  f.bumpT = G.time; g.bumpT = G.time;
+  f.bumpT = G.time; g.bumpT = G.time; (f.bumped ||= []).push(g); // 1回の鏡で同じ相手とは1度だけ
   trapSuccess(); G.bumps = (G.bumps || 0) + 1; G.score += 120 * Math.min(10, Math.max(1, G.combo));
   addText((f.x + g.x) / 2, (f.y + g.y) / 2 - 1.2, $t`鉢合わせ！`, '#d3e5f1', 19); G.shake = Math.max(G.shake, 4); sfx.crash();
   burst((f.x + g.x) / 2, (f.y + g.y) / 2, '#d3e5f1', 12, 120);
@@ -6227,7 +6227,7 @@ function fireTrapBody(tr, ty, x, y, f) {
     addText(bx, by - 1, $t`鈴の音`, '#ebd99e', 16);
   } else if (ty === 'mirror') { // さかさ鏡: ダメージなし。しばらく逃げる子から遠ざかる
     sfx.warp(); trapSuccess(); burst(x, y, '#d3e5f1', 16, 120); G.fx.push({ type: 'warp', x, y, t: 0, dur: .45 });
-    if (!f.dead && !(f.down > 0)) { f.rev = 4 * (mBranch('mirror', 'rev') || 1); f.moving = false; f.stun = Math.max(f.stun, .25); f.bumpT = -9; addText(x, y - 1, $t`さかさま！`, '#d3e5f1', 17); }
+    if (!f.dead && !(f.down > 0)) { f.rev = 4 * (mBranch('mirror', 'rev') || 1); f.bumped = []; f.moving = false; f.stun = Math.max(f.stun, .25); f.bumpT = -9; addText(x, y - 1, $t`さかさま！`, '#d3e5f1', 17); }
   } else if (ty === 'caltrop') { // 弱いが安くてすぐ置ける
     sfx.caltrop(); spr('caltrop', x, y, .45);
     trapSuccess(); hitFoe(f, 12); burst(x, y, '#c8c3b8', 10, 90);
@@ -6482,7 +6482,7 @@ function updateFoe(f, dt) {
   if (f.dizzy > 0) f.dizzy -= dt;
   if (f.rev > 0) f.rev -= dt;
   if (f.rev > 0 && !f.fly && !(f.down > 0) && G.time - (f.bumpT ?? -9) > .8) { // さかさまに歩いて、ほかの侵入者とぶつかる
-    const g = G.foes.find(o => o !== f && !o.dead && !(o.down > 0) && !o.fly && G.time - (o.bumpT ?? -9) > .8 && Math.abs(o.x - f.x) + Math.abs(o.y - f.y) < .8);
+    const g = G.foes.find(o => o !== f && !o.dead && !(o.down > 0) && !o.fly && G.time - (o.bumpT ?? -9) > .8 && !(f.bumped && f.bumped.includes(o)) && Math.abs(o.x - f.x) + Math.abs(o.y - f.y) < .8);
     if (g) { foeBump(f, g); return; }
   }
   if (f.drink > 0) f.drink -= dt;
@@ -6557,7 +6557,7 @@ function updateFoe(f, dt) {
   if (rev && bestD >= 0 && G.time - (f.bumpT ?? -9) > .8) { // 前から来る侵入者と鉢合わせ
     const nx = f.tx + DIRS[bestD][0], ny = f.ty + DIRS[bestD][1];
     const g = G.foes.find(o => o !== f && !o.dead && !(o.down > 0) && !o.fly && ((Math.round(o.x) === nx && Math.round(o.y) === ny) || (o.moving && o.nx === nx && o.ny === ny)));
-    if (g) { foeBump(f, g); return; }
+    if (g && !(f.bumped && f.bumped.includes(g))) { foeBump(f, g); return; }
   }
   if (bestD >= 0) {
     f.nx = f.tx + DIRS[bestD][0]; f.ny = f.ty + DIRS[bestD][1]; f.moving = true; f.prog = 0;
