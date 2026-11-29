@@ -64,6 +64,10 @@ const url = process.env.GAME_URL || (which === 'index' ? 'http://127.0.0.1:8766/
     res.さかさ鏡 += ` 鉢合わせ=${G2.bumps || 0}（1以上） 文字=${G2.texts.map(t => t.text).filter(t => /鉢合わせ|Head-on|迎面/.test(t)).join(',')}`;
     G2.foes.length = 0; const m3 = foe('knight', mx, row); m3.stun = 0; G2.foes.push(m3); G2.traps.get(mx + ',' + row).cd = 0; A.triggerAt(mx, row, m3, false);
     const e0 = hd(m3); run(2.5); res.さかさ鏡 += ` 逃げる子との距離 ${e0}→${hd(m3)}（増えれば遠ざかった）`;
+    // 鈴が鳴っている間も、さかさまの侵入者は逃げる子から遠ざかる（鈴の場所を逃げる子の向こうに）
+    G2.foes.length = 0; const m4 = foe('knight', mx, row); m4.stun = 0; G2.foes.push(m4); G2.traps.get(mx + ',' + row).cd = 0; A.triggerAt(mx, row, m4, false);
+    G2.hero.inv = 99; const f0 = hd(m4); let worst = 0; for (let i = 0; i < 150; i++) { G2.lure = { x: G2.hero.tx, y: G2.hero.ty === 1 ? 8 : 1, t: 3 }; A.update(1 / 60); worst = Math.min(worst, hd(m4) - f0); }
+    res.さかさ鏡 += ` 鈴の間も遠ざかる=${hd(m4) >= f0}（${f0}→${hd(m4)}）`;
     return res;
   });
   // 遊び方の新しいページと練習

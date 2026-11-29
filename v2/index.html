@@ -6553,7 +6553,7 @@ function updateFoe(f, dt) {
     const x = f.tx + DIRS[d][0], y = f.ty + DIRS[d][1];
     if (!foeWalk(x, y)) continue;
     const v = G.field[x + y * COLS];
-    if (rev) { if (v >= 0 && v > rv) { rv = v; bestD = d; } continue; }
+    if (rev) { const w = (G.runField || G.field)[x + y * COLS]; if (w >= 0 && w > rv) { rv = w; bestD = d; } continue; }
     if (v >= 0 && v < bd) { bd = v; bestD = d; }
   }
   if (rev && bestD >= 0 && G.time - (f.bumpT ?? -9) > .8) { // 前から来る侵入者と鉢合わせ
@@ -6577,6 +6577,7 @@ function update(dt) {
   updateItems(dt);
   const h = G.hero;
   G.field = G.lure ? bfs(G.lure.x, G.lure.y, foeWalk) : bfs(Math.round(h.x), Math.round(h.y), foeWalk); // 鈴が鳴っている間は鈴へ向かう
+  G.runField = G.lure && G.foes.some(f => f.rev > 0) ? bfs(Math.round(h.x), Math.round(h.y), foeWalk) : G.field; // さかさ鏡は鈴が鳴っていても逃げる子から遠ざかる
 
   if (G.phase > 0 && G.clearT < 0 && G.spawnQueue.length) {
     G.spawnT -= dt;
