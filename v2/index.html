@@ -6812,7 +6812,7 @@ function chuteSpot(x, y, dir, avoidHero) {
 function igniteKeg(x, y, delay, lv) {
   const tr = G.traps.get(x + ',' + y);
   if (!tr || tr.cd > 0 || !(tr.type === 'keg' || tr.type === 'remote' || (tr.type === 'fusion' && tr.parts.includes('keg')))) return false;
-  tr.cdMax = tr.cd = tr.type === 'fusion' ? Math.max(trapCd(tr.parts[0]), trapCd(tr.parts[1])) * 1.15 : trapCd('keg'); tr.anim = .35;
+  tr.cdMax = tr.cd = tr.type === 'fusion' ? Math.max(trapCd(tr.parts[0]), trapCd(tr.parts[1])) * 1.15 : trapCd(tr.type === 'remote' ? 'remote' : 'keg'); tr.anim = .35;
   if (tr.free) G.traps.delete(x + ',' + y);
   G.chainBlasts = (G.chainBlasts || 0) + 1; G.score += 120 * lv * Math.min(10, Math.max(1, G.combo));
   addText(x, y - 1.2, lv >= 3 ? $t`${lv}連爆！` : $t`誘爆！`, '#f1b670', 18 + Math.min(10, lv * 2));

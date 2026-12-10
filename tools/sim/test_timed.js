@@ -28,7 +28,7 @@ const url = process.env.GAME_URL || (which === 'index' ? 'http://127.0.0.1:8767/
     res.起爆樽 = `踏んだだけの傷=${400 - hp1}（0） 押したあとの傷=${400 - a.hp}・${400 - b2.hp}（45前後） 再装填=${rk.cd > 0}`;
     // 2) 誘爆で起爆樽も爆発
     reset(); put(x0 + 1, row, 'keg'); const rk2 = put(x0 + 2, row, 'remote'); a = foe('knight', x0 + 1, row); G.foes.push(a); A.triggerAt(x0 + 1, row, a, false); run(1.5);
-    res.誘爆 = `起爆樽も爆発=${rk2.cd > 0}`;
+    res.誘爆 = `起爆樽も爆発=${rk2.cd > 0} 再装填=${rk2.cdMax.toFixed(1)}（起爆樽の8.0）`;
     // 3) 砂時計: 3秒後に5マスへ石。後から来た侵入者にも当たる
     reset(); put(x0 + 4, row, 'hourglass'); a = foe('knight', x0 + 4, row); G.foes.push(a); A.triggerAt(x0 + 4, row, a, false);
     run(2); const early = 400 - a.hp; const late = foe('thief', x0 + 5, row); G.foes.push(late); a.stun = 9; run(1.5);
