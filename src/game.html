@@ -1110,7 +1110,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
       </svg>
       <i class="tfog"></i><i class="tfog f2"></i></div>
     <div class="tart" id="titleArt" aria-hidden="true"></div>
-    <span class="tver" translate="no" aria-hidden="true">build 2026.11.30-a</span><div class="tlogo"><span class="tflour" aria-hidden="true">❦</span><h1>トラップオブリリー</h1><span class="latin">Trap of Lily</span></div>
+    <span class="tver" translate="no" aria-hidden="true">build 2026.12.10-a</span><div class="tlogo"><span class="tflour" aria-hidden="true">❦</span><h1>トラップオブリリー</h1><span class="latin">Trap of Lily</span></div>
     <div class="tmenu">
       <button class="btn" id="btnStage" type="button">ステージ<small>部屋を順に守る　全40</small></button>
       <button class="btn" id="btnStart" type="button">チャレンジ<small>10夜を続けて守り、ハイスコアを競う</small></button>
@@ -1534,8 +1534,10 @@ const TRAPS = {
   cage:   { name:$t`捕獲の檻`, cost:25, cd:8, desc:$t`踏んだ侵入者を4秒閉じ込める（ダメージなし）。閉じ込めている間は連続が途切れない。檻の侵入者に、飛ばした侵入者や振り子刃を当てると、檻ごと転がって「大玉突き」になる。檻が開くと前へ1歩転がり出る` },
   keg:    { name:$t`火薬樽`, cost:30, cd:7, desc:$t`踏まれて0.8秒あとに爆発し、周り3x3を2マス吹き飛ばす（踏んだ侵入者は前へ）。踏んだ侵入者は樽につまずいて足が止まる。爆風は周りの火薬樽に誘爆し、倒れた侵入者も吹き飛ばして別の侵入者にぶつける。逃げる子も巻き込まれると体力が減る`, delay:.8 },
   mirror: { name:$t`さかさ鏡`, cost:15, cd:6, desc:$t`ダメージはないが、踏んだ侵入者は4秒のあいだ向きがさかさまになり、逃げる子から遠ざかる。来た道を戻って後ろの罠をもう一度踏み、後ろの侵入者と鉢合わせしてぶつかる` },
+  carpet: { name:$t`運び絨毯`, cost:20, cd:5, desc:$t`踏んだ侵入者を矢印の向きへ運ぶ。壁の手前か、別の罠のあるマスで止まり、その罠を作動させる（絨毯から絨毯へ乗り継げる）。奈落があれば落ちる`, dir:true },
+  chute: { name:$t`落とし戸`, cost:25, cd:7, desc:$t`床が抜けて、侵入者は矢印の先（5マス先まで。壁の向こうでもよい）の出口に上から落ちてくる。着地で目を回し、出口の罠も作動する。出口にいる侵入者にはぶつかる`, dir:true },
 };
-const TRAP_ORDER = ['bear','spring','rock','fire','ice','warp','blade','bell','caltrop','vortex','keg','cage','mirror'];
+const TRAP_ORDER = ['bear','spring','rock','fire','ice','warp','blade','bell','caltrop','vortex','keg','cage','mirror','carpet','chute'];
 const DEFAULT_LOADOUT = ['bear','spring','rock','fire'];
 // 逃げる子。数値は自動ボットで全員の到達夜・得点が近くなるように調整した
 const CHARS = {
@@ -1568,7 +1570,7 @@ const CHAR_ORDER = ['lily','mina','noel','cecil'];
 // 新しい絵柄（Nano Banana の絵を tools/import_v2.py で取り込んだもの）。ビルドで data URI に埋め込む。絵の無い子は今までどおりキャンバスで描く
 const ART = { portrait_lily: '../art/bust/portrait_lily.webp', portrait_mina: '../art/bust/portrait_mina.webp', portrait_noel: '../art/bust/portrait_noel.webp',
   fx_warp: '../art/fx/warp.png', fx_soul: '../art/fx/soul.png',
-  icon_bear: '../art/icons/bear.png', icon_spring: '../art/icons/spring.png', icon_rock: '../art/icons/rock.png', icon_fire: '../art/icons/fire.png', icon_ice: '../art/icons/ice.png', icon_warp: '../art/icons/warp.png', icon_blade: '../art/icons/blade.png', icon_bell: '../art/icons/bell.png', icon_caltrop: '../art/icons/caltrop.png', icon_vortex: '../art/icons/vortex.png', icon_keg: '../art/icons/keg.png', icon_cage: '../art/icons/cage.png', icon_mirror: '../art/icons/mirror.png',
+  icon_bear: '../art/icons/bear.png', icon_spring: '../art/icons/spring.png', icon_rock: '../art/icons/rock.png', icon_fire: '../art/icons/fire.png', icon_ice: '../art/icons/ice.png', icon_warp: '../art/icons/warp.png', icon_blade: '../art/icons/blade.png', icon_bell: '../art/icons/bell.png', icon_caltrop: '../art/icons/caltrop.png', icon_vortex: '../art/icons/vortex.png', icon_keg: '../art/icons/keg.png', icon_cage: '../art/icons/cage.png', icon_mirror: '../art/icons/mirror.png', icon_carpet: '../art/icons/carpet.png', icon_chute: '../art/icons/chute.png',
   fx_bell: '../art/fx/bell.png', fx_caltrop: '../art/fx/caltrop.png', fx_vortex: '../art/fx/vortex.png', fx_slash: '../art/fx/slash.png', fx_spear: '../art/fx/spear.png', fx_spike: '../art/fx/spike.png', fx_pit: '../art/fx/pit.png', fx_chandelier: '../art/fx/chandelier.png', fx_bomb: '../art/fx/bomb.png', fx_hurt: '../art/fx/hurt.png', fx_keys: '../art/fx/keys.png', fx_mana: '../art/fx/mana.png',
   portrait_lily_teary: '../art/bust/portrait_lily_teary.webp', portrait_mina_teary: '../art/bust/portrait_mina_teary.webp', portrait_noel_teary: '../art/bust/portrait_noel_teary.webp', portrait_cecil_teary: '../art/bust/portrait_cecil_teary.webp',
   comic_1: '../art/comic/page01.webp', comic_2: '../art/comic/page02.webp', comic_3: '../art/comic/page03.webp',
@@ -1821,7 +1823,7 @@ try { const v = JSON.parse(localStorage.getItem('trapoflily-endless') || 'null')
 const endlessOpen = () => !!(stageRec.rec && stageRec.rec[40]);
 // ---------- ランキング（無限の夜の得点を Steam のリーダーボードに送る。Steam 版だけ） ----------
 // 名前は Steam の名前。得点のほかに、最大連続・逃げる子・罠ごとの作動回数などを「詳細」として一緒に送り、調整に使う
-const RANK_LAYOUT = 2; // details の並びの版。並びを変えたら上げる（steam/leaderboard.md に並びを書いてある）
+const RANK_LAYOUT = 3; // details の並びの版。並びを変えたら上げる（steam/leaderboard.md に並びを書いてある）
 const rankOn = () => !!(host && host.steam && host.board);
 let rankPending = null, rankBack = 'ovTitle', rankKind = 'global';
 function rankDetails() { // [版, 最大連続, 逃げる子, 撃退, 奈落, 玉突き, 連鎖, ダブルヒット, 秒, 持っていった罠(ビット), 罠ごとの作動回数 × TRAP_ORDER]
@@ -2424,7 +2426,7 @@ function placeTrap(x, y, type) {
   if (def.direct && under && !old && rmCd <= 0) { G.traps.get(key).cd = 0; triggerAt(x, y, under, false); G.directHits = (G.directHits || 0) + 1; } // 足もとに直接置いたら、すぐ刺さる（撤去したばかりの場所は再装填を待つ）
   sfx.place();
   if (!G.placed) G.placed = {};
-  const firstTip = { caltrop: $t`まきびし: 侵入者の足もとに直接置ける。置いた瞬間に刺さる`, vortex: $t`つむじ風の陣: 踏まれると周りの侵入者を吸い寄せる。吸い寄せる先に罠を`, bell: $t`誘いの鈴: 置くとき鳴らしたい方向へフリック。踏まれると矢印の先で鳴り、侵入者がそこへ集まる`, mirror: $t`さかさ鏡: 踏んだ侵入者が4秒さかさまに歩く。後ろの罠や侵入者にぶつけよう`, ice: $t`氷床: 踏んだ侵入者は進んでいた向きへ壁まで滑る`, warp: $t`送り返しの陣: 踏んだ侵入者を入ってきた扉へ戻す`, spring: $t`跳ね床: 置くとき向けたい方向へフリック（ドラッグ）。飛ぶ先に罠か奈落を`, blade: $t`振り子刃: 置くとき斬りたい方向へフリック（ドラッグ）` };
+  const firstTip = { carpet: $t`運び絨毯: 置くとき運びたい方向へフリック。壁の手前か、次の罠の上まで運ぶ`, chute: $t`落とし戸: 置くとき出口の方向へフリック。5マス先（壁の向こうでもよい）の出口に落ちてくる`, caltrop: $t`まきびし: 侵入者の足もとに直接置ける。置いた瞬間に刺さる`, vortex: $t`つむじ風の陣: 踏まれると周りの侵入者を吸い寄せる。吸い寄せる先に罠を`, bell: $t`誘いの鈴: 置くとき鳴らしたい方向へフリック。踏まれると矢印の先で鳴り、侵入者がそこへ集まる`, mirror: $t`さかさ鏡: 踏んだ侵入者が4秒さかさまに歩く。後ろの罠や侵入者にぶつけよう`, ice: $t`氷床: 踏んだ侵入者は進んでいた向きへ壁まで滑る`, warp: $t`送り返しの陣: 踏んだ侵入者を入ってきた扉へ戻す`, spring: $t`跳ね床: 置くとき向けたい方向へフリック（ドラッグ）。飛ぶ先に罠か奈落を`, blade: $t`振り子刃: 置くとき斬りたい方向へフリック（ドラッグ）` };
   if (firstTip[type] && !G.placed[type]) say(firstTip[type], 3.5);
   G.placed[type] = true;
 }
@@ -2785,7 +2787,7 @@ function multiHit(list) {
 }
 // 飛ばされた侵入者が他の侵入者にぶつかる（玉突き）。ぶつけられた方も飛ばされて、その先の罠や奈落につながる
 function foeCrash(f, g, fl) {
-  const dir = DIRS.findIndex(([dx, dy]) => dx === Math.sign(Math.round(fl.tx - fl.fx)) && dy === Math.sign(Math.round(fl.ty - fl.fy)));
+  const dir = fl.dir ?? DIRS.findIndex(([dx, dy]) => dx === Math.sign(Math.round(fl.tx - fl.fx)) && dy === Math.sign(Math.round(fl.ty - fl.fy))); // 落とし戸は戸の向きへ押し出す
   if (dir < 0) return;
   if ((g.crashBy === f || f.crashBy === g) && G.time - (g.crashT ?? -9) < 1.2) return; // 同じ2体が追い越し合って何度もぶつかるのを防ぐ
   f.crashBy = g; g.crashBy = f; f.crashT = g.crashT = G.time;
@@ -2883,6 +2885,30 @@ function bellSpot(x, y, dir) {
   const [dx, dy] = DIRS[dir ?? 1] || DIRS[1]; let cx = x, cy = y;
   for (let i = 0; i < 4 && isFloor(cx + dx, cy + dy); i++) { cx += dx; cy += dy; }
   return [cx, cy];
+}
+// 運び絨毯が運ぶ先: 矢印の向きへ、壁の手前・罠のあるマス・奈落まで（逃げる子のマスには入らない）
+function carpetPath(x, y, dir) {
+  const [dx, dy] = DIRS[dir ?? 1] || DIRS[1], h = G.hero; let cx = x, cy = y, k = 0, fall = false;
+  while (k < COLS + ROWS) {
+    const nx = cx + dx, ny = cy + dy;
+    if (tileAt(nx, ny) === 'O') { cx = nx; cy = ny; k++; fall = true; break; }
+    if (!isFloor(nx, ny)) break;
+    if (h && ((nx === h.tx && ny === h.ty) || (nx === h.nx && ny === h.ny))) break;
+    cx = nx; cy = ny; k++;
+    if (G.traps.has(cx + ',' + cy)) break; // 次の罠の上で止まる（乗り継ぎもここから）
+  }
+  return { x: cx, y: cy, k, fall };
+}
+// 落とし戸の出口: 矢印の向きに5マス先（床でなければ手前の床）。壁や奈落を越えてよい
+function chuteSpot(x, y, dir, avoidHero) {
+  const [dx, dy] = DIRS[dir ?? 1] || DIRS[1], h = G.hero;
+  for (let i = 5; i >= 1; i--) {
+    const cx = x + dx * i, cy = y + dy * i;
+    if (cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS || !isFloor(cx, cy)) continue;
+    if (avoidHero && h && ((cx === h.tx && cy === h.ty) || (cx === h.nx && cy === h.ny))) continue;
+    return [cx, cy];
+  }
+  return [x, y];
 }
 function igniteKeg(x, y, delay, lv) {
   const tr = G.traps.get(x + ',' + y);
@@ -3003,6 +3029,28 @@ function fireTrapBody(tr, ty, x, y, f) {
   } else if (ty === 'mirror') { // さかさ鏡: ダメージなし。しばらく逃げる子から遠ざかる
     sfx.warp(); trapSuccess(); burst(x, y, '#cfe6f5', 16, 120); G.fx.push({ type: 'warp', x, y, t: 0, dur: .45 });
     if (!f.dead && !(f.down > 0)) { f.rev = 4 * (mBranch('mirror', 'rev') || 1); f.bumped = []; f.moving = false; f.stun = Math.max(f.stun, .25); f.bumpT = -9; addText(x, y - 1, $t`さかさま！`, '#cfe6f5', 17); }
+  } else if (ty === 'carpet') { // 運び絨毯: 矢印の向きへ運び、壁の手前か次の罠の上で止める
+    sfx.ice(); trapSuccess(); hitFoe(f, 4); burst(x, y, '#d98a7a', 10, 80);
+    if (f.dead) return; // 倒れた体も運ぶ
+    const d = tr.dir ?? 1, pth = carpetPath(x, y, d);
+    if (!pth.k) return;
+    f.moving = false; f.stun = 0; f.lurch = null; f.lastDir = d;
+    f.fly = { fx: x, fy: y, tx: pth.x, ty: pth.y, t: 0, dur: .14 + .1 * pth.k, slam: false, fall: pth.fall, slide: true, carpet: true, body: f.down > 0 };
+    addText(x, y - 1, $t`運ばれる！`, '#f0b8a8', 15);
+  } else if (ty === 'chute') { // 落とし戸: 床が抜けて、矢印の先の出口に上から落ちてくる
+    sfx.cageFall(); trapSuccess(); hitFoe(f, 10); spr('pit', x, y, .5, 1); burst(x, y, '#8a6a4a', 10, 90);
+    if (f.dead) return;
+    const [ex, ey] = chuteSpot(x, y, tr.dir, true);
+    if ((ex === x && ey === y) || (f.boss && FOES[f.type].noPush)) { if (!(f.down > 0)) f.stun = Math.max(f.stun, .8 * FOES[f.type].stunMul); return; }
+    f.moving = false; f.stun = 0; f.lurch = null;
+    f.x = ex; f.y = ey; // 出口の真上へ。上から落ちてくる
+    f.fly = { fx: ex, fy: ey, tx: ex, ty: ey, t: 0, dur: .45, slam: false, fall: false, drop: true, dir: tr.dir ?? 1, body: f.down > 0 };
+    G.fx.push({ type: 'link', x0: x, y0: y, x: ex, y: ey, t: 0, dur: .5 });
+    later(.47, () => {
+      if (f.dead) return;
+      sfx.crash(); G.shake = Math.max(G.shake, 4); burst(ex, ey, '#b9a58a', 12, 110);
+      if (!(f.down > 0)) { f.stun = Math.max(f.stun, 1 * FOES[f.type].stunMul); f.dizzy = 1; addText(ex, ey - 1, $t`落ちてきた！`, '#d9c7a6', 16); }
+    });
   } else if (ty === 'caltrop') { // 弱いが安くてすぐ置ける
     sfx.caltrop(); spr('caltrop', x, y, .45);
     trapSuccess(); hitFoe(f, 12); burst(x, y, '#c9c3b5', 10, 90);
@@ -3271,10 +3319,10 @@ function updateFoe(f, dt) {
   }
   if (f.fly) {
     const fl = f.fly; fl.t += dt; const p = Math.min(1, fl.t / fl.dur);
-    f.x = lerp(fl.fx, fl.tx, p); f.y = lerp(fl.fy, fl.ty, p); f.z = fl.slide ? 0 : Math.sin(p * Math.PI) * (fl.hop ? 9 : 22);
-    if (Math.random() < .6) G.parts.push({ x: f.x * T + T / 2, y: f.y * T + T / 2 + 10, vx: rnd(-20, 20), vy: rnd(-20, 0), life: .35, t: 0, color: fl.slide ? '#d6f0fa' : '#d8c9a8', size: 2.5 });
+    f.x = lerp(fl.fx, fl.tx, p); f.y = lerp(fl.fy, fl.ty, p); f.z = fl.drop ? (1 - p) * (1 - p) * 60 : fl.slide ? 0 : Math.sin(p * Math.PI) * (fl.hop ? 9 : 22);
+    if (!fl.drop && Math.random() < .6) G.parts.push({ x: f.x * T + T / 2, y: f.y * T + T / 2 + 10, vx: rnd(-20, 20), vy: rnd(-20, 0), life: .35, t: 0, color: fl.carpet ? '#d98a7a' : fl.slide ? '#d6f0fa' : '#d8c9a8', size: 2.5 });
     fl.bumped ||= [];
-    if (!fl.gather) for (const g of G.foes) if (g !== f && !g.dead && !g.fly && !fl.bumped.includes(g) && Math.abs(g.x - f.x) < .55 && Math.abs(g.y - f.y) < .55) { fl.bumped.push(g); foeCrash(f, g, fl); if (f.dead) return; }
+    if (!fl.gather && (!fl.drop || p > .75)) for (const g of G.foes) if (g !== f && !g.dead && !g.fly && !fl.bumped.includes(g) && Math.abs(g.x - f.x) < .55 && Math.abs(g.y - f.y) < .55) { fl.bumped.push(g); foeCrash(f, g, fl); if (f.dead) return; }
     if (p >= 1) {
       f.tx = f.nx = fl.tx; f.ty = f.ny = fl.ty; f.x = f.tx; f.y = f.ty; f.z = 0; f.fly = null; f.prog = 0;
       f.stun = Math.max(f.stun, .35 * FOES[f.type].stunMul);
@@ -3509,6 +3557,21 @@ function drawTrapIcon(c, type, cx, cy, s, dir, t, closed) {
     c.fillStyle = '#f1d98e'; c.beginPath(); c.arc(0, 12, 2.6, 0, 7); c.fill();
     c.fillStyle = '#7d5f22'; c.fillRect(-1.5, -17, 3, 4);
     if (dir != null) { c.rotate(dir * Math.PI / 2); c.fillStyle = '#f1d98e'; c.beginPath(); c.moveTo(0, -24); c.lineTo(6, -17); c.lineTo(-6, -17); c.closePath(); c.fill(); } // 鳴る場所の向き
+  } else if (type === 'carpet') { // 運び絨毯（赤い絨毯。金の山形が進む向きへ流れる）
+    c.rotate((dir ?? 1) * Math.PI / 2);
+    c.fillStyle = '#6a2330'; c.fillRect(-14, -15, 28, 30);
+    c.fillStyle = '#a63a44'; c.fillRect(-11, -12, 22, 24);
+    c.strokeStyle = '#c9a24a'; c.lineWidth = 1.5; c.strokeRect(-11, -12, 22, 24);
+    c.fillStyle = '#d8c79a'; for (let i = -12; i <= 12; i += 4) { c.fillRect(i - .7, -18, 1.4, 3); c.fillRect(i - .7, 15, 1.4, 3); } // ふさ
+    const o = ((t || 0) * 8) % 7; c.strokeStyle = '#ebd99e'; c.lineWidth = 2.4; c.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { const yy = 7 - k * 7 - o; if (yy > -9) { c.beginPath(); c.moveTo(-6, yy + 4); c.lineTo(0, yy - 2); c.lineTo(6, yy + 4); c.stroke(); } }
+  } else if (type === 'chute') { // 落とし戸（木の両開きの戸。矢じるしは出口の向き）
+    c.fillStyle = '#1b141a'; c.fillRect(-15, -15, 30, 30);
+    c.fillStyle = '#6b4a2e'; c.fillRect(-13, -13, 12.5, 26); c.fillRect(.5, -13, 12.5, 26);
+    c.strokeStyle = '#3e2a1a'; c.lineWidth = 1.2; for (const xx of [-9, -5, 4.5, 8.5]) { c.beginPath(); c.moveTo(xx, -12); c.lineTo(xx, 12); c.stroke(); }
+    c.fillStyle = '#8c857e'; for (const yy of [-9, 7]) { c.fillRect(-14, yy, 4, 2.5); c.fillRect(10, yy, 4, 2.5); } // 蝶番
+    c.fillStyle = '#c1a25e'; c.beginPath(); c.arc(-3, 0, 1.6, 0, 7); c.fill(); c.beginPath(); c.arc(3, 0, 1.6, 0, 7); c.fill();
+    if (dir != null) { c.rotate(dir * Math.PI / 2); c.fillStyle = '#e8d6b0'; c.beginPath(); c.moveTo(0, -24); c.lineTo(6, -17); c.lineTo(-6, -17); c.closePath(); c.fill(); }
   } else if (type === 'mirror') { // さかさ鏡（金の枠の手鏡）
     c.fillStyle = '#7d5f22'; c.fillRect(-3, 8, 6, 10); c.fillStyle = '#c9a24a'; c.fillRect(-2, 8, 4, 10);
     c.fillStyle = '#c9a24a'; c.beginPath(); c.ellipse(0, -3, 11, 13, 0, 0, 7); c.fill();
@@ -3570,6 +3633,17 @@ function drawTraps() {
     } else pxShape(cx, cy, 80, (c, x, y, k) => drawTrapIcon(c, tr.type, x, y, pop * k * (tr.free ? .8 : 1), tr.dir, G.time, tr.snap > 0));
     ctx.globalAlpha = 1;
     if (tr.free) { const a = G.time * 3 + tr.x; ctx.fillStyle = `rgba(240,250,255,${.5 + .4 * Math.sin(a * 2)})`; ctx.fillRect(cx + Math.cos(a) * 12 - 1.5, cy + Math.sin(a) * 8 - 1.5, 3, 3); } // きらり
+    if (tr.type === 'chute' || (tr.type === 'fusion' && tr.parts.includes('chute'))) { // 落とし戸の出口
+      const [ex, ey] = chuteSpot(tr.x, tr.y, tr.dir), qx = ex * T + T / 2, qy = ey * T + T / 2;
+      if (ex !== tr.x || ey !== tr.y) {
+        ctx.save(); ctx.globalAlpha = armed ? .75 : .3; ctx.strokeStyle = '#c9b48f'; ctx.lineWidth = 2; ctx.setLineDash([3, 6]);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(qx, qy); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(20,14,18,.5)'; ctx.beginPath(); ctx.ellipse(qx, qy + 5, 12, 5, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(201,180,143,.9)'; ctx.beginPath(); ctx.arc(qx, qy, 12 + 2 * Math.sin(G.time * 3), 0, 7); ctx.stroke();
+        const bob = 2 * Math.sin(G.time * 4); ctx.fillStyle = '#e8d6b0'; ctx.beginPath(); ctx.moveTo(qx, qy + 3 + bob); ctx.lineTo(qx - 6, qy - 5 + bob); ctx.lineTo(qx + 6, qy - 5 + bob); ctx.closePath(); ctx.fill(); // 落ちてくる印
+        ctx.restore();
+      }
+    }
     const hasBell = tr.type === 'bell' || (tr.type === 'fusion' && tr.parts.includes('bell'));
     if (hasBell) { // 鈴が鳴る場所
       const [bx, by] = bellSpot(tr.x, tr.y, tr.dir), qx = bx * T + T / 2, qy = by * T + T / 2;
@@ -3675,6 +3749,13 @@ function drawPreview() {
   } else if (G.selected === 'warp') {
     ctx.strokeStyle = 'rgba(157,136,255,.7)'; ctx.lineWidth = 2;
     for (const [x, y] of DOORS.slice(0, Math.min(DOORS.length, G.wave))) ctx.strokeRect(x * T + 3, y * T + 3, T - 6, T - 6);
+  } else if (G.selected === 'carpet') {
+    const d = flick && flick.dir >= 0 ? flick.dir : G.springDir, pth = carpetPath(hv.x, hv.y, d), [dx, dy] = DIRS[d];
+    ctx.fillStyle = 'rgba(217,138,122,.18)';
+    for (let i = 1; i <= pth.k; i++) ctx.fillRect((hv.x + dx * i) * T + 6, (hv.y + dy * i) * T + 6, T - 12, T - 12);
+  } else if (G.selected === 'chute') {
+    const [ex, ey] = chuteSpot(hv.x, hv.y, flick && flick.dir >= 0 ? flick.dir : G.springDir);
+    if (ex !== hv.x || ey !== hv.y) { ctx.strokeStyle = 'rgba(201,180,143,.85)'; ctx.lineWidth = 2; ctx.strokeRect(ex * T + 4, ey * T + 4, T - 8, T - 8); }
   } else if (G.selected === 'fire') {
     ctx.fillStyle = 'rgba(255,120,60,.14)';
     for (const [dx, dy] of DIRS) if (isFloor(hv.x + dx, hv.y + dy)) ctx.fillRect((hv.x + dx) * T + 4, (hv.y + dy) * T + 4, T - 8, T - 8);
@@ -4457,6 +4538,9 @@ const HELP = [
     draw() { const g = miniGrid(9, 3); for (const [x, y] of [[5, 0], [7, 0], [6, 1]]) miniTile(g, x, y, 'fire'); miniTrap(g, 'bell', 1, 1, 1); miniFoe(g, 0, 1); { const [ax, ay] = g.at(1, 1), [bx, by] = g.at(5, 1); hc.save(); hc.strokeStyle = '#f1d98e'; hc.lineWidth = 3; hc.setLineDash([8, 8]); hc.beginPath(); hc.moveTo(ax + 30, ay); hc.lineTo(bx - 24, by); hc.stroke(); hc.restore(); drawTrapIcon(hc, 'bell', bx, by, 1.1, null, 0, false); } miniTrap(g, 'fire', 6, 0); miniFoe(g, 8, 1); miniArrow(g, [8, 1], [6, 1]); miniLabel(g, 1, 2, $t`踏む所`); miniLabel(g, 5, 2, $t`鳴る所`); } },
   { t: $t`さかさ鏡（ダメージなし）`, d: $t`さかさ鏡を踏んだ侵入者は、4秒のあいだ向きがさかさまになり、逃げる子から遠ざかるように歩く。来た道を戻るので、通り過ぎた罠をもう一度踏む。後ろから来た侵入者と鉢合わせすると、ぶつかって2体ともよろける（「鉢合わせ！」。連続にも数える）。ダメージはないが、安くて再装填も早い。頭の上の ⇔ がさかさまの印。`,
     draw() { const g = miniGrid(9, 3); miniTrap(g, 'mirror', 5, 1); miniFoe(g, 4, 1); miniTrap(g, 'bear', 2, 1); miniFoe(g, 0, 1); miniGirl(g, 8, 1); miniArrow(g, [4, 1], [2.6, 1], '#cfe6f5'); miniArrow(g, [1, 1], [2.6, 1]); miniLabel(g, 5, 0, $t`さかさま！`, '#cfe6f5'); miniLabel(g, 1.5, 0, $t`鉢合わせ！`, '#cfe6f5'); miniLabel(g, 3.5, 2, $t`来た道を戻る`, '#fff4e0'); } },
+  { t: $t`運び絨毯と落とし戸（決まったマスへ運ぶ）`, d: $t`運び絨毯を踏んだ侵入者は、矢印の向きへ運ばれ、壁の手前か、別の罠のあるマスで止まる。止まったマスの罠はそのまま作動する（連鎖）。絨毯を並べれば、次の絨毯に乗り継いで角を曲がれる。落とし戸を踏むと床が抜け、侵入者は矢印の先（5マス先。床でなければ手前の床）の出口に上から落ちてくる。壁や奈落の向こう側にも送れる。着地で目を回し、出口の罠も作動する。出口にいる侵入者にはぶつかる。盤面では、出口に▼の印と点線が出る。`,
+    draw() { const g = miniGrid(9, 3); miniFoe(g, 0, 0); miniTrap(g, 'carpet', 1, 0, 1); miniArrow(g, [1, 0], [5, 0], '#f0b8a8'); miniTrap(g, 'fire', 5, 0); miniLabel(g, 3, 0, $t`運ぶ`, '#f0b8a8'); miniLabel(g, 5, 1, $t`止まって作動`, '#fff4e0');
+      miniFoe(g, 0, 2); miniTrap(g, 'chute', 1, 2, 1); miniTile(g, 3, 2, 'wall'); miniTrap(g, 'bear', 6, 2); miniArrow(g, [1, 2], [6, 2], '#d9c7a6', true); miniLabel(g, 7.6, 2, $t`ここへ落ちる`, '#d9c7a6'); } },
   { t: $t`館の仕掛け`, d: $t`シャンデリア（周り3x3）と槍の石像（上下左右）は、押すと発動する。魔力はいらないが、使うとしばらく待つ。トゲ床は踏んだ侵入者を傷つける。侵入者が近づいたら押そう。大広間や地下牢にあるワイン樽の隣を通った侵入者は、立ち止まって3秒ほど飲み、そのあとしばらく千鳥足で遅くなる。飲んでいる間は動かないので、罠を当てる好機。樽は12秒で満ちる（樽のまわりの赤い輪が残り時間）。`,
     draw() { const g = miniGrid(9, 3);
       for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) miniTile(g, x, y, 'glow');
@@ -6583,6 +6667,8 @@ var MASTERY_B = {
   vortex:  [{ name: $t`早い風`, desc: $t`再装填 ×0.7`, cd: .7 }, { name: $t`安い陣`, desc: $t`魔力 −8`, cost: 8 }],
   keg:     [{ name: $t`大樽`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`小樽`, desc: $t`魔力 −10`, cost: 10 }],
   cage:    [{ name: $t`早い檻`, desc: $t`再装填 ×0.7`, cd: .7 }, { name: $t`安い檻`, desc: $t`魔力 −8`, cost: 8 }],
+  carpet:  [{ name: $t`早い絨毯`, desc: $t`再装填 ×0.6`, cd: .6 }, { name: $t`安い絨毯`, desc: $t`魔力 −8`, cost: 8 }],
+  chute:   [{ name: $t`深い縦穴`, desc: $t`威力 ×1.5`, dmg: 1.5 }, { name: $t`軽い戸`, desc: $t`再装填 ×0.65`, cd: .65 }],
   mirror:  [{ name: $t`深い鏡`, desc: $t`さかさまの時間 ×1.5`, rev: 1.5 }, { name: $t`手鏡`, desc: $t`再装填 ×0.6`, cd: .6 }],
 };
 var mastery = { n: {}, pick: {} };

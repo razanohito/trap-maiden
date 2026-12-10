@@ -11,13 +11,13 @@
 
 | 位置 | 中身 |
 | --- | --- |
-| 0 | 並びの版（今は 1） |
+| 0 | 並びの版（今は 3。2026-12-10 に運び絨毯・落とし戸を足して 3 に上げた） |
 | 1 | 最大連続 |
 | 2 | 逃げる子（0 リリィ / 1 ミーナ / 2 ノエル / 3 セシル） |
 | 3〜7 | 撃退・奈落・玉突き・連鎖・ダブルヒットの回数 |
 | 8 | 遊んだ秒数 |
 | 9 | 持っていった罠（ビット。下の罠の順で 1, 2, 4, …） |
-| 10〜21 | 罠ごとの作動回数: bear, spring, rock, fire, ice, warp, blade, bell, caltrop, vortex, keg, cage |
+| 10〜24 | 罠ごとの作動回数: bear, spring, rock, fire, ice, warp, blade, bell, caltrop, vortex, keg, cage, mirror, carpet, chute |
 
 ## 遊び方の集計（Steam の統計）— 使うなら作る
 
@@ -25,7 +25,7 @@
 
 - 「Stats & Achievements」→「Stats」→「New Stat」で、Type `INT`、Set By `Client`、**Aggregated にチェック**、Default 0 で作ります。
 - `RUNS_LILY` `RUNS_MINA` `RUNS_NOEL` `RUNS_CECIL`（その子で遊んだ回数）
-- `PICKED_<罠>`（その罠を持っていった回数）と `FIRED_<罠>`（その罠が作動した回数）。`<罠>` は BEAR SPRING ROCK FIRE ICE WARP BLADE BELL CALTROP VORTEX KEG CAGE
+- `PICKED_<罠>`（その罠を持っていった回数）と `FIRED_<罠>`（その罠が作動した回数）。`<罠>` は BEAR SPRING ROCK FIRE ICE WARP BLADE BELL CALTROP VORTEX KEG CAGE MIRROR CARPET CHUTE
 - 作ったら「Publish」タブで公開します。
 - 全員の合計は、ブラウザで次を開くと見られます（`<APPID>` を置き換え）：
   `https://api.steampowered.com/ISteamUserStats/GetGlobalStatsForGame/v1/?appid=<APPID>&count=2&name[0]=FIRED_FIRE&name[1]=PICKED_FIRE`
