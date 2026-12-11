@@ -1110,7 +1110,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
       </svg>
       <i class="tfog"></i><i class="tfog f2"></i></div>
     <div class="tart" id="titleArt" aria-hidden="true"></div>
-    <span class="tver" translate="no" aria-hidden="true">build 2026.12.10-a</span><div class="tlogo"><span class="tflour" aria-hidden="true">❦</span><h1>トラップオブリリー</h1><span class="latin">Trap of Lily</span></div>
+    <span class="tver" translate="no" aria-hidden="true">build 2026.12.10-b</span><div class="tlogo"><span class="tflour" aria-hidden="true">❦</span><h1>トラップオブリリー</h1><span class="latin">Trap of Lily</span></div>
     <div class="tmenu">
       <button class="btn" id="btnStage" type="button">ステージ<small>部屋を順に守る　全40</small></button>
       <button class="btn" id="btnStart" type="button">チャレンジ<small>10夜を続けて守り、ハイスコアを競う</small></button>
@@ -1536,8 +1536,13 @@ const TRAPS = {
   mirror: { name:$t`さかさ鏡`, cost:15, cd:6, desc:$t`ダメージはないが、踏んだ侵入者は4秒のあいだ向きがさかさまになり、逃げる子から遠ざかる。来た道を戻って後ろの罠をもう一度踏み、後ろの侵入者と鉢合わせしてぶつかる` },
   carpet: { name:$t`運び絨毯`, cost:20, cd:5, desc:$t`踏んだ侵入者を矢印の向きへ運ぶ。壁の手前か、別の罠のあるマスで止まり、その罠を作動させる（絨毯から絨毯へ乗り継げる）。奈落があれば落ちる`, dir:true },
   chute: { name:$t`落とし戸`, cost:25, cd:7, desc:$t`床が抜けて、侵入者は矢印の先（5マス先まで。壁の向こうでもよい）の出口に上から落ちてくる。着地で目を回し、出口の罠も作動する。出口にいる侵入者にはぶつかる`, dir:true },
+  remote: { name:$t`起爆樽`, cost:30, cd:8, desc:$t`踏まれても爆発しない。好きなときに盤面の樽を押すと、すぐに爆発して周り3x3を吹き飛ばす（火薬樽と同じ爆風。逃げる子も巻き込む）。ほかの爆発で誘爆もする` },
+  hourglass: { name:$t`時限の砂時計`, cost:25, cd:7, desc:$t`踏まれると砂が落ち始め、3秒後にそのマスと上下左右の5マスへ石が落ちる。踏んだ侵入者は砂に足を取られて遅くなる。後から来た侵入者も巻き込める` },
+  pull: { name:$t`引き紐`, cost:15, cd:5, desc:$t`踏まれると、矢印の先（5マス先まで）にある一番近い罠を引っぱって作動させる。罠の上に侵入者がいなくても、落石・火柱・振り子刃・火薬樽・起爆樽・誘いの鈴・砂時計・引き紐は動く`, dir:true },
 };
-const TRAP_ORDER = ['bear','spring','rock','fire','ice','warp','blade','bell','caltrop','vortex','keg','cage','mirror','carpet','chute'];
+const NOFUSE = new Set(['remote', 'hourglass', 'pull']); // 合成できない罠（押す・待つ・引くの仕組みが合成と合わない）
+const PULL_OK = new Set(['rock', 'fire', 'blade', 'keg', 'bell', 'hourglass', 'pull']); // 侵入者がいなくても引き紐で動く罠
+const TRAP_ORDER = ['bear','spring','rock','fire','ice','warp','blade','bell','caltrop','vortex','keg','cage','mirror','carpet','chute','remote','hourglass','pull'];
 const DEFAULT_LOADOUT = ['bear','spring','rock','fire'];
 // 逃げる子。数値は自動ボットで全員の到達夜・得点が近くなるように調整した
 const CHARS = {
@@ -1570,7 +1575,7 @@ const CHAR_ORDER = ['lily','mina','noel','cecil'];
 // 新しい絵柄（Nano Banana の絵を tools/import_v2.py で取り込んだもの）。ビルドで data URI に埋め込む。絵の無い子は今までどおりキャンバスで描く
 const ART = { portrait_lily: '../art/bust/portrait_lily.webp', portrait_mina: '../art/bust/portrait_mina.webp', portrait_noel: '../art/bust/portrait_noel.webp',
   fx_warp: '../art/fx/warp.png', fx_soul: '../art/fx/soul.png',
-  icon_bear: '../art/icons/bear.png', icon_spring: '../art/icons/spring.png', icon_rock: '../art/icons/rock.png', icon_fire: '../art/icons/fire.png', icon_ice: '../art/icons/ice.png', icon_warp: '../art/icons/warp.png', icon_blade: '../art/icons/blade.png', icon_bell: '../art/icons/bell.png', icon_caltrop: '../art/icons/caltrop.png', icon_vortex: '../art/icons/vortex.png', icon_keg: '../art/icons/keg.png', icon_cage: '../art/icons/cage.png', icon_mirror: '../art/icons/mirror.png', icon_carpet: '../art/icons/carpet.png', icon_chute: '../art/icons/chute.png',
+  icon_bear: '../art/icons/bear.png', icon_spring: '../art/icons/spring.png', icon_rock: '../art/icons/rock.png', icon_fire: '../art/icons/fire.png', icon_ice: '../art/icons/ice.png', icon_warp: '../art/icons/warp.png', icon_blade: '../art/icons/blade.png', icon_bell: '../art/icons/bell.png', icon_caltrop: '../art/icons/caltrop.png', icon_vortex: '../art/icons/vortex.png', icon_keg: '../art/icons/keg.png', icon_cage: '../art/icons/cage.png', icon_mirror: '../art/icons/mirror.png', icon_carpet: '../art/icons/carpet.png', icon_chute: '../art/icons/chute.png', icon_remote: '../art/icons/remote.png', icon_hourglass: '../art/icons/hourglass.png', icon_pull: '../art/icons/pull.png',
   fx_bell: '../art/fx/bell.png', fx_caltrop: '../art/fx/caltrop.png', fx_vortex: '../art/fx/vortex.png', fx_slash: '../art/fx/slash.png', fx_spear: '../art/fx/spear.png', fx_spike: '../art/fx/spike.png', fx_pit: '../art/fx/pit.png', fx_chandelier: '../art/fx/chandelier.png', fx_bomb: '../art/fx/bomb.png', fx_hurt: '../art/fx/hurt.png', fx_keys: '../art/fx/keys.png', fx_mana: '../art/fx/mana.png',
   portrait_lily_teary: '../art/bust/portrait_lily_teary.webp', portrait_mina_teary: '../art/bust/portrait_mina_teary.webp', portrait_noel_teary: '../art/bust/portrait_noel_teary.webp', portrait_cecil_teary: '../art/bust/portrait_cecil_teary.webp',
   comic_1: '../art/comic/page01.webp', comic_2: '../art/comic/page02.webp', comic_3: '../art/comic/page03.webp',
@@ -1823,7 +1828,7 @@ try { const v = JSON.parse(localStorage.getItem('trapoflily-endless') || 'null')
 const endlessOpen = () => !!(stageRec.rec && stageRec.rec[40]);
 // ---------- ランキング（無限の夜の得点を Steam のリーダーボードに送る。Steam 版だけ） ----------
 // 名前は Steam の名前。得点のほかに、最大連続・逃げる子・罠ごとの作動回数などを「詳細」として一緒に送り、調整に使う
-const RANK_LAYOUT = 3; // details の並びの版。並びを変えたら上げる（steam/leaderboard.md に並びを書いてある）
+const RANK_LAYOUT = 4; // details の並びの版。並びを変えたら上げる（steam/leaderboard.md に並びを書いてある）
 const rankOn = () => !!(host && host.steam && host.board);
 let rankPending = null, rankBack = 'ovTitle', rankKind = 'global';
 function rankDetails() { // [版, 最大連続, 逃げる子, 撃退, 奈落, 玉突き, 連鎖, ダブルヒット, 秒, 持っていった罠(ビット), 罠ごとの作動回数 × TRAP_ORDER]
@@ -2349,6 +2354,7 @@ cv.addEventListener('pointerdown', e => {
   const p = pointerTile(e); G.hover = p;
   const dv = G.devices.find(d => d.x === p.x && d.y === p.y);
   if (dv) { activateDevice(dv); return; }
+  if (tapRemote(p.x, p.y)) return; // 準備のできた起爆樽を押すと爆発（再装填中なら、ふつうに撤去や置き換え）
   if (TRAPS[G.selected] && TRAPS[G.selected].dir && canPlace(p.x, p.y)) { // 矢印のある罠は、指を離したときに置く（払った向きで）
     flick = { id: e.pointerId, x: p.x, y: p.y, cx: e.clientX, cy: e.clientY, dir: -1 };
     try { cv.setPointerCapture(e.pointerId); } catch (er) {}
@@ -2400,7 +2406,7 @@ function placeTrap(x, y, type) {
     say($t`${old.type === 'fusion' ? old.name : def.name}を撤去した（魔力 +${back}）`); sfx.bad(); return;
   }
   if (old && old.type === 'fusion') { say($t`合成した罠には、もう重ねられない（入っている罠のボタンで撤去）`); sfx.bad(); return; }
-  if (old && G.char === 'cecil') { // 合成（セシルだけ）: 2つの罠が1マスで続けて作動する（少し強くなり、罠の数は1つのまま）
+  if (old && G.char === 'cecil' && !NOFUSE.has(old.type) && !NOFUSE.has(type)) { // 合成（セシルだけ）: 2つの罠が1マスで続けて作動する（少し強くなり、罠の数は1つのまま）
     const cost = trapCost(type);
     if (G.mana < cost) { say($t`魔力が足りない`); sfx.bad(); return; }
     G.mana -= cost;
@@ -2426,7 +2432,7 @@ function placeTrap(x, y, type) {
   if (def.direct && under && !old && rmCd <= 0) { G.traps.get(key).cd = 0; triggerAt(x, y, under, false); G.directHits = (G.directHits || 0) + 1; } // 足もとに直接置いたら、すぐ刺さる（撤去したばかりの場所は再装填を待つ）
   sfx.place();
   if (!G.placed) G.placed = {};
-  const firstTip = { carpet: $t`運び絨毯: 置くとき運びたい方向へフリック。壁の手前か、次の罠の上まで運ぶ`, chute: $t`落とし戸: 置くとき出口の方向へフリック。5マス先（壁の向こうでもよい）の出口に落ちてくる`, caltrop: $t`まきびし: 侵入者の足もとに直接置ける。置いた瞬間に刺さる`, vortex: $t`つむじ風の陣: 踏まれると周りの侵入者を吸い寄せる。吸い寄せる先に罠を`, bell: $t`誘いの鈴: 置くとき鳴らしたい方向へフリック。踏まれると矢印の先で鳴り、侵入者がそこへ集まる`, mirror: $t`さかさ鏡: 踏んだ侵入者が4秒さかさまに歩く。後ろの罠や侵入者にぶつけよう`, ice: $t`氷床: 踏んだ侵入者は進んでいた向きへ壁まで滑る`, warp: $t`送り返しの陣: 踏んだ侵入者を入ってきた扉へ戻す`, spring: $t`跳ね床: 置くとき向けたい方向へフリック（ドラッグ）。飛ぶ先に罠か奈落を`, blade: $t`振り子刃: 置くとき斬りたい方向へフリック（ドラッグ）` };
+  const firstTip = { remote: $t`起爆樽: 踏まれても爆発しない。好きなときに盤面の樽を押して起爆`, hourglass: $t`時限の砂時計: 踏まれて3秒後、そのマスと上下左右に石が落ちる`, pull: $t`引き紐: 置くとき引きたい罠の方向へフリック。踏まれると、その罠が動く`, carpet: $t`運び絨毯: 置くとき運びたい方向へフリック。壁の手前か、次の罠の上まで運ぶ`, chute: $t`落とし戸: 置くとき出口の方向へフリック。5マス先（壁の向こうでもよい）の出口に落ちてくる`, caltrop: $t`まきびし: 侵入者の足もとに直接置ける。置いた瞬間に刺さる`, vortex: $t`つむじ風の陣: 踏まれると周りの侵入者を吸い寄せる。吸い寄せる先に罠を`, bell: $t`誘いの鈴: 置くとき鳴らしたい方向へフリック。踏まれると矢印の先で鳴り、侵入者がそこへ集まる`, mirror: $t`さかさ鏡: 踏んだ侵入者が4秒さかさまに歩く。後ろの罠や侵入者にぶつけよう`, ice: $t`氷床: 踏んだ侵入者は進んでいた向きへ壁まで滑る`, warp: $t`送り返しの陣: 踏んだ侵入者を入ってきた扉へ戻す`, spring: $t`跳ね床: 置くとき向けたい方向へフリック（ドラッグ）。飛ぶ先に罠か奈落を`, blade: $t`振り子刃: 置くとき斬りたい方向へフリック（ドラッグ）` };
   if (firstTip[type] && !G.placed[type]) say(firstTip[type], 3.5);
   G.placed[type] = true;
 }
@@ -2843,6 +2849,7 @@ function later(t, fn) { G.later.push({ t, fn }); }
 function triggerAt(x, y, f, chained) {
   const tr = G.traps.get(x + ',' + y);
   if (!tr || tr.cd > 0 || f.dead) return;
+  if (tr.type === 'remote') return; // 起爆樽は押したときだけ
   if (f.down > 0 && (tr.type === 'fusion' ? tr.parts : [tr.type]).some(t => t === 'cage' || t === 'warp' || t === 'bell' || t === 'mirror')) return; // 倒れた体では動かない罠
   tr.cdMax = tr.cd = tr.type === 'fusion' ? Math.max(trapCd(tr.parts[0]), trapCd(tr.parts[1])) * 1.15 : trapCd(tr.type); tr.anim = .35;
   if (chained) {
@@ -2887,6 +2894,41 @@ function bellSpot(x, y, dir) {
   return [cx, cy];
 }
 // 運び絨毯が運ぶ先: 矢印の向きへ、壁の手前・罠のあるマス・奈落まで（逃げる子のマスには入らない）
+// 盤面を押したとき、そこに準備のできた起爆樽があれば起爆する
+function tapRemote(x, y) {
+  const rt = G.traps.get(x + ',' + y);
+  if (!rt || rt.type !== 'remote' || rt.cd > 0) return false;
+  detonate(rt); return true;
+}
+// 起爆樽を押した: 導火線は短く、すぐ爆発
+function detonate(tr) {
+  tr.cdMax = tr.cd = trapCd('remote'); tr.anim = .35;
+  G.remoteBlasts = (G.remoteBlasts || 0) + 1; addText(tr.x, tr.y - 1.2, $t`起爆！`, '#ff8a6a', 20);
+  G.igniteDelay = .12; try { fireTrap(tr, 'remote', tr.x, tr.y, null); } finally { G.igniteDelay = 0; }
+}
+// 砂時計が石を落とすまでの秒数
+const hourglassT = () => 3 * (mBranch('hourglass', 'fuse') || 1);
+// 引き紐が引く罠: 矢印の向きに5マス先まで（壁で止まる）で、いちばん近い罠
+function pullTarget(x, y, dir) {
+  const [dx, dy] = DIRS[dir ?? 1] || DIRS[1], n = 5 + (mBranch('pull', 'reach') || 0);
+  for (let i = 1; i <= n; i++) {
+    const cx = x + dx * i, cy = y + dy * i;
+    if (!isFloor(cx, cy)) return null;
+    const t = G.traps.get(cx + ',' + cy); if (t && !t.free) return t;
+  }
+  return null;
+}
+// 引き紐で罠を動かす。上に侵入者がいればその侵入者に、いなければ動ける罠だけ空でも動く
+function pullFire(t2) {
+  if (G.traps.get(t2.x + ',' + t2.y) !== t2 || t2.cd > 0) return;
+  const g = G.foes.find(o => !o.dead && !o.fly && Math.round(o.x) === t2.x && Math.round(o.y) === t2.y);
+  if (t2.type === 'remote') { detonate(t2); return; }
+  if (g) { triggerAt(t2.x, t2.y, g, true); return; }
+  if (!PULL_OK.has(t2.type)) { addText(t2.x, t2.y - 1, $t`空振り`, '#a79dad', 14); return; }
+  t2.cdMax = t2.cd = trapCd(t2.type); t2.anim = .35;
+  G.score += 50 * Math.max(1, G.combo); G.chains = (G.chains || 0) + 1; addText(t2.x, t2.y - 1.1, $t`連鎖！`, '#ebd99e', 22);
+  fireTrap(t2, t2.type, t2.x, t2.y, null);
+}
 function carpetPath(x, y, dir) {
   const [dx, dy] = DIRS[dir ?? 1] || DIRS[1], h = G.hero; let cx = x, cy = y, k = 0, fall = false;
   while (k < COLS + ROWS) {
@@ -2912,26 +2954,26 @@ function chuteSpot(x, y, dir, avoidHero) {
 }
 function igniteKeg(x, y, delay, lv) {
   const tr = G.traps.get(x + ',' + y);
-  if (!tr || tr.cd > 0 || !(tr.type === 'keg' || (tr.type === 'fusion' && tr.parts.includes('keg')))) return false;
-  tr.cdMax = tr.cd = tr.type === 'fusion' ? Math.max(trapCd(tr.parts[0]), trapCd(tr.parts[1])) * 1.15 : trapCd('keg'); tr.anim = .35;
+  if (!tr || tr.cd > 0 || !(tr.type === 'keg' || tr.type === 'remote' || (tr.type === 'fusion' && tr.parts.includes('keg')))) return false;
+  tr.cdMax = tr.cd = tr.type === 'fusion' ? Math.max(trapCd(tr.parts[0]), trapCd(tr.parts[1])) * 1.15 : trapCd(tr.type === 'remote' ? 'remote' : 'keg'); tr.anim = .35;
   if (tr.free) G.traps.delete(x + ',' + y);
   G.chainBlasts = (G.chainBlasts || 0) + 1; G.score += 120 * lv * Math.min(10, Math.max(1, G.combo));
   addText(x, y - 1.2, lv >= 3 ? $t`${lv}連爆！` : $t`誘爆！`, '#ffb35a', 18 + Math.min(10, lv * 2));
   const src = G.hitSrc, mul = G.hitMul; G.igniteDelay = delay; G.igniteLv = lv; // 呼んだ側の罠の倍率を残す
-  try { fireTrap(tr, 'keg', x, y, null, tr.type === 'fusion' ? 1.3 : 1); } finally { G.igniteDelay = 0; G.igniteLv = 0; G.hitSrc = src; G.hitMul = mul; }
+  try { fireTrap(tr, tr.type === 'remote' ? 'remote' : 'keg', x, y, null, tr.type === 'fusion' ? 1.3 : 1); } finally { G.igniteDelay = 0; G.igniteLv = 0; G.hitSrc = src; G.hitMul = mul; }
   return true;
 }
 function fireTrapBody(tr, ty, x, y, f) {
   const fav = isFav(ty);
   G.fired ||= {}; G.fired[ty] = (G.fired[ty] || 0) + 1; masteryAdd(ty); // 罠ごとの作動回数（ランキングと一緒に送って、調整に使う）
   if (fav && G.time - (tr.favT ?? -99) > 6) { tr.favT = G.time; favText(x, y); }
-  if (ty === 'keg') { // 火薬樽: 導火線が燃えてから爆発
+  if (ty === 'keg' || ty === 'remote') { // 火薬樽（起爆樽も同じ爆風）: 導火線が燃えてから爆発
     const delay = G.igniteDelay || TRAPS.keg.delay, lv = G.igniteLv || 1; // 誘爆・引火のときは導火線が短い
     sfx.place(); G.fx.push({ type: 'fuse', x, y, t: 0, dur: delay });
     if (f && !f.dead && !(f.down > 0) && !f.fly) { f.stun = Math.max(f.stun, (TRAPS.keg.delay + .15) * FOES[f.type].stunMul); f.moving = false; } // 樽につまずく addText(x, y - 1, $t`ジジ…`, '#ffb35a', 14);
     const mul = G.hitMul;
     later(delay, () => {
-      G.hitSrc = 'keg'; G.hitMul = mul;
+      G.hitSrc = ty; G.hitMul = mul;
       try {
         sfx.bomb(); spr('bomb', x, y, .7, 2.4 + .3 * Math.min(3, lv - 1)); G.shake = Math.max(G.shake, 8 + 2 * Math.min(3, lv - 1)); burst(x, y, '#ffb35a', 22 + 8 * Math.min(3, lv - 1), 180);
         const hits = G.foes.filter(g => !g.dead && g.z <= 6 && Math.max(Math.abs(g.x - x), Math.abs(g.y - y)) <= 1.4);
@@ -2962,7 +3004,7 @@ function fireTrapBody(tr, ty, x, y, f) {
     f.fly = { fx: x, fy: y, tx: cx, ty: cy, t: 0, dur: .16 + .07 * Math.max(1, steps), slam, fall, body: f.down > 0 };
   } else if (ty === 'rock') {
     G.fx.push({ type: 'rock', x, y, t: 0, dur: .3, boom: fav, mul: G.hitMul });
-    f.stun = Math.max(f.stun, .45); // 物音に気づいて見上げる
+    if (f) f.stun = Math.max(f.stun, .45); // 物音に気づいて見上げる（引き紐で動いたときは誰もいない）
   } else if (ty === 'fire') {
     sfx.fire();
     const tiles = [[x, y]];
@@ -3029,6 +3071,21 @@ function fireTrapBody(tr, ty, x, y, f) {
   } else if (ty === 'mirror') { // さかさ鏡: ダメージなし。しばらく逃げる子から遠ざかる
     sfx.warp(); trapSuccess(); burst(x, y, '#cfe6f5', 16, 120); G.fx.push({ type: 'warp', x, y, t: 0, dur: .45 });
     if (!f.dead && !(f.down > 0)) { f.rev = 4 * (mBranch('mirror', 'rev') || 1); f.bumped = []; f.moving = false; f.stun = Math.max(f.stun, .25); f.bumpT = -9; addText(x, y - 1, $t`さかさま！`, '#cfe6f5', 17); }
+  } else if (ty === 'hourglass') { // 時限の砂時計: しばらくして周り5マスに石が落ちる
+    sfx.place(); burst(x, y, '#e6cf96', 12, 70);
+    if (f && !f.dead && !(f.down > 0)) { f.slow = Math.max(f.slow, 3); addText(x, y - 1, $t`サラサラ…`, '#e6cf96', 15); }
+    const wait = hourglassT(), mul = G.hitMul, tiles = [[x, y]];
+    for (const [dx, dy] of DIRS) if (isFloor(x + dx, y + dy)) tiles.push([x + dx, y + dy]);
+    tr.fuseAt = G.time + wait; tr.fuseLen = wait; tr.fuseTiles = tiles;
+    later(Math.max(.05, wait - .3), () => { for (const [a, b] of tiles) G.fx.push({ type: 'rock', x: a, y: b, t: 0, dur: .3, mul, src: 'hourglass' }); });
+  } else if (ty === 'pull') { // 引き紐: 矢印の先の罠を引っぱって動かす
+    sfx.place();
+    if (f && !f.dead && !(f.down > 0)) f.stun = Math.max(f.stun, .3 * FOES[f.type].stunMul); // 紐に足を取られる
+    const t2 = pullTarget(x, y, tr.dir);
+    if (!t2) { addText(x, y - 1, $t`空振り`, '#a79dad', 14); return; }
+    trapSuccess(); addText(x, y - 1, $t`引いた！`, '#d9b98a', 15);
+    G.fx.push({ type: 'link', x0: x, y0: y, x: t2.x, y: t2.y, t: 0, dur: .45 });
+    later(.15, () => pullFire(t2));
   } else if (ty === 'carpet') { // 運び絨毯: 矢印の向きへ運び、壁の手前か次の罠の上で止める
     sfx.ice(); trapSuccess(); hitFoe(f, 4); burst(x, y, '#d98a7a', 10, 80);
     if (f.dead) return; // 倒れた体も運ぶ
@@ -3422,7 +3479,7 @@ function update(dt) {
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) igniteKeg(fx.x + dx, fx.y + dy, .25, 2); // 落ちたシャンデリアの火が火薬樽に移る
     }
     if (fx.type === 'rock' && !fx.done && fx.t >= fx.dur) {
-      G.hitSrc = 'rock'; G.hitMul = fx.mul || 1;
+      G.hitSrc = fx.src || 'rock'; G.hitMul = fx.mul || 1;
       fx.done = true; sfx.rock(); spr('rock', fx.x, fx.y, .6, 1.4); G.shake = Math.max(G.shake, 6); burst(fx.x, fx.y, '#8c8478', 16, 140);
       const hits = G.foes.filter(f => !f.dead && f.z <= 6 && Math.hypot(f.x - fx.x, f.y - fx.y) < .75);
       const near = fx.boom ? G.foes.filter(f => !f.dead && f.z <= 6 && !hits.includes(f) && Math.max(Math.abs(f.x - fx.x), Math.abs(f.y - fx.y)) <= 1.4) : [];
@@ -3557,6 +3614,25 @@ function drawTrapIcon(c, type, cx, cy, s, dir, t, closed) {
     c.fillStyle = '#f1d98e'; c.beginPath(); c.arc(0, 12, 2.6, 0, 7); c.fill();
     c.fillStyle = '#7d5f22'; c.fillRect(-1.5, -17, 3, 4);
     if (dir != null) { c.rotate(dir * Math.PI / 2); c.fillStyle = '#f1d98e'; c.beginPath(); c.moveTo(0, -24); c.lineTo(6, -17); c.lineTo(-6, -17); c.closePath(); c.fill(); } // 鳴る場所の向き
+  } else if (type === 'remote') { // 起爆樽（樽の上に赤い押し棒）
+    c.fillStyle = '#5a3f2a'; c.beginPath(); c.ellipse(0, 4, 12, 13, 0, 0, 7); c.fill();
+    c.strokeStyle = '#2e2016'; c.lineWidth = 2; for (const yy of [-3, 10]) { c.beginPath(); c.moveTo(-12, yy); c.lineTo(12, yy); c.stroke(); }
+    c.fillStyle = '#8c857e'; c.fillRect(-2, -16, 4, 12);
+    c.fillStyle = closed ? '#7a2a22' : '#d0483a'; c.fillRect(-8, -19, 16, 5);
+    c.fillStyle = '#f1b670'; c.fillRect(-7, -18, 4, 2);
+  } else if (type === 'hourglass') { // 時限の砂時計
+    c.fillStyle = '#7d5f22'; c.fillRect(-11, -16, 22, 4); c.fillRect(-11, 12, 22, 4);
+    c.fillStyle = '#c9a24a'; c.fillRect(-10, -15, 20, 2); c.fillRect(-10, 13, 20, 2);
+    c.fillStyle = 'rgba(200,225,235,.55)'; c.beginPath(); c.moveTo(-8, -12); c.lineTo(8, -12); c.lineTo(1.5, 0); c.lineTo(8, 12); c.lineTo(-8, 12); c.lineTo(-1.5, 0); c.closePath(); c.fill();
+    c.fillStyle = '#e6cf96'; c.beginPath(); c.moveTo(-5, -9); c.lineTo(5, -9); c.lineTo(0.8, -1); c.lineTo(-0.8, -1); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-7, 12); c.lineTo(7, 12); c.lineTo(0, 5); c.closePath(); c.fill(); c.fillRect(-.6, -1, 1.2, 6);
+    c.fillStyle = '#7d5f22'; c.fillRect(-11, -14, 2, 28); c.fillRect(9, -14, 2, 28);
+  } else if (type === 'pull') { // 引き紐（床の金具と、矢印の向きへ伸びる紐）
+    c.fillStyle = '#8c857e'; c.beginPath(); c.arc(0, 0, 7, 0, 7); c.fill(); c.fillStyle = '#39332f'; c.beginPath(); c.arc(0, 0, 4, 0, 7); c.fill();
+    c.rotate((dir ?? 1) * Math.PI / 2);
+    c.strokeStyle = '#b8935e'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -4); c.quadraticCurveTo(5, -11, 0, -20); c.stroke();
+    c.strokeStyle = '#7d5f3a'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -4); c.quadraticCurveTo(5, -11, 0, -20); c.stroke();
+    c.fillStyle = '#c9a24a'; c.fillRect(-5, 9, 10, 5); c.fillStyle = '#e8d6b0'; c.beginPath(); c.moveTo(0, -25); c.lineTo(5, -19); c.lineTo(-5, -19); c.closePath(); c.fill();
   } else if (type === 'carpet') { // 運び絨毯（赤い絨毯。金の山形が進む向きへ流れる）
     c.rotate((dir ?? 1) * Math.PI / 2);
     c.fillStyle = '#6a2330'; c.fillRect(-14, -15, 28, 30);
@@ -3633,6 +3709,27 @@ function drawTraps() {
     } else pxShape(cx, cy, 80, (c, x, y, k) => drawTrapIcon(c, tr.type, x, y, pop * k * (tr.free ? .8 : 1), tr.dir, G.time, tr.snap > 0));
     ctx.globalAlpha = 1;
     if (tr.free) { const a = G.time * 3 + tr.x; ctx.fillStyle = `rgba(240,250,255,${.5 + .4 * Math.sin(a * 2)})`; ctx.fillRect(cx + Math.cos(a) * 12 - 1.5, cy + Math.sin(a) * 8 - 1.5, 3, 3); } // きらり
+    if (tr.type === 'remote' && armed) { // 押せる起爆樽。近くに侵入者がいると強く光る
+      const near = G.foes.some(g => !g.dead && Math.max(Math.abs(g.x - tr.x), Math.abs(g.y - tr.y)) <= 1.4);
+      ctx.save(); ctx.strokeStyle = near ? `rgba(255,120,90,${.65 + .35 * Math.sin(G.time * 10)})` : `rgba(255,150,110,${.3 + .15 * Math.sin(G.time * 3)})`; ctx.lineWidth = near ? 3 : 2;
+      ctx.beginPath(); ctx.arc(cx, cy, near ? 20 : 17, 0, 7); ctx.stroke(); ctx.restore();
+    }
+    if (tr.type === 'hourglass' && tr.fuseAt > G.time) { // 石が落ちるまでの残り
+      const left = tr.fuseAt - G.time, k = 1 - left / tr.fuseLen;
+      ctx.save(); ctx.fillStyle = `rgba(230,207,150,${.1 + .2 * k + .1 * Math.sin(G.time * 12)})`;
+      for (const [a, b] of tr.fuseTiles) ctx.fillRect(a * T + 4, b * T + 4, T - 8, T - 8);
+      ctx.font = `900 18px ${FF}, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = '#130b0f'; ctx.fillStyle = '#ffe9b0';
+      ctx.strokeText(Math.ceil(left), cx, cy - 24); ctx.fillText(Math.ceil(left), cx, cy - 24); ctx.restore();
+    }
+    if (tr.type === 'pull') { // 引き紐の先の罠
+      const t2 = pullTarget(tr.x, tr.y, tr.dir);
+      if (t2) {
+        const qx = t2.x * T + T / 2, qy = t2.y * T + T / 2;
+        ctx.save(); ctx.globalAlpha = armed ? .75 : .3; ctx.strokeStyle = '#b8935e'; ctx.lineWidth = 2; ctx.setLineDash([6, 3]);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(qx, qy); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(217,185,138,.85)'; ctx.strokeRect(qx - 16, qy - 16, 32, 32); ctx.restore();
+      }
+    }
     if (tr.type === 'chute' || (tr.type === 'fusion' && tr.parts.includes('chute'))) { // 落とし戸の出口
       const [ex, ey] = chuteSpot(tr.x, tr.y, tr.dir), qx = ex * T + T / 2, qy = ey * T + T / 2;
       if (ex !== tr.x || ey !== tr.y) {
@@ -3749,6 +3846,15 @@ function drawPreview() {
   } else if (G.selected === 'warp') {
     ctx.strokeStyle = 'rgba(157,136,255,.7)'; ctx.lineWidth = 2;
     for (const [x, y] of DOORS.slice(0, Math.min(DOORS.length, G.wave))) ctx.strokeRect(x * T + 3, y * T + 3, T - 6, T - 6);
+  } else if (G.selected === 'hourglass') {
+    ctx.fillStyle = 'rgba(230,207,150,.16)';
+    for (const [dx, dy] of DIRS) if (isFloor(hv.x + dx, hv.y + dy)) ctx.fillRect((hv.x + dx) * T + 4, (hv.y + dy) * T + 4, T - 8, T - 8);
+  } else if (G.selected === 'remote') {
+    ctx.fillStyle = 'rgba(255,150,110,.12)';
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && isFloor(hv.x + dx, hv.y + dy)) ctx.fillRect((hv.x + dx) * T + 4, (hv.y + dy) * T + 4, T - 8, T - 8);
+  } else if (G.selected === 'pull') {
+    const t2 = pullTarget(hv.x, hv.y, flick && flick.dir >= 0 ? flick.dir : G.springDir);
+    if (t2) { ctx.strokeStyle = 'rgba(217,185,138,.9)'; ctx.lineWidth = 2; ctx.strokeRect(t2.x * T + 4, t2.y * T + 4, T - 8, T - 8); }
   } else if (G.selected === 'carpet') {
     const d = flick && flick.dir >= 0 ? flick.dir : G.springDir, pth = carpetPath(hv.x, hv.y, d), [dx, dy] = DIRS[d];
     ctx.fillStyle = 'rgba(217,138,122,.18)';
@@ -4541,6 +4647,10 @@ const HELP = [
   { t: $t`運び絨毯と落とし戸（決まったマスへ運ぶ）`, d: $t`運び絨毯を踏んだ侵入者は、矢印の向きへ運ばれ、壁の手前か、別の罠のあるマスで止まる。止まったマスの罠はそのまま作動する（連鎖）。絨毯を並べれば、次の絨毯に乗り継いで角を曲がれる。落とし戸を踏むと床が抜け、侵入者は矢印の先（5マス先。床でなければ手前の床）の出口に上から落ちてくる。壁や奈落の向こう側にも送れる。着地で目を回し、出口の罠も作動する。出口にいる侵入者にはぶつかる。盤面では、出口に▼の印と点線が出る。`,
     draw() { const g = miniGrid(9, 3); miniFoe(g, 0, 0); miniTrap(g, 'carpet', 1, 0, 1); miniArrow(g, [1, 0], [5, 0], '#f0b8a8'); miniTrap(g, 'fire', 5, 0); miniLabel(g, 3, 0, $t`運ぶ`, '#f0b8a8'); miniLabel(g, 5, 1, $t`止まって作動`, '#fff4e0');
       miniFoe(g, 0, 2); miniTrap(g, 'chute', 1, 2, 1); miniTile(g, 3, 2, 'wall'); miniTrap(g, 'bear', 6, 2); miniArrow(g, [1, 2], [6, 2], '#d9c7a6', true); miniLabel(g, 7.6, 2, $t`ここへ落ちる`, '#d9c7a6'); } },
+  { t: $t`遠くから・時間差で動かす罠`, d: $t`起爆樽は踏まれても爆発しない。好きなときに盤面の樽を押すと、すぐに爆発して周り3x3を吹き飛ばす（火薬樽と同じ。逃げる子も巻き込むので注意）。準備ができると赤い輪が出て、近くに侵入者がいると速く光る。時限の砂時計は、踏まれると数字が出て、3秒後にそのマスと上下左右へ石が落ちる。踏んだ侵入者は遅くなり、後から来た侵入者もまとめて当たる。引き紐は、踏まれると矢印の先（5マス先まで）の一番近い罠を引っぱって動かす。上に侵入者がいれば、その侵入者に罠が当たる。いなくても、落石・火柱・振り子刃・火薬樽・起爆樽・誘いの鈴・砂時計・引き紐は空でも動くので、通り道から離れた所の罠を先に動かせる。この3つはセシルでも合成できない。`,
+    draw() { const g = miniGrid(9, 3); miniTrap(g, 'remote', 1, 0); miniFoe(g, 2, 0); miniLabel(g, 1.5, 1, $t`押して起爆`, '#ff9a7a');
+      for (const [x, y] of [[6, 1], [5, 1], [7, 1], [6, 0], [6, 2]]) miniTile(g, x, y, 'glow'); miniTrap(g, 'hourglass', 6, 1); miniFoe(g, 7, 1); miniLabel(g, 8.2, 0, $t`3秒後`, '#e6cf96');
+      miniTrap(g, 'pull', 0, 2, 1); miniTrap(g, 'fire', 4, 2); miniArrow(g, [0, 2], [4, 2], '#d9b98a', true); miniLabel(g, 2, 2.4, $t`引く`, '#d9b98a'); } },
   { t: $t`館の仕掛け`, d: $t`シャンデリア（周り3x3）と槍の石像（上下左右）は、押すと発動する。魔力はいらないが、使うとしばらく待つ。トゲ床は踏んだ侵入者を傷つける。侵入者が近づいたら押そう。大広間や地下牢にあるワイン樽の隣を通った侵入者は、立ち止まって3秒ほど飲み、そのあとしばらく千鳥足で遅くなる。飲んでいる間は動かないので、罠を当てる好機。樽は12秒で満ちる（樽のまわりの赤い輪が残り時間）。`,
     draw() { const g = miniGrid(9, 3);
       for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) miniTile(g, x, y, 'glow');
@@ -6667,6 +6777,9 @@ var MASTERY_B = {
   vortex:  [{ name: $t`早い風`, desc: $t`再装填 ×0.7`, cd: .7 }, { name: $t`安い陣`, desc: $t`魔力 −8`, cost: 8 }],
   keg:     [{ name: $t`大樽`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`小樽`, desc: $t`魔力 −10`, cost: 10 }],
   cage:    [{ name: $t`早い檻`, desc: $t`再装填 ×0.7`, cd: .7 }, { name: $t`安い檻`, desc: $t`魔力 −8`, cost: 8 }],
+  remote:  [{ name: $t`強い火薬`, desc: $t`威力 ×1.3`, dmg: 1.3 }, { name: $t`短い導火線`, desc: $t`再装填 ×0.7`, cd: .7 }],
+  hourglass: [{ name: $t`早い砂`, desc: $t`石が落ちるまで ×0.6`, fuse: .6 }, { name: $t`重い石`, desc: $t`威力 ×1.3`, dmg: 1.3 }],
+  pull:    [{ name: $t`長い紐`, desc: $t`届く距離 +2マス`, reach: 2 }, { name: $t`安い紐`, desc: $t`魔力 −5`, cost: 5 }],
   carpet:  [{ name: $t`早い絨毯`, desc: $t`再装填 ×0.6`, cd: .6 }, { name: $t`安い絨毯`, desc: $t`魔力 −8`, cost: 8 }],
   chute:   [{ name: $t`深い縦穴`, desc: $t`威力 ×1.5`, dmg: 1.5 }, { name: $t`軽い戸`, desc: $t`再装填 ×0.65`, cd: .65 }],
   mirror:  [{ name: $t`深い鏡`, desc: $t`さかさまの時間 ×1.5`, rev: 1.5 }, { name: $t`手鏡`, desc: $t`再装填 ×0.6`, cd: .6 }],
@@ -6946,7 +7059,7 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-if (location.hostname === '127.0.0.1') window.__wanakan = { get G() { return G; }, lang: LANG, missing: () => [...missing], api: { face: () => faceShown, playStory, storySkip, openStoryList, storyState: () => story && { ids: story.ids.slice(), si: story.si, li: story.li, wait: story.wait }, storySeen: () => Object.assign({}, storySeen), sfx, doors: () => DOORS.map(d => d.slice()), activateDevice, deviceReach, update, startRun, startWave, beginDefense, placeTrap, trapCd, isFav, triggerAt, gameOver, showTrain: () => openTrain(), view: () => ({ VW, VH, VX, VY }), setMap: i => { setMap(i); }, setRun: (m, n) => { runMode = m; runStage = n; }, mapName: () => MAPS[mapIdx].name, editTool: k => { etool = k; }, editAt: (x, y) => editAt({ x, y }), customRow: y => MAPS[CUSTOM_MAP].rows[y], showAch: () => { renderAch(); showOv('ovAch'); }, bgm: () => [bgmKey, !!bgmVoice, Object.keys(bgmBuf).join('+'), AC && AC.state].join(' '), setPaused: v => { paused = v; }, UPS, upCost, TRAPS, CHARS, CHAR_ORDER, TRAP_ORDER, trapCost, isFloor, canPlace, foeWalk, bfs, DIRS, stat, smartL } };
+if (location.hostname === '127.0.0.1') window.__wanakan = { get G() { return G; }, lang: LANG, missing: () => [...missing], api: { tapTile: (x, y) => tapRemote(x, y), face: () => faceShown, playStory, storySkip, openStoryList, storyState: () => story && { ids: story.ids.slice(), si: story.si, li: story.li, wait: story.wait }, storySeen: () => Object.assign({}, storySeen), sfx, doors: () => DOORS.map(d => d.slice()), activateDevice, deviceReach, update, startRun, startWave, beginDefense, placeTrap, trapCd, isFav, triggerAt, gameOver, showTrain: () => openTrain(), view: () => ({ VW, VH, VX, VY }), setMap: i => { setMap(i); }, setRun: (m, n) => { runMode = m; runStage = n; }, mapName: () => MAPS[mapIdx].name, editTool: k => { etool = k; }, editAt: (x, y) => editAt({ x, y }), customRow: y => MAPS[CUSTOM_MAP].rows[y], showAch: () => { renderAch(); showOv('ovAch'); }, bgm: () => [bgmKey, !!bgmVoice, Object.keys(bgmBuf).join('+'), AC && AC.state].join(' '), setPaused: v => { paused = v; }, UPS, upCost, TRAPS, CHARS, CHAR_ORDER, TRAP_ORDER, trapCost, isFloor, canPlace, foeWalk, bfs, DIRS, stat, smartL } };
 })();
 </script>
 
