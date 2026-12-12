@@ -58,7 +58,7 @@ const url = process.env.GAME_URL || (which === 'index' ? 'http://127.0.0.1:8767/
   await p.waitForTimeout(400);
   await p.screenshot({ path: path.join(__dirname, 'out', `timed_board_${lang}.png`) });
   await p.evaluate(() => { window.__wanakan.api.setPaused(true); window.__wanakan.G.state = 'title'; });
-  r.遊び方 = await p.evaluate(() => { document.querySelector('#btnHowto').click(); for (let i = 0; i < 40; i++) { if (/時間差|Delayed|延时|延時/.test(document.getElementById('helpTitle').textContent)) return document.getElementById('helpTitle').textContent; document.getElementById('helpNext').click(); } return '見つからない'; });
+  r.遊び方 = await p.evaluate(() => { document.querySelector('#btnHowto').click(); for (let i = 0; i < 40; i++) { if (/起爆樽|Detonator|引爆桶/.test(document.getElementById('helpTitle').textContent)) return document.getElementById('helpTitle').textContent; document.getElementById('helpNext').click(); } return '見つからない'; });
   await p.screenshot({ path: path.join(__dirname, 'out', `timed_help_${lang}.png`) });
   console.log(JSON.stringify(r, null, 1));
   console.log('pageerror:', errs.length ? errs : 'なし');
