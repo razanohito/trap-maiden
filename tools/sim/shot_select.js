@@ -13,7 +13,7 @@ const path = require('path');
     await p.screenshot({ path: path.join(__dirname, 'out', `select_${name}.png`), fullPage: true });
     await p.screenshot({ path: path.join(__dirname, 'out', `select_${name}_view.png`) });
     await p.click('#btnNext1');
-    await p.click('#pickt-spring'); await p.click('#pickt-blade');
+    await p.click('#pickt-spring'); await p.click('#trapDlgPick'); await p.click('#pickt-blade'); await p.click('#trapDlgPick'); // 罠を押すと小窓が出るので「持っていく」で選ぶ
     await p.screenshot({ path: path.join(__dirname, 'out', `select_${name}_traps.png`), fullPage: true });
     await p.click('#btnNext2');
     await p.screenshot({ path: path.join(__dirname, 'out', `select_${name}_confirm.png`), fullPage: true });
