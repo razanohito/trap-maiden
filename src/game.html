@@ -1115,7 +1115,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
       </svg>
       <i class="tfog"></i><i class="tfog f2"></i></div>
     <div class="tart" id="titleArt" aria-hidden="true"></div>
-    <span class="tver" translate="no" aria-hidden="true">build 2026.12.12-b</span><div class="tlogo"><span class="tflour" aria-hidden="true">❦</span><h1>トラップオブリリー</h1><span class="latin">Trap of Lily</span></div>
+    <span class="tver" translate="no" aria-hidden="true">build 2026.12.12-d</span><div class="tlogo"><span class="tflour" aria-hidden="true">❦</span><h1>トラップオブリリー</h1><span class="latin">Trap of Lily</span></div>
     <div class="tmenu">
       <button class="btn" id="btnStage" type="button">ステージ<small>部屋を順に守る　全40</small></button>
       <button class="btn" id="btnStart" type="button">チャレンジ<small>10夜を続けて守り、ハイスコアを競う</small></button>
@@ -1292,6 +1292,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
     <div class="setrow"><label for="volBgm">音楽の音量</label><input type="range" id="volBgm" min="0" max="10" step="1"><b id="volBgmV"></b></div>
     <div class="setrow"><label for="volSfx">効果音の音量</label><input type="range" id="volSfx" min="0" max="10" step="1"><b id="volSfxV"></b></div>
     <div class="setrow"><span>文字の速さ</span><div class="setbtns" id="textSpeed"><button class="btn sub" type="button" data-v="1">ゆっくり</button><button class="btn sub" type="button" data-v="2">ふつう</button><button class="btn sub" type="button" data-v="3">すぐ</button></div></div>
+    <div class="setrow"><span>決めカットイン</span><div class="setbtns" id="cutinBtns"><button class="btn sub" type="button" data-v="1">出す</button><button class="btn sub" type="button" data-v="0">出さない</button></div></div>
     <div class="setrow"><span>言語</span><div class="setbtns" id="langBtns"><button class="btn sub" id="btnLangJa" type="button" data-lang="ja" lang="ja" translate="no">日本語</button><button class="btn sub" id="btnLangEn" type="button" data-lang="en" lang="en" translate="no">English</button><button class="btn sub" id="btnLangZhs" type="button" data-lang="zh-Hans" lang="zh-Hans" translate="no">简体中文</button><button class="btn sub" id="btnLangZht" type="button" data-lang="zh-Hant" lang="zh-Hant" translate="no">繁體中文</button></div></div>
     <div class="setrow" id="setFullRow" hidden><span>画面</span><div class="setbtns"><button class="btn sub" id="btnSetFull" type="button">全画面の切り替え</button></div></div>
     <div class="setrow" id="setExitRow" hidden><span>ゲーム</span><div class="setbtns"><button class="btn sub" id="btnExit" type="button">ゲームを終了する</button></div></div>
@@ -2356,6 +2357,8 @@ function pointerTile(e) {
   const r = cv.getBoundingClientRect();
   return { x: Math.floor(((e.clientX - r.left) / r.width * VW + VX) / T), y: Math.floor(((e.clientY - r.top) / r.height * VH + VY) / T) };
 }
+cv.addEventListener('pointerdown', e => { if (G.cutin) { cutinSkip(); e.stopImmediatePropagation(); e.preventDefault(); } }, true); // 決めカットインはタップで飛ばす
+document.addEventListener('keydown', e => { if (G.cutin && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) cutinSkip(); }, true);
 cv.addEventListener('pointerdown', e => {
   if (G.state === 'edit') { editAt(pointerTile(e)); return; }
   if (G.state !== 'play' || paused) return;
@@ -2685,6 +2688,7 @@ function renderAch() {
 }
 function trapSuccess() {
   G.combo = (G.time - G.lastHit <= COMBO_WINDOW) ? G.combo + 1 : 1;
+  if (G.combo === 1) { G.chainStart = G.time; G.cutDone = false; } // 新しい連続の始まり
   G.lastHit = G.time; G.bestCombo = Math.max(G.bestCombo, G.combo); G.nightCombo = Math.max(G.nightCombo || 0, G.combo);
   if (G.combo >= 3) { G.mana = Math.min(stat.maxMana(), G.mana + 4); if (G.time - (G.manaFxT ?? -9) > 1.5) { G.manaFxT = G.time; spr('mana', G.hero.x, G.hero.y, .7, 1, -18); } } // 連続で魔力が戻る
   if (G.combo >= 2) { G.shake = Math.min(9, 2 + G.combo); sfx.combo(G.combo); G.comboPop = G.time; }
@@ -2742,7 +2746,7 @@ function wardBlock(f) { // 結界に弾かれた: 足止めなどは効くが、
 function killFoe(f) {
   if (f.dead || f.down > 0) return;
   const mult = comboMult();
-  f.down = DOWN_TIME; f.downT = 0; f.hp = 0; f.moving = false; f.stun = 0; f.lurch = null; G.kills++; // その場に倒れて少し残る（罠に当たる）
+  f.down = DOWN_TIME; f.downT = 0; f.hp = 0; f.moving = false; f.stun = 0; f.lurch = null; G.kills++; (G.killLog = G.killLog || []).push(G.time); if (G.killLog.length > 40) G.killLog.shift(); // その場に倒れて少し残る（罠に当たる）
   if (!f.fly) { f.tx = f.nx = Math.round(f.x); f.ty = f.ny = Math.round(f.y); }
   const def = FOES[f.type], s = Math.round(def.soul * mult);
   G.soul += s; G.score += Math.round(def.score * mult); if (def.boss) bossDown(f);
@@ -2756,6 +2760,61 @@ function killFoe(f) {
 }
 const DOWN_TIME = 3, DOWN_MAX = 5; // 倒れたまま残る秒数（追い打ちで延びるが最大5秒）。倒れた侵入者にも罠を当てて連続を続けられる
 function finishFoe(f) { f.dead = true; f.deadT = 0; f.down = 0; }
+
+// ---------- 決めカットイン（2026-12-12 峻さん: 1回の連続で部屋の侵入者を倒し切ったら、逃げる子のバストアップと一言） ----------
+// 出すのは「同じ連続のうちに3人以上倒して、動ける侵入者がいなくなった」ときと「15 CHAIN に届いた」ときだけ。1秒足らずで、その間ゲームはゆっくりになるだけ（止めない）
+let cutinOn = true; try { cutinOn = localStorage.getItem('trapoflily-cutin') !== '0'; } catch (e) {}
+const CUTIN_DUR = .95, CUTIN_SLOW = .3, CUTIN_BIG = 15, CUTIN_KILLS = 3;
+const CUTIN_LINES = {
+  lily:  { wipe: [$t`全員、お引き取りください`, $t`百合の館に、隙はありません`], big: [$t`この流れ、止めさせません`, $t`館さま、まだ続きます！`] },
+  mina:  { wipe: [$t`みんな、おやすみぃ`, $t`ぜーんぶ燃えちゃったねぇ`], big: [$t`わぁ、とまらないよぉ`, $t`ぽかぽか、いっぱいだねぇ`] },
+  noel:  { wipe: [$t`お掃除、完了でございます`, $t`塵ひとつ残しません`], big: [$t`まだまだ磨き足りません`, $t`この勢いで参ります！`] },
+  cecil: { wipe: [$t`ぜんぶ計算どおり！`, $t`実験、大成功だね！`], big: [$t`連鎖反応、止まらないよ！`, $t`もっと積み上げちゃおう！`] },
+};
+function chainKills() { return (G.killLog || []).filter(t => t >= (G.chainStart ?? 1e9)).length; } // 今の連続のうちに倒した数
+function cutinCheck() {
+  if (!cutinOn || G.cutin || G.guide || G.intro || G.state !== 'play' || G.phase <= 0) return;
+  if (G.combo < 2 || G.time - G.lastHit > COMBO_WINDOW || G.time - (G.cutinT ?? -99) < 3) return;
+  const wipe = G.cutDone !== 'wipe' && chainKills() >= CUTIN_KILLS && !G.foes.some(f => !f.dead && !(f.down > 0));
+  const big = !G.cutDone && G.combo >= CUTIN_BIG;
+  if (!wipe && !big) return;
+  const ch = CH(), art = ch && ch.art; if (!art) return;
+  const key = [`portrait_${art}_${wipe ? 'smug' : 'happy'}`, `portrait_${art}_smug`, `portrait_${art}`].find(k => imgReady(k)); if (!key) return;
+  const L = CUTIN_LINES[art] || CUTIN_LINES.lily;
+  G.cutDone = wipe ? 'wipe' : 'big'; G.cutinT = G.time;
+  G.cutin = { t: 0, key, art, wipe, n: G.combo, line: pick(wipe ? L.wipe : L.big) };
+  try { (sfx.comboUp || sfx.combo)(Math.min(8, G.combo)); } catch (e) {}
+}
+function cutinTick(dt) { if (G.cutin && (G.cutin.t += dt) >= CUTIN_DUR) G.cutin = null; } // 実時間で進める（ゆっくりの影響を受けない）
+function cutinSkip() { const c = G.cutin; if (c) c.t = Math.max(c.t, CUTIN_DUR - .12); } // タップで飛ばす（すっと消える）
+function fitOutlined(text, x, y, size, color, maxW) { // 幅に入らなければ字を小さくする
+  ctx.font = `800 ${size * TS}px ${FF}, "Hiragino Maru Gothic ProN", sans-serif`;
+  const w = ctx.measureText(text).width; outlined(text, x, y, w > maxW ? size * maxW / w : size, color);
+}
+function drawCutin() {
+  const c = G.cutin; if (!c || !imgReady(c.key)) return;
+  const im = IMG[c.key], t = c.t, inP = Math.min(1, t / .16), ease = reduceMotion ? 1 : 1 - Math.pow(1 - inP, 3);
+  const a = Math.min(1, t / .06, (CUTIN_DUR - t) / .16);
+  const cy = VH * .5, bh = Math.min(VH * .4, VW * .3) * (reduceMotion ? 1 : .3 + .7 * ease), sk = bh * .12;
+  ctx.save(); ctx.globalAlpha = Math.max(0, a);
+  ctx.fillStyle = 'rgba(12,8,13,.32)'; ctx.fillRect(0, 0, VW, VH); // 盤面を少し暗く
+  if (t < .1 && !reduceMotion) { ctx.fillStyle = `rgba(255,244,224,${.3 * (1 - t / .1)})`; ctx.fillRect(0, 0, VW, VH); } // 一瞬の光
+  const band = () => { ctx.beginPath(); ctx.moveTo(0, cy - bh / 2 + sk); ctx.lineTo(VW, cy - bh / 2 - sk); ctx.lineTo(VW, cy + bh / 2 - sk); ctx.lineTo(0, cy + bh / 2 + sk); ctx.closePath(); };
+  band(); const gr = ctx.createLinearGradient(0, 0, VW, 0); gr.addColorStop(0, 'rgba(70,32,48,.96)'); gr.addColorStop(.55, 'rgba(37,25,36,.94)'); gr.addColorStop(1, 'rgba(25,21,28,.9)'); ctx.fillStyle = gr; ctx.fill();
+  ctx.save(); band(); ctx.clip();
+  if (!reduceMotion) { ctx.fillStyle = 'rgba(235,217,158,.16)'; for (let i = 0; i < 10; i++) { const yy = cy - bh / 2 - sk + ((i * 37 + 11) % 100) / 100 * (bh + sk * 2), len = VW * (.12 + ((i * 53) % 30) / 100), xx = VW + len - ((i * .31 + t * 2.4) % 1.3) * (VW + len * 2); ctx.fillRect(xx, yy, len, Math.max(1.5, bh * .012)); } } // 流れる線
+  const w = im.naturalWidth, h = im.naturalHeight, ty = (FACE_CROP[c.art] || [.5, .15])[1];
+  const sy = Math.max(0, ty * h - .12 * w), sh = Math.min(h - sy, w * .95), ph = bh * 1.2, pw = ph * w / sh; // バストアップの胸から上
+  const px = VW * .03 - (1 - ease) * pw * .9 + t * 8 * TS, py = cy - bh / 2 - sk * .6;
+  ctx.drawImage(im, 0, sy, w, sh, px, py, pw, ph);
+  ctx.restore();
+  ctx.strokeStyle = '#c1a25e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, cy - bh / 2 + sk); ctx.lineTo(VW, cy - bh / 2 - sk); ctx.moveTo(0, cy + bh / 2 + sk); ctx.lineTo(VW, cy + bh / 2 - sk); ctx.stroke();
+  const left = Math.min(VW * .62, VW * .03 + pw * .92), tx = (left + VW) / 2 + (1 - ease) * VW * .25, maxW = VW - left - 14 * TS, u = bh / (130 * TS);
+  fitOutlined(c.wipe ? $t`一網打尽！` : $t`大連鎖！`, tx, cy - bh * .27, 15 * Math.min(1.3, u), '#f6c5d3', maxW);
+  fitOutlined(LANG === 'en' ? `“${c.line}”` : `「${c.line}」`, tx, cy - bh * .04, 21 * Math.min(1.3, u), '#fdf4e5', maxW);
+  fitOutlined(`${c.n} CHAIN!`, tx, cy + bh * .25, 32 * Math.min(1.3, u), '#ebd99e', maxW);
+  ctx.restore();
+}
 // 絵のエフェクト（8 コマの横長画像）を出す。dy はマスの中心からのずれ（上が負）
 function spr(key, x, y, dur, s = 1, dy = 0, rot = 0) { if (imgReady(`fx_${key}`)) G.fx.push({ type: 'spr', key, x, y, t: 0, dur, s, dy, rot }); }
 function poisonTick(f) { // 毒は1秒ごと（連続には数えない）
@@ -3456,6 +3515,7 @@ function updateFoe(f, dt) {
 }
 function update(dt) {
   G.time += dt;
+  cutinCheck();
   if (G.later.length) { const due = G.later.filter(l => (l.t -= dt) <= 0); G.later = G.later.filter(l => l.t > 0); for (const l of due) l.fn(); }
   G.mana = Math.min(stat.maxMana(), G.mana + stat.regen() * dt);
   if (G.lure) { G.lure.t -= dt; if (G.lure.t <= 0) G.lure = null; }
@@ -4339,17 +4399,17 @@ function drawHudCanvas() {
     if (warn) ctx.globalAlpha = .55 + .45 * Math.abs(Math.sin(G.time * 14)); // もうすぐ途切れる
     ctx.scale(pop, pop); if (since < .22 && !reduceMotion) ctx.rotate(Math.sin(since * 40) * .06);
     outlined(`${G.combo}`, 0, -6 * TS, G.combo >= 10 ? 52 : 44, col);
-    outlined($t`連続`, 0, 24 * TS, 16, '#fff4e0');
+    outlined('CHAIN!', 0, 24 * TS, 16, '#fff4e0');
     ctx.restore(); ctx.globalAlpha = 1;
     outlined($t`得点 +${Math.round((comboMult() - 1) * 100)}%`, cx, 34 + 84 * TS, 13, '#ffc0d3');
     ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(cx - bw / 2, 34 + 96 * TS, bw, 5);
     ctx.fillStyle = G.comboHold ? '#9fd8f0' : warn ? '#ff7a6a' : col; ctx.fillRect(cx - bw / 2, 34 + 96 * TS, bw * left, 5);
     if (G.comboHold) outlined($t`連鎖中`, cx, 34 + 108 * TS, 11, '#9fd8f0'); // 飛んでいる・檻の間は時計が止まる
   }
-  if (G.comboMile && G.time - G.comboMile.t < 1.1) { // 区切りの大きな文字
+  if (G.comboMile && !G.cutin && G.time - G.comboMile.t < 1.1) { // 区切りの大きな文字
     const t = G.time - G.comboMile.t, n = G.comboMile.n, a = Math.min(1, (1.1 - t) / .3), sc = t < .15 ? 1.8 - t / .15 * .8 : 1;
     ctx.save(); ctx.globalAlpha = a; ctx.translate(VW / 2, VH * .32); ctx.scale(sc, sc);
-    outlined($t`${n}連続！`, 0, 0, 40, comboColor(n));
+    outlined(`${n} CHAIN!`, 0, 0, 40, comboColor(n));
     outlined(n >= 20 ? $t`止まらない！` : n >= 10 ? $t`見事な連鎖！` : $t`いい流れ！`, 0, 34, 16, '#fff4e0');
     ctx.restore(); ctx.globalAlpha = 1;
     if (t < .12 && !reduceMotion) { ctx.fillStyle = `rgba(255,240,210,${.18 * (1 - t / .12)})`; ctx.fillRect(0, 0, VW, VH); } // 一瞬の光
@@ -4357,7 +4417,7 @@ function drawHudCanvas() {
   if (G.comboEnd && G.time - G.comboEnd.t < 1.6) { // しめくくり
     const t = G.time - G.comboEnd.t, a = Math.min(1, t / .15, (1.6 - t) / .4), cy = VH * .2 - t * 12; // 盤面の上のほうに出す（端で切れないように真ん中）
     ctx.globalAlpha = a;
-    outlined($t`${G.comboEnd.n}連続 フィニッシュ`, VW / 2, cy, 20, comboColor(G.comboEnd.n));
+    outlined(`${G.comboEnd.n} CHAIN FINISH!`, VW / 2, cy, 20, comboColor(G.comboEnd.n));
     outlined(`+${G.comboEnd.pts}`, VW / 2, cy + 26, 20, '#fff4e0');
     ctx.globalAlpha = 1;
   }
@@ -4402,6 +4462,7 @@ function draw() {
   drawTexts();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawHudCanvas();
+  drawCutin();
 }
 
 // ---------- HTML の HUD ----------
@@ -7209,6 +7270,7 @@ function openSettings(from) {
   for (const k of ['bgm', 'sfx']) { const K = k[0].toUpperCase() + k.slice(1); $('#vol' + K).value = vol[k]; $('#vol' + K + 'V').textContent = vol[k]; }
   document.querySelectorAll('#langBtns [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
   $('#textSpeed').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === textSpeed));
+  $('#cutinBtns').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === cutinOn));
   $('#setExitRow').hidden = !(host && host.quit); $('#setFullRow').hidden = !(host && host.toggleFullscreen);
   showOv('ovSettings');
 }
@@ -7221,6 +7283,10 @@ for (const k of ['bgm', 'sfx']) {
     if (k === 'sfx') { audio(); if (sfxBus) sfxBus.gain.value = vol.sfx / 10; sfx.place(); }
   });
 }
+$('#cutinBtns').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  cutinOn = b.dataset.v === '1'; try { localStorage.setItem('trapoflily-cutin', cutinOn ? '1' : '0'); } catch (e) {}
+  $('#cutinBtns').querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
+}));
 $('#textSpeed').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   textSpeed = +b.dataset.v; try { localStorage.setItem('trapoflily-textspeed', String(textSpeed)); } catch (e) {}
   $('#textSpeed').querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
@@ -7266,7 +7332,7 @@ function frame(ts) {
   const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
   if ((G.state === 'play' || G.state === 'edit') !== playingCls) { playingCls = G.state === 'play' || G.state === 'edit'; document.body.classList.toggle('playing', playingCls); requestAnimationFrame(setViewportVars); }
   if (G.state === 'play' && !paused && G.intro) { G.time += dt; updateIntro(dt); }
-  else if (G.state === 'play' && !paused) { let d = dt; if (G.hitStop > 0) { G.hitStop -= dt; d = dt * .2; } update(d); } // 連続の当たりで一瞬ゆっくり
+  else if (G.state === 'play' && !paused) { let d = dt; if (G.hitStop > 0) { G.hitStop -= dt; d = dt * .2; } cutinTick(dt); if (G.cutin) d = Math.min(d, dt * CUTIN_SLOW); update(d); } // 連続の当たりで一瞬ゆっくり
   else if (G.state === 'title') G.time += dt;
   else if (G.state === 'over') { G.time += dt; for (const p of G.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; } }
   // ショップ・タイトル・結果などの画面が重なっている間は、盤面を描く回数を減らす（電池と熱のため）
