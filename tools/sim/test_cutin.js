@@ -38,12 +38,16 @@ const url = process.env.GAME_URL || (which === 'index' ? 'http://127.0.0.1:8767/
   // タップで飛ばす
   const box = await p.locator('canvas#cv, #cv').first().boundingBox().catch(() => null);
   const skip = await p.evaluate(async () => { const W = window.__wanakan, G = W.G; W.api.setPaused(false); const cv = document.querySelector('#cv') || document.querySelector('canvas'); const r = cv.getBoundingClientRect(); cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1, isPrimary: true })); await new Promise(z => setTimeout(z, 250)); return `タップ後 cutin=${!!G.cutin}（false） 罠が増えていない=${G.traps.size}（3）`; });
+  // Esc で飛ばしても一時停止にならない
+  await p.evaluate(() => { const W = window.__wanakan, G = W.G; W.api.setPaused(false); G.cutin = { t: .2, key: 'portrait_lily', art: 'lily', wipe: true, n: 3, line: 'x' }; });
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  const esc = await p.evaluate(() => `Esc後 cutin=${!!window.__wanakan.G.cutin}（false） 一時停止の画面=${!document.querySelector('#ovPause').hidden}（false）`);
   // 設定で切る
   const off = await p.evaluate(() => { const W = window.__wanakan, A = W.api, G = W.G; document.querySelector('#cutinBtns [data-v="0"]').click(); const v = localStorage.getItem('trapoflily-cutin');
     G.cutin = null; G.cutDone = false; G.cutinT = -99; G.combo = 5; G.lastHit = G.time; G.chainStart = G.time - 1; G.killLog = [G.time, G.time, G.time]; G.foes.forEach(f => f.dead = true); A.update(1 / 60);
     const r = `保存=${v}（0） 切ったら出ない=${!G.cutin}`; document.querySelector('#cutinBtns [data-v="1"]').click(); return r; });
   // 15 CHAIN
   const big = await p.evaluate(() => { const W = window.__wanakan, A = W.api, G = W.G; G.cutin = null; G.cutDone = false; G.cutinT = -99; G.killLog = []; G.combo = 15; G.lastHit = G.time; G.foes = []; A.update(1 / 60); return `15 CHAIN で出る=${!!G.cutin && !G.cutin.wipe}`; });
-  console.log(JSON.stringify(Object.assign(setup, { slow, skip, off, big, errs }), null, 1));
+  console.log(JSON.stringify(Object.assign(setup, { slow, skip, esc, off, big, errs }), null, 1));
   await b.close();
 })();

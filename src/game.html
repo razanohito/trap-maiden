@@ -2358,7 +2358,7 @@ function pointerTile(e) {
   return { x: Math.floor(((e.clientX - r.left) / r.width * VW + VX) / T), y: Math.floor(((e.clientY - r.top) / r.height * VH + VY) / T) };
 }
 cv.addEventListener('pointerdown', e => { if (G.cutin) { cutinSkip(); e.stopImmediatePropagation(); e.preventDefault(); } }, true); // 決めカットインはタップで飛ばす
-document.addEventListener('keydown', e => { if (G.cutin && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) cutinSkip(); }, true);
+document.addEventListener('keydown', e => { if (G.cutin && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) { cutinSkip(); e.stopImmediatePropagation(); e.preventDefault(); } }, true); // 飛ばすキーで一時停止などをさせない
 cv.addEventListener('pointerdown', e => {
   if (G.state === 'edit') { editAt(pointerTile(e)); return; }
   if (G.state !== 'play' || paused) return;
