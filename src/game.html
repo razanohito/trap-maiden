@@ -381,9 +381,10 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .chardetail .ln.fl b{color:#574a62}
 /* 罠選び: タイルは名前と魔力だけ。説明は下の詳細欄にひとつ */
 .trapwrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}
+.trapwrap{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;overflow-y:auto;padding-top:8px}#trapInfo{display:none!important} /* 詳しい説明は、罠を押したときの小窓だけに */
 @media (orientation:portrait){.trapwrap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}}
 .trapgrid{min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-content:start}
-@media (orientation:landscape){.trapgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (orientation:landscape){.trapgrid{grid-template-columns:repeat(9,minmax(0,1fr))}}
 .pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:6px 3px;cursor:pointer;border-radius:6px;color:var(--parch);
   background:linear-gradient(180deg,var(--iron-hi),var(--iron));border:1px solid rgba(201,162,74,.4)}
 .pick .row{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;width:100%}
@@ -401,9 +402,11 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .trapinfo .hd{display:flex;align-items:center;gap:8px}
 .trapinfo canvas{width:40px;height:40px}
 .trapinfo{overflow-y:auto}.trapinfo p{flex:0 0 auto}
-.trapdlg .dlgcard{width:min(460px,100%);flex-direction:column}.trapdlg .trapinfo{flex:1 1 auto;border:0;box-shadow:none;background:none;padding:2px 2px 0;overflow:auto}
+.trapdlg{position:fixed;z-index:30;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}.trapdlg .dlgcard{width:min(460px,100%);flex-direction:column;max-height:100%;padding:10px 12px}
+.tdl{margin:0;padding:0 0 0 1.1em;font-size:14px;line-height:1.5}.tdl li{margin:0 0 2px}.tdl li::marker{color:var(--gold-dk)}
+#trapDlg .trapinfo canvas.pv{width:100%;height:auto;max-height:min(34vh,220px);object-fit:contain;image-rendering:pixelated}.trapdlg .trapinfo{flex:1 1 auto;border:0;box-shadow:none;background:none;padding:2px 2px 0;overflow:auto}
 .trapdlg .trapinfo canvas.pv{flex:none;max-height:none;min-height:0}.trapdlg .trapinfo p{font-size:14px}.dlgnote{margin:0;min-height:0;font-size:12.5px;color:#7e2a39;font-weight:700}.dlgnote:empty{display:none}
-@media (orientation:landscape) and (max-height:560px){.trapdlg .dlgcard{width:min(820px,100%)}.trapdlg .trapinfo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;gap:4px 14px;align-content:center}.trapdlg .trapinfo > *{grid-column:2}.trapdlg .trapinfo canvas.pv{grid-column:1;grid-row:1/span 9;align-self:center}.trapdlg .trapinfo p{font-size:13px;line-height:1.5}}
+@media (orientation:landscape) and (max-height:560px){#trapDlg .trapinfo canvas.pv{max-height:calc(100vh - 110px)}.tdl{font-size:12.5px;line-height:1.4}.trapdlg .trapinfo .hd canvas{width:32px;height:32px}.trapdlg .dlgcard{padding:8px 10px}.trapdlg{padding:4px 8px}.trapdlg .dlgacts .btn{min-height:38px;padding:4px 10px}.trapdlg .dlgcard{width:min(820px,100%)}.trapdlg .trapinfo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;gap:4px 14px;align-content:center}.trapdlg .trapinfo > *{grid-column:2}.trapdlg .trapinfo canvas.pv{grid-column:1;grid-row:1/span 9;align-self:center}.trapdlg .trapinfo p{font-size:13px;line-height:1.5}}
 .trapinfo canvas.pv{display:block;flex:1 1 0;width:100%;height:auto;min-height:56px;max-height:150px;object-fit:contain}
 .trapinfo b{font:800 18px var(--f-display);color:var(--berry)}
 .trapinfo .t{font-size:12px;color:var(--ink-soft)}
@@ -1115,7 +1118,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
       </svg>
       <i class="tfog"></i><i class="tfog f2"></i></div>
     <div class="tart" id="titleArt" aria-hidden="true"></div>
-    <span class="tver" translate="no" aria-hidden="true">build 2026.12.12-b</span><div class="tlogo"><span class="tflour" aria-hidden="true">❦</span><h1>トラップオブリリー</h1><span class="latin">Trap of Lily</span></div>
+    <span class="tver" translate="no" aria-hidden="true">build 2026.12.12-c</span><div class="tlogo"><span class="tflour" aria-hidden="true">❦</span><h1>トラップオブリリー</h1><span class="latin">Trap of Lily</span></div>
     <div class="tmenu">
       <button class="btn" id="btnStage" type="button">ステージ<small>部屋を順に守る　全40</small></button>
       <button class="btn" id="btnStart" type="button">チャレンジ<small>10夜を続けて守り、ハイスコアを競う</small></button>
@@ -1665,7 +1668,7 @@ const WARD_FIRST = 8; // 結界騎士が出はじめるステージ（チャレ�
 const LAST_NIGHT = 10; // 全10夜で約15分
 
 const $ = s => document.querySelector(s);
-const cv = $('#cv'), ctx = cv.getContext('2d');
+const cv = $('#cv'); let ctx = cv.getContext('2d'); // 罠の動きのプレビューを描くあいだだけ、小さなキャンバスに差しかえる（pvGame）
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let dpr = 1;
 let TS = 1; // キャンバス内の文字の倍率（狭い画面で読めるように）
@@ -4560,9 +4563,24 @@ function miniGrid(cols, rows) { // 図の床。1マス 80px（キャンバスは
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     hc.fillStyle = (x + y) % 2 ? '#5e56a6' : '#564e9c'; hc.fillRect(ox + x * s, oy + y * s, s - 2, s - 2);
   }
-  return { s, at: (x, y) => [ox + x * s + s / 2, oy + y * s + s / 2] };
+  if (pvBox) pvFloor(cols, rows, s, ox, oy);
+  return { s, ox, oy, at: (x, y) => [ox + x * s + s / 2, oy + y * s + s / 2] };
 }
-function miniTrap(g, type, x, y, dir = 1) { const [cx, cy] = g.at(x, y); drawTrapIcon(hc, type, cx, cy, 1.6, dir, 0, false); }
+function pvSheet() { const k = `px_room_${roomKey()}`; return imgReady(k) ? IMG[k] : null; } // 今の部屋のドット絵（床・壁・奈落・扉）
+function pvFloor(cols, rows, s, ox, oy) {
+  const sh = pvSheet(); if (!sh) return; hc.imageSmoothingEnabled = false;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const k = ((x + y) % 2 ? 'floorB' : 'floorA') + ['', '', '2', '3'][(x * 7 + y * 13) % 4];
+    hc.drawImage(sh, (TILE_IDX[k] ?? TILE_IDX.floorA) * 24, 8, 24, 24, ox + x * s, oy + y * s, s, s);
+  }
+}
+function pvGame(g, fn) { // 盤面の座標（1マス T）で、ゲームと同じ描き方の関数を、プレビューのマスに合わせて呼ぶ
+  const keep = ctx; ctx = hc; ctx.save(); ctx.translate(g.ox, g.oy); ctx.scale(g.s / T, g.s / T);
+  try { fn(); } finally { ctx.restore(); ctx = keep; }
+}
+const pvMem = new WeakMap(); let pvSlot = 0; // 侵入者ごとの前の位置（歩く向きとコマを決める）
+function miniTrap(g, type, x, y, dir = 1) {
+  if (pvBox) { pvGame(g, () => pxShape(x * T + T / 2, y * T + T / 2, 80, (c, xx, yy, k) => drawTrapIcon(c, type, xx, yy, k, dir, G.time, false))); return; } const [cx, cy] = g.at(x, y); drawTrapIcon(hc, type, cx, cy, 1.6, dir, 0, false); }
 function miniFoe(g, x, y) {
   const [cx, cy] = g.at(x, y);
   hc.fillStyle = '#8d97ab'; hc.fillRect(cx - 14, cy - 2, 28, 22);
@@ -4570,7 +4588,9 @@ function miniFoe(g, x, y) {
   hc.fillStyle = '#111'; hc.fillRect(cx - 3, cy - 16, 15, 4);
   hc.fillStyle = '#c8463d'; hc.beginPath(); hc.ellipse(cx - 4, cy - 30, 10, 4, -.4, 0, 7); hc.fill();
 }
-function miniGirl(g, x, y, id = 'lily') { const [cx, cy] = g.at(x, y); drawCharIcon(hc, CHARS[id].look, cx, cy - 4, 1.9); }
+function miniGirl(g, x, y, id = 'lily') {
+  const pk = pvBox && CHARS[id] && CHARS[id].art, pkk = pk && `px_${pk}`;
+  if (pkk && imgReady(pkk)) { pvGame(g, () => { const gg = pxGeo(pkk), px = x * T + T / 2, footY = Math.round(y * T + T / 2 + 18); ctx.fillStyle = 'rgba(0,0,0,.35)'; ell(px, footY, 12, 4); drawPx(pkk, PIX_ROW[3], 4, Math.round(px - gg.D / 2), footY - gg.foot, false); }); return; } const [cx, cy] = g.at(x, y); drawCharIcon(hc, CHARS[id].look, cx, cy - 4, 1.9); }
 function miniArrow(g, a, b, color = '#f1d98e', dash = false) {
   const [x0, y0] = g.at(...a), [x1, y1] = g.at(...b), ang = Math.atan2(y1 - y0, x1 - x0);
   hc.strokeStyle = color; hc.fillStyle = color; hc.lineWidth = 5; hc.setLineDash(dash ? [12, 8] : []);
@@ -4620,6 +4640,7 @@ function drawLinkTable() {
 }
 const LINK_NOTE = [$t`抜けた先`, $t`矢印の先`, $t`途中で止まる`, $t`集めて焼く`, $t`大玉突き`, $t`2マス飛ぶ`];
 function miniTile(g, x, y, kind) {
+  if (pvBox && (kind === 'wall' || kind === 'pit' || kind === 'door')) { const sh = pvSheet(); if (sh) { const [cx, cy] = g.at(x, y), s = g.s; hc.imageSmoothingEnabled = false; hc.drawImage(sh, TILE_IDX[{ wall: 'wallTop', pit: 'pit', door: 'door' }[kind]] * 24, 0, 24, 32, cx - s / 2, cy - s / 2 - s / 3, s, s * 4 / 3); return; } }
   const [cx, cy] = g.at(x, y), s = g.s;
   if (kind === 'pit') { hc.fillStyle = '#000'; hc.beginPath(); hc.arc(cx, cy, 30, 0, 7); hc.fill(); hc.strokeStyle = 'rgba(157,136,255,.4)'; hc.lineWidth = 2; hc.stroke(); }
   if (kind === 'wall') { hc.fillStyle = '#1f1925'; hc.fillRect(cx - s / 2, cy - s / 2, s - 2, s - 2); hc.strokeStyle = 'rgba(0,0,0,.6)'; for (let i = 1; i < 4; i++) { hc.beginPath(); hc.moveTo(cx - s / 2, cy - s / 2 + i * 20); hc.lineTo(cx + s / 2, cy - s / 2 + i * 20); hc.stroke(); } }
@@ -4637,6 +4658,16 @@ function pvAt(t, keys) { // keys: [[秒, x, y], …] を直線でつなぐ
 }
 const pvK = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 function pvFoe(g, x, y, o = {}) {
+  if (pvBox) { // ゲームと同じ侵入者のドット絵。動いていれば歩くコマ、当たれば光って星
+    let mem = pvMem.get(hc.canvas); if (!mem) pvMem.set(hc.canvas, mem = []);
+    const slot = pvSlot++, last = mem[slot] || [x, y, 1], dx = x - last[0], dy = y - last[1];
+    let dir = last[2]; if (Math.abs(dx) > .003 || Math.abs(dy) > .003) dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+    mem[slot] = [x, y, dir];
+    const mv = (Math.abs(dx) > .003 || Math.abs(dy) > .003) && !o.dy;
+    const f = { type: o.type || 'knight', x, y, z: Math.max(0, -(o.dy || 0) * T / g.s), hp: 1, maxhp: 1, dead: false, down: 0, flash: o.hit ? .3 : 0, moving: mv, stun: o.hit && !mv ? .5 : 0, fly: o.dy ? {} : null, walk: pvNow() * 3.4, lastDir: dir, face: dir === 3 ? -1 : 1, caged: 0, dizzy: o.dizzy ? 1 : 0, rev: 0, slow: 0 };
+    pvGame(g, () => { ctx.globalAlpha = o.a ?? 1; if (o.sc != null && o.sc !== 1) { const px = x * T + T / 2, py = y * T + T / 2 + 18; ctx.translate(px, py); ctx.scale(o.sc, o.sc); ctx.translate(-px, -py); } drawFoeBase(f); });
+    return;
+  }
   const [cx, cy] = g.at(x, y); hc.save(); hc.globalAlpha = o.a ?? 1;
   hc.translate(cx, cy + (o.dy || 0)); const sc = o.sc ?? 1; hc.scale(sc, sc); hc.translate(-cx, -cy);
   if (o.hit) { hc.fillStyle = `rgba(255,96,72,${.5 * o.hit})`; hc.beginPath(); hc.arc(cx, cy - 6, 30, 0, 7); hc.fill(); }
@@ -4753,7 +4784,7 @@ const TRAP_PV = {
     const [x] = pvAt(t, [[0, 0, 1], [1, 3, 1], [3, 3, 1], [3.8, 4, 1]]); pvFoe(g, x, 1);
     if (pvShow(t, 1, 3)) { const [cx, cy] = g.at(3, 1); hc.strokeStyle = '#c1a25e'; hc.lineWidth = 4; hc.strokeRect(cx - 30, cy - 44, 60, 68); for (let i = 1; i < 5; i++) { hc.beginPath(); hc.moveTo(cx - 30 + i * 12, cy - 44); hc.lineTo(cx - 30 + i * 12, cy + 24); hc.stroke(); } miniLabel(g, 3, 0, $t`閉じ込める`, '#fff4e0'); } } },
   mirror: { cols: 8, rows: 3, L: 3.8, f(g, t) {
-    miniTrap(g, 'bear', 2, 1); miniTrap(g, 'mirror', 5, 1); miniGirl(g, 7, 1);
+    miniTrap(g, 'bear', 2, 1); miniTrap(g, 'mirror', 5, 1); miniGirl(g, 7, 1, sel.char);
     const [x] = pvAt(t, [[0, 3, 1], [.8, 5, 1], [1.1, 5, 1], [2.3, 2, 1]]);
     pvFoe(g, x, 1, { hit: pvShow(t, 2.3, 2.8) ? 1 : 0 });
     if (t >= .8) miniLabel(g, 5, 0, $t`さかさま！`, '#cfe6f5'); if (t >= 1.1) miniLabel(g, 3.5, 2, $t`来た道を戻る`, '#fff4e0'); } },
@@ -4778,7 +4809,7 @@ const TRAP_PV = {
     const hit = pvShow(t, 2.1, 2.8) ? 1 : 0;
     let [ax] = pvAt(t, [[0, 0, 1], [1.8, 3.6, 1]]), [bx] = pvAt(t, [[.5, 0, 1], [1.8, 2.4, 1]]);
     if (t >= 2.1) { const k = pvK(t, 2.1, 2.4); ax = 3.6 + k * .8; bx = 2.4 - k * .8; }
-    pvFoe(g, ax, 1, { hit }); if (t >= .5) pvFoe(g, bx, 1, { hit });
+    pvFoe(g, ax, 1, { hit }); if (t >= .5) pvFoe(g, bx, 1, { hit, type: 'thief' });
     pvTap(g, 3, 1, pvK(t, 1.85, 2.25));
     if (pvShow(t, .9, 1.85)) miniLabel(g, 3, 0, $t`踏んでも平気`, '#fff4e0');
     if (t >= 1.85) miniLabel(g, 3, 2, $t`押して起爆`, '#ff9a7a'); } },
@@ -4787,7 +4818,7 @@ const TRAP_PV = {
     miniTrap(g, 'hourglass', 3, 1);
     const [ax] = pvAt(t, [[0, 0, 1], [.8, 3, 1], [2.6, 3.4, 1]]), [bx] = pvAt(t, [[.6, 6.6, 1], [2.6, 4, 1]]);
     const hit = pvShow(t, 2.9, 3.5) ? 1 : 0;
-    pvFoe(g, ax, 1, { hit }); if (t >= .6) pvFoe(g, bx, 1, { hit });
+    pvFoe(g, ax, 1, { hit }); if (t >= .6) pvFoe(g, bx, 1, { hit, type: 'thief' });
     for (const [x, y] of pvCross(3, 1)) pvRock(g, x, y, (t - 2.6) / .3 * (t >= 2.6 ? 1 : 0));
     if (pvShow(t, .8, 2.6)) miniLabel(g, 3, 0, String(3 - Math.floor((t - .8) / .6)), '#ffe9a8');
     if (pvShow(t, .8, 2.6)) miniLabel(g, 1, 2, $t`3秒後`, '#e6cf96');
@@ -4799,11 +4830,11 @@ const TRAP_PV = {
     miniTrap(g, 'pull', 1, 1, 1); miniTrap(g, 'fire', 5, 1);
     pvFire(g, 5, 1, pvK(t, 1.0, 1.9));
     const [ax] = pvAt(t, [[0, 0, 1], [.6, 1, 1]]); pvFoe(g, ax, 1);
-    const [bx] = pvAt(t, [[0, 6.5, 1], [3.4, 6, 1]]); pvFoe(g, bx, 1, { hit: pvShow(t, 1.0, 1.7) ? 1 : 0 });
+    const [bx] = pvAt(t, [[0, 6.5, 1], [3.4, 6, 1]]); pvFoe(g, bx, 1, { type: 'thief', hit: pvShow(t, 1.0, 1.7) ? 1 : 0 });
     miniLabel(g, 3, 0, $t`引く`, '#d9b98a'); if (t >= 1.0) miniLabel(g, 4, 2, $t`離れた罠が動く`, '#fff4e0'); } },
 };
 function pvDraw(ctx, type, t) { // 罠の動きを、キャンバスいっぱいに拡大して描く
-  const p = TRAP_PV[type]; if (!p) return; const keep = hc; hc = ctx;
+  const p = TRAP_PV[type]; if (!p) return; const keep = hc; hc = ctx; pvSlot = 0;
   try {
     const W = ctx.canvas.width, H = ctx.canvas.height, w = p.cols * 80 + 16, h = p.rows * 80 + 16, k = Math.min(W / w, H / h);
     hc.setTransform(1, 0, 0, 1, 0, 0); hc.fillStyle = '#110e15'; hc.fillRect(0, 0, W, H);
@@ -5968,7 +5999,8 @@ function showTrapInfo(id, box = $('#trapInfo'), big = false) { // 罠の説明�
   const d = TRAPS[id], ch = CHARS[sel.char], fv = ch.fav === id; if (!box || !d) return;
   box.innerHTML = $t`<div class="hd"><div><b>${d.name}</b><div class="t">魔力 ${fv && ch.passive.cost || d.cost}・再装填 ${fv && ch.passive.cd || d.cd}秒${d.dir ? $t`・向きあり` : ''}</div></div></div><p>${d.desc}</p>${affText(id) ? `<p class="aff">${affText(id)}</p>` : ''}${fv ? $t`<p class="fvl">★${ch.name}の得意「${ch.passive.name}」: ${ch.passive.desc}</p>` : ''}${sel.char === 'cecil' ? fusionLine(id) : ''}`;
   box.querySelector('.hd').prepend(trapIconCanvas(id, 40));
-  if (TRAP_PV[id]) { const pc = document.createElement('canvas'); pc.className = 'pv'; pc.width = TRAP_PV[id].cols * 80 + 16; pc.height = TRAP_PV[id].rows * 80 + 16; pc.dataset.t = id; pc.setAttribute('aria-hidden', 'true'); box.querySelector('p').after(pc); pvDraw(pc.getContext('2d'), id, pvNow()); if (!big) requestAnimationFrame(() => { if (box.scrollHeight > box.clientHeight + 1) pc.remove(); }); } // 説明の文が入りきらない小さな画面では、文を優先して動きの図は出さない
+  if (big) { const p0 = box.querySelector('p'), ul = document.createElement('ul'); ul.className = 'tdl'; for (const x of String(d.desc).split(/(?<=[。！])\s*|(?<=[.!])\s+(?=[A-Z"(])/).map(x => x.trim()).filter(Boolean)) { const li = document.createElement('li'); li.textContent = x; ul.append(li); } if (p0) p0.replaceWith(ul); } // 小窓では1文ずつの箇条書き
+  if (TRAP_PV[id]) { const pc = document.createElement('canvas'); pc.className = 'pv'; pc.width = TRAP_PV[id].cols * 80 + 16; pc.height = TRAP_PV[id].rows * 80 + 16; pc.dataset.t = id; pc.setAttribute('aria-hidden', 'true'); (box.querySelector('.tdl') || box.querySelector('p')).after(pc); pvDraw(pc.getContext('2d'), id, pvNow()); if (!big) requestAnimationFrame(() => { if (box.scrollHeight > box.clientHeight + 1) pc.remove(); }); } // 説明の文が入りきらない小さな画面では、文を優先して動きの図は出さない
   const fb = box.querySelector('.fusbtn'); if (fb) fb.onclick = () => openHelp('fusion');
 }
 // セシルの罠の説明に出す「この罠でできる名前つきの合成」
