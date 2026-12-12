@@ -8584,11 +8584,12 @@ function pvDraw(ctx, type, t) { // 罠の動きを、キャンバスいっぱい
     const g = miniGrid(p.cols, p.rows); p.f(g, t % p.L);
   } finally { pvBox = null; hc.setTransform(1, 0, 0, 1, 0, 0); hc = keep; }
 }
-(function pvLoop() {
+function pvLoop() { // 最初の呼び出しは次のフレーム（HELP などの宣言が済んでから）
   requestAnimationFrame(pvLoop);
   if (!$('#ovHelp').hidden && HELP[helpPage] && HELP[helpPage].anim) pvDraw(hcMain, HELP[helpPage].anim, pvNow());
   const c = document.querySelector('#trapInfo canvas.pv'); if (c && !$('#ovSelect').hidden) pvDraw(c.getContext('2d'), c.dataset.t, pvNow());
-})();
+}
+requestAnimationFrame(pvLoop);
 const HELP = [
   { t: $t`ねらい`, d: $t`夜になると、侵入者が扉から入ってきて逃げる子を追いかける。逃げる子は自分で動くので、あなたは侵入者の通り道に罠を置いて守る。全10夜を守り抜けばクリア。`,
     draw() { const g = miniGrid(9, 3); miniTile(g, 0, 1, 'door'); miniFoe(g, 1, 1); miniTrap(g, 'bear', 4, 1); miniGirl(g, 8, 1); miniArrow(g, [1, 1], [7, 1], '#bc584b', true); } },
