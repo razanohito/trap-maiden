@@ -1,5 +1,6 @@
 // 英語の訳。キーは src/game.html の日本語の文言（${} は {0} {1} …）。tools/i18n_check.py で抜けを調べる
 window.TRAP_EN = {
+ "前回と同じ罠": "Last traps",
  "罠を置いてつなぐ": "Place and link traps",
  "壁にぶつける": "Slam into walls",
  "奈落に落とす": "Drop into pits",
