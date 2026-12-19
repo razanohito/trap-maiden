@@ -214,6 +214,8 @@ body.editing .editonly{display:flex}
 .pbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .pfoot{flex:none;display:flex;justify-content:flex-end;align-items:center;gap:12px;min-height:46px;padding-right:20px}
 .pfoot .note{margin-right:auto;font-size:12px;color:var(--ink-soft)}
+#btnLastPicks{white-space:nowrap;flex:none}
+@media (max-width:440px){#selStep2 .pfoot{gap:8px;padding-right:8px}#btnLastPicks{padding-left:12px;padding-right:12px;font-size:13px}#btnNext2{white-space:nowrap;padding-left:14px;padding-right:14px;font-size:14px}}
 .sm{font-size:12px;color:var(--ink-soft);margin:0}
 .selmode{font:700 13px var(--f-body);color:var(--gold-dk)}
 
@@ -1175,7 +1177,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
         <div class="dlgcard"><div class="dlgbody"><div class="trapinfo" id="trapDlgBody"></div><p class="dlgnote" id="trapDlgNote"></p>
           <div class="dlgacts"><button class="btn sub" id="trapDlgClose" type="button">ほかの罠を見る</button><button class="btn" id="trapDlgPick" type="button">持っていく</button></div></div></div>
       </div>
-      <div class="pfoot"><span class="note"><span id="pickCount">0/4</span>　<span id="selNote"></span></span><button class="btn" id="btnNext2" type="button">支度を確かめる</button></div>
+      <div class="pfoot"><span class="note"><span id="pickCount">0/4</span>　<span id="selNote"></span></span><button class="btn sub" id="btnLastPicks" type="button" hidden>前回と同じ罠</button><button class="btn" id="btnNext2" type="button">支度を確かめる</button></div>
     </section>
     <section class="step" id="selStep3" hidden>
       <div class="confirm" id="selConfirm"></div>
@@ -1355,6 +1357,7 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 <script>
 // 英語の訳。キーは src/game.html の日本語の文言（${} は {0} {1} …）。tools/i18n_check.py で抜けを調べる
 window.TRAP_EN = {
+ "前回と同じ罠": "Last traps",
  "罠を置いてつなぐ": "Place and link traps",
  "壁にぶつける": "Slam into walls",
  "奈落に落とす": "Drop into pits",
@@ -2771,6 +2774,7 @@ window.TRAP_EN = {
 <script>
 // 简体中文の訳。キーは src/game.html の日本語の文言（${} は {0} {1} …）。tools/i18n_check.py で抜けを調べる
 window.TRAP_ZHS = {
+ "前回と同じ罠": "上次的陷阱",
  "罠を置いてつなぐ": "放置陷阱并连起来",
  "壁にぶつける": "撞墙",
  "奈落に落とす": "推进深渊",
@@ -4187,6 +4191,7 @@ window.TRAP_ZHS = {
 <script>
 // 繁體中文の訳。キーは src/game.html の日本語の文言（${} は {0} {1} …）。tools/i18n_check.py で抜けを調べる
 window.TRAP_ZHT = {
+ "前回と同じ罠": "上次的陷阱",
  "罠を置いてつなぐ": "放置陷阱並連起來",
  "壁にぶつける": "撞牆",
  "奈落に落とす": "推進深淵",
@@ -9480,6 +9485,7 @@ function renderSelect() {
   renderCharDetail();
   $('#pickCount').textContent = `${sel.traps.length}/${trapNeed()}`;
   $('#btnNext2').disabled = sel.traps.length !== trapNeed();
+  { const lp = lastPicksUsable(); $('#btnLastPicks').hidden = !lp.length || (lp.length === sel.traps.length && lp.every(t => sel.traps.includes(t))); }
   $('#btnNext2').textContent = sel.traps.length === trapNeed() ? $t`支度を確かめる` : $t`罠をあと${trapNeed() - sel.traps.length}つ選ぶ`;
   $('#btnNext1').textContent = $t`${CHARS[sel.char].name}で罠を選ぶ`;
   const fc = CHARS[sel.char];
@@ -10430,7 +10436,7 @@ function stageClearScenes(n) {
 function enterStage(n, step = 1) {
   if (!hardMode && (n - 1) % 5 === 0 && n <= stageRec.open && mapSeen < (n - 1) / 5) { openStages(); return; } // 新しい部屋のはじめは、まず見取り図で行き先を見せる
   runMode = 'stage'; runStage = n;
-  const go = () => { openSelect(); if (step > 1) setSelStep(step); };
+  const go = () => { openSelect(step > 1); if (step > 1) setSelStep(step); };
   const sc = stageEnterScene(n);
   if (sc) playStory(sc, go); else go();
 }
@@ -10490,7 +10496,7 @@ function setSelStep(n) {
   [1, 2, 3].forEach(i => { $(`#btnBack${i}`).hidden = i !== n; });
   if (n === 3) renderConfirm();
   if (n === 2) showTrapInfo(trapInfoId || sel.traps[sel.traps.length - 1] || TRAP_ORDER[0]);
-  const next = $(`#selStep${n} .pfoot .btn`); if (next) try { next.focus({ preventScroll: true }); } catch (e) {}
+  const next = $(`#selStep${n} .pfoot .btn:not(.sub)`); if (next) try { next.focus({ preventScroll: true }); } catch (e) {}
 }
 let trapInfoId = null;
 function showTrapInfo(id, box = $('#trapInfo'), big = false) { // 罠の説明（選択画面の詳細欄と、罠を押したときの小窓）
@@ -10520,7 +10526,7 @@ function renderConfirm() {
   box.innerHTML = `<div class="cf-ph">${pic ? `<img alt="" src="${pic}">` : ''}<div class="nm">${ch.name}</div></div><div><p class="say">${ch.ready}</p><ul>${items}</ul>${fvline}${fusline}${gearline}</div>`;
   box.querySelectorAll('li').forEach(li => li.prepend(trapIconCanvas(li.dataset.t, 30)));
 }
-function openSelect() { audio(); tourSelPrep(); renderSelect(); showOv('ovSelect'); setSelStep(1); $('#selMode').textContent = runMode === 'tour' ? tourLabel(runStage) : runMode === 'stage' ? $t`ステージ${runStage}（${MAPS[stageMap(runStage)].name}）` : runMode === 'edit' ? $t`自作の部屋を試す` : runMode === 'training' ? $t`トレーニング` : runMode === 'endless' ? $t`無限の夜` : $t`チャレンジ（全10夜）`; $('#btnBack1').textContent = runMode === 'tour' ? $t`一夜の道順` : runMode === 'stage' ? $t`ステージ一覧` : runMode === 'edit' ? $t`部屋づくり` : runMode === 'training' ? $t`練習の一覧` : $t`タイトルへ`; }
+function openSelect(keep) { audio(); tourSelPrep(keep); renderSelect(); showOv('ovSelect'); setSelStep(1); $('#selMode').textContent = runMode === 'tour' ? tourLabel(runStage) : runMode === 'stage' ? $t`ステージ${runStage}（${MAPS[stageMap(runStage)].name}）` : runMode === 'edit' ? $t`自作の部屋を試す` : runMode === 'training' ? $t`トレーニング` : runMode === 'endless' ? $t`無限の夜` : $t`チャレンジ（全10夜）`; $('#btnBack1').textContent = runMode === 'tour' ? $t`一夜の道順` : runMode === 'stage' ? $t`ステージ一覧` : runMode === 'edit' ? $t`部屋づくり` : runMode === 'training' ? $t`練習の一覧` : $t`タイトルへ`; }
 function startRun(char = sel.char, loadout = sel.traps, noSave = false) {
   audio();
   const lo = TRAP_ORDER.filter(t => loadout.includes(t)); // 罠ボタンは図鑑の順に並べる
@@ -11044,17 +11050,24 @@ function tourFinalePool() { // 総力戦で使える罠: 各部屋の決め手�
 }
 function trapNeed() { return runMode === 'tour' && !tourFinale() ? TOUR_TRAPS : 4; }
 // 支度の画面を開く前: 一夜通しなら使える子と罠だけにそろえる。ほかのモードに戻ったら、いつもの支度（罠4つ）に戻す
-function tourSelPrep() {
+let lastPicks = []; // 前回持っていった罠（支度の画面の「前回と同じ罠」で戻す）
+function lastPicksUsable() { // 今の夜で使える前回の罠
+  const ut = runMode === 'tour' && tourRun && !tourFinale() ? tourUsedTraps() : [];
+  return lastPicks.filter(t => TRAPS[t] && !ut.includes(t)).slice(0, trapNeed());
+}
+function tourSelPrep(keep) { // keep: 今の罠のまま（もう一度・次のステージで確認画面へ直行するとき）
   $('#selNote').textContent = '';
   $('#selSteps').children[1].textContent = trapNeed() === 3 ? $t`罠を3つ` : $t`罠を4つ`;
   if (runMode !== 'tour') {
     if (sel.traps.length !== 4) { let sv = null; try { sv = JSON.parse(localStorage.getItem('wanakan-loadout') || 'null'); } catch (e) {} sel = sv && CHARS[sv.char] && Array.isArray(sv.traps) && sv.traps.length === 4 && sv.traps.every(t => TRAPS[t]) ? sv : { char: sel.char, traps: DEFAULT_LOADOUT.slice() }; }
+    if (!keep) { lastPicks = sel.traps.slice(); sel.traps = []; } // 2026-12-19 峻さん: 罠は最初はぜんぶオフ（前回の罠は「前回と同じ罠」で戻せる）
     return;
   }
   if (tourFinale()) { const pool = tourFinalePool(); sel.traps = sel.traps.filter(t => pool.includes(t)); for (const t of pool) if (sel.traps.length < 4 && !sel.traps.includes(t)) sel.traps.push(t); return; }
   const uc = tourUsedChars(), ut = tourUsedTraps(), fav = TOUR_FAV[stageMap(runStage)];
   if (uc.includes(sel.char)) sel.char = !uc.includes(fav) ? fav : CHAR_ORDER.find(id => !uc.includes(id)) || sel.char;
   sel.traps = sel.traps.filter(t => !ut.includes(t)).slice(0, TOUR_TRAPS);
+  if (!keep) { if (sel.traps.length) lastPicks = sel.traps.slice(); sel.traps = []; } // 一夜通しも罠は最初はオフ
 }
 // 支度の画面で、もう使った子と罠を押せなくする（総力戦は、使えない罠だけ）
 function tourDecorate() {
@@ -11845,7 +11858,7 @@ $('#btnRetry').addEventListener('click', () => {
   if (runMode === 'tour') { tourRetry(); return; }
   if (runMode === 'edit') { openEditor(); return; }
   if (runMode === 'stage' && G.goNext) { enterStage(runStage + 1, 3); return; } // 同じ支度で確認画面へ（章のはじめならおはなしを先に）
-  openSelect(); setSelStep(3); // 同じ支度で確認画面へ（変えたいときは上の段から戻る）
+  openSelect(true); setSelStep(3); // 同じ支度で確認画面へ（変えたいときは上の段から戻る）
 });
 $('#btnRetry2').addEventListener('click', () => { if (runMode === 'tour') openTour(); else if (runMode === 'stage') openStages(); else { G = makeRun('title'); showOv('ovTitle'); } });
 $('#btnStage').addEventListener('click', () => { audio(); if (!storySeen.intro1 && STORY_AUTO) startIntro0(); else openStages(); }); // はじめてなら導入のおはなしから
@@ -11863,6 +11876,7 @@ $('#btnAchBack').addEventListener('click', () => showOv('ovTitle'));
 $('#btnRetry').textContent = $t`支度をして、もう一度`;
 $('#btnBegin').addEventListener('click', () => { if (sel.traps.length === trapNeed()) tourBegin(); });
 $('#btnNext1').addEventListener('click', () => { audio(); setSelStep(2); });
+$('#btnLastPicks').addEventListener('click', () => { audio(); const lp = lastPicksUsable(); if (!lp.length) return; sel.traps = lp; $('#selNote').textContent = ''; renderSelect(); showTrapInfo(lp[lp.length - 1]); sfx.place(); });
 $('#btnNext2').addEventListener('click', () => { if (sel.traps.length === trapNeed()) { audio(); setSelStep(3); } });
 $('#btnBack2').addEventListener('click', () => setSelStep(1));
 $('#charDlgClose').addEventListener('click', closeCharDlg);
