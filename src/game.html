@@ -484,6 +484,8 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .guidebox{position:absolute;z-index:6;left:50%;top:10px;pointer-events:none;transform:translateX(-50%);width:min(560px,calc(100% - 16px));padding:10px 14px 10px 12px;border-radius:8px;
   font:700 clamp(13px,2.2vmin,16px)/1.55 var(--f-body);color:var(--ink);background:linear-gradient(180deg,#f4ead4,var(--parch-dk));border:1px solid var(--gold-dk);box-shadow:0 0 0 3px rgba(12,8,14,.4),0 8px 18px rgba(12,8,14,.5)}
 .guidebox.low{top:auto;bottom:10px}
+.guidebox .gch{margin-right:8px;color:var(--berry);font-weight:900}
+.guidebox .gch::after{content:'｜';margin-left:8px;color:var(--gold-dk);font-weight:400}
 .guidebox .gstep{display:inline-block;margin-right:8px;padding:0 8px;border-radius:9px;background:var(--berry);color:var(--gold-hi);font:800 12px var(--f-body)}
 .guide-hl{position:relative;z-index:7;animation:guidehl 1s ease-in-out infinite}
 @keyframes guidehl{0%,100%{box-shadow:0 0 0 3px #e8c46a,0 0 18px 4px rgba(255,210,122,.8)}50%{box-shadow:0 0 0 3px #e8c46a,0 0 4px 1px rgba(255,210,122,.4)}}
@@ -1724,7 +1726,7 @@ let trainingMap = 0;
 // トレーニングの練習（目標つき）。lesson が null なら自由に練習
 const LESSONS = [
   { id: 'guide', short: $t`手順どおりに`, name: $t`はじめての夜（チュートリアル）`, goal: $t`手順どおりに罠を置いて、侵入者を止める`, kind: 'guide', n: 7, traps: ['bear', 'rock', 'fire', 'spring'], keep: 0,
-    text: $t`罠の選び方・置き方・連続・館の仕掛けまで、光る場所を順に押していけば覚えられる。最初はここから。` },
+    text: $t`4つの章で、罠の置き方と連続・壁にぶつける・奈落に落とす・館の仕掛けを、光る場所を順に押して1つずつ試す。最初はここから。` },
   { id: 'combo3', short: $t`3連続`, name: $t`コンボの条件`, goal: $t`3連続を出す`, kind: 'combo', n: 3, traps: ['bear', 'spring', 'rock', 'fire'], keep: 3,
     text: $t`罠を3秒半以内に続けて当てると「連続」。トラバサミで止めた侵入者に、落石や火柱を重ねよう。` },
   { id: 'combo10', short: $t`10連続`, name: $t`10コンボを目指そう`, goal: $t`10連続を出す`, kind: 'combo', n: 10, traps: ['bear', 'spring', 'fire', 'caltrop'], keep: 5,
@@ -1760,57 +1762,150 @@ function lessonProgress() { // いまの数と目標
   return [Math.min(v, L.n), L.n];
 }
 // ---------- チュートリアル（手順つき） ----------
-// 光る場所を順に押す。each step: text（案内）、hl（光らせる罠ボタン・マス・ボタン）、ok（できたか）
-function initGuide() {
-  const h = G.hero, field = bfs(h.tx, h.ty, foeWalk), door = DOORS[0], path = [];
-  let [cx, cy] = door;
-  for (let k = 0; k < 40 && field[cx + cy * COLS] > 0; k++) {
-    const d = DIRS.find(([dx, dy]) => field[cx + dx + (cy + dy) * COLS] === field[cx + cy * COLS] - 1);
-    if (!d) break; cx += d[0]; cy += d[1]; path.push([cx, cy]);
+// 2026-12-19 峻さん「わかりにくいので丁寧に。穴に落とす、壁にぶつけるなども」→ 4つの章に分けて1つずつ試す
+// step: ch（章）、text（案内）、hl（光らせる罠ボタン・マス・矢印・目印・ボタン）、place（[置く罠, 置くマス]）、start（章のはじめ）、retry（呼び直す条件）、wait（できてから次へ進むまでの秒）、ok（できたか）
+const GUIDE_CH = [$t`罠を置いてつなぐ`, $t`壁にぶつける`, $t`奈落に落とす`, $t`館の仕掛け`];
+function dirName(d) { return [$t`上向き`, $t`右向き`, $t`下向き`, $t`左向き`][d]; }
+function guidePath(sx, sy, tx, ty) { // (sx,sy) から (tx,ty) まで侵入者が歩く最短の道（両端を含む）。行けなければ null
+  const field = bfs(tx, ty, foeWalk), at = (x, y) => (x < 0 || y < 0 || x >= COLS || y >= ROWS) ? -1 : field[x + y * COLS];
+  if (at(sx, sy) < 0) return null;
+  const path = [[sx, sy]]; let cx = sx, cy = sy;
+  for (let k = 0; k < 80 && at(cx, cy) > 0; k++) {
+    const d = DIRS.find(([dx, dy]) => at(cx + dx, cy + dy) === at(cx, cy) - 1);
+    if (!d) return null; cx += d[0]; cy += d[1]; path.push([cx, cy]);
   }
-  let i = path.findIndex((t, k) => k >= 1 && k < path.length - 1 && canPlace(t[0], t[1]) && canPlace(path[k + 1][0], path[k + 1][1]) && t[0] - path[k - 1][0] === path[k + 1][0] - t[0] && t[1] - path[k - 1][1] === path[k + 1][1] - t[1] && Math.abs(t[0] - h.tx) + Math.abs(t[1] - h.ty) >= 3);
-  if (i < 0) i = Math.max(1, Math.min(2, path.length - 2));
-  const ch = G.devices.find(d => d.type === 'chandelier') || G.devices[0];
-  G.guide = { i: 0, path: [door, ...path], bear: path[i], rock: path[i + 1], ch: ch && [ch.x, ch.y], spawned: 0, t: 0 };
-  G.selected = null; // 最初の手順で自分で選ぶ
+  return path;
 }
+function springFlight(x, y, d, push) { // 跳ね床で飛ぶ先（罠の効果と同じ決まり）
+  const [dx, dy] = DIRS[d]; let cx = x, cy = y, steps = 0, slam = false, fall = false; const tiles = [];
+  while (steps < push) {
+    if (tileAt(cx + dx, cy + dy) === 'O') { cx += dx; cy += dy; steps++; fall = true; tiles.push([cx, cy]); break; }
+    if (!isFloor(cx + dx, cy + dy)) { slam = true; break; }
+    cx += dx; cy += dy; steps++; tiles.push([cx, cy]);
+  }
+  return { x: cx, y: cy, steps, slam, fall, tiles, hit: slam ? [cx + dx, cy + dy] : [cx, cy] };
+}
+function guideSpring(want) { // 壁（want='wall'）か奈落（'pit'）へ飛ばせる跳ね床の場所と、そこまでの道を探す
+  const h = G.hero, push = FOES.knight.push; let best = null;
+  for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
+    if (!canPlace(x, y) || Math.abs(x - h.tx) + Math.abs(y - h.ty) < 3) continue;
+    for (const door of DOORS) {
+      const path = guidePath(door[0], door[1], x, y); if (!path || path.length < 4) continue;
+      if (path.some(([a, b]) => a === h.tx && b === h.ty)) continue;
+      const [px, py] = path[path.length - 2], come = dirTo(px, py, x, y);
+      for (let d = 0; d < 4; d++) {
+        if (d === (come + 2) % 4) continue; // 来た道を戻る向きは使わない
+        const fl = springFlight(x, y, d, push);
+        if (fl.steps < 1 || fl.tiles.some(([a, b]) => (a === h.tx && b === h.ty) || path.some(([c, e]) => c === a && e === b))) continue;
+        if (want === 'wall' ? !(fl.slam && !fl.fall && tileAt(...fl.hit) !== 'D') : !fl.fall) continue;
+        const score = Math.abs(path.length - 7) // 道は7マスくらい、横へ飛ばす、壁は外周より部屋の中の柱（全部見える）がよい
+           + (d === come ? 2 : 0) + (want === 'wall' && fl.steps !== 2 ? 1 : 0) + (want === 'wall' && (fl.hit[0] <= 0 || fl.hit[1] <= 0 || fl.hit[0] >= COLS - 1 || fl.hit[1] >= ROWS - 1) ? 2 : 0) + (want === 'pit' && fl.steps !== 2 ? .5 : 0) + (door === DOORS[0] ? 0 : .3);
+        if (!best || score < best.score) best = { score, tile: [x, y], dir: d, fl, path, door };
+      }
+    }
+  }
+  return best;
+}
+function initGuide() {
+  const h = G.hero, door = DOORS[0], path = guidePath(door[0], door[1], h.tx, h.ty) || [door, [h.tx, h.ty]];
+  let i = path.findIndex((t, k) => k >= 2 && k < path.length - 2 && canPlace(t[0], t[1]) && canPlace(path[k + 1][0], path[k + 1][1]) && t[0] - path[k - 1][0] === path[k + 1][0] - t[0] && t[1] - path[k - 1][1] === path[k + 1][1] - t[1] && Math.abs(t[0] - h.tx) + Math.abs(t[1] - h.ty) >= 3);
+  if (i < 0) i = Math.max(1, Math.min(2, path.length - 3));
+  const ch = G.devices.find(d => d.type === 'chandelier') || G.devices[0];
+  const wall = guideSpring('wall'), pit = guideSpring('pit');
+  G.guide = { i: 0, t: 0, okT: 0, spawned: 0, called: false, ch: ch && [ch.x, ch.y], paths: { p1: path, wall: wall && wall.path, pit: pit && pit.path }, door1: door,
+    bear: path[i], rock: path[i + 1] };
+  const g = G.guide;
+  if (wall) Object.assign(g, { wall: wall.tile, wallDir: wall.dir, wallHit: wall.fl.hit, wallFly: wall.fl.tiles });
+  if (pit) Object.assign(g, { pit: pit.tile, pitDir: pit.dir, pitHit: pit.fl.hit, pitFly: pit.fl.tiles });
+  G.selected = null; // 最初の手順で自分で選ぶ
+  GUIDE[0].start(g);
+}
+function guideStage(g, key) { // 章のはじめ: 盤面を片付けて、侵入者の通る道を決める
+  if (key !== 'p1') { G.traps.clear(); G.removedCd = {}; G.foes = []; G.fx = G.fx.filter(e => e.type !== 'fuse'); }
+  g.path = g.paths[key] || null; g.door = g.path ? g.path[0] : DOORS[0];
+  const c = GUIDE[g.i] ? GUIDE[g.i].ch : 0;
+  if (key !== 'p1') { banner(GUIDE_CH[c], $t`チュートリアル ${c + 1} / ${GUIDE_CH.length}`); G.banner = 1.6; sfx.introStep(); } // 章の名前は短めに（光る場所を隠さない）
+}
+const guideHas = (type, key, dir) => { const g = G.guide, p = g && g[key], t = p && G.traps.get(p.join(',')); return !!(t && t.type === type && (dir == null || t.dir === dir)); };
 const GUIDE = [
-  { text: $t`あなたは館の罠で、逃げる子を守る。まず下の罠ボタンから「トラバサミ」を選ぼう`, hl: { slot: 'bear' }, ok: () => G.selected === 'bear' },
-  { text: () => $t`侵入者は${doorSide(DOORS[0])}の扉から入ってくる。光っているマスを押して、トラバサミを置こう`, hl: { tile: 'bear' }, ok: () => G.traps.has(G.guide.bear.join(',')) },
-  { text: $t`次は「落石」を選んで、トラバサミのすぐ先の光るマスに置こう`, hl: { slot: 'rock', tile: 'rock' }, ok: () => G.traps.has(G.guide.rock.join(',')) },
-  { text: $t`準備ができた。「侵入者を迎える」を押そう`, hl: { go: 1 }, ok: () => G.guide.spawned > 0 },
-  { text: $t`トラバサミで止めて、抜けた先の落石が当たれば「連続」。罠を続けて当てると得点が増える`, hl: { tile: 'rock' }, ok: () => G.bestCombo >= 2 },
-  { text: $t`うまい！ 光っているシャンデリアを押してみよう。館の仕掛けは魔力いらずで、周り3x3に落ちる`, hl: { ch: 1 }, ok: () => G.devices.some(d => d.type === 'chandelier' && d.cd > 0) },
-  { text: $t`罠は組み合わせるとつながる。跳ね床や氷床で飛ばした先に罠、トラバサミの先に落石など。おすすめのつなぎ方と、セシルの「合成」の組み合わせ一覧は、光っている ≡（メニュー）→「遊び方」でいつでも見られる`, hl: { pause: 1 }, ok: () => G.guide.t > 6 },
-  { text: $t`これで基本はおしまい。罠の合成や奈落など、ほかの技は練習の一覧で覚えよう`, hl: {}, ok: () => G.guide.t > 3.5 },
+  { ch: 0, start: g => guideStage(g, 'p1'), text: $t`あなたは館の罠で、逃げる子を守る。まず下の罠ボタンから「トラバサミ」を選ぼう`, hl: { slot: 'bear' }, ok: () => G.selected === 'bear' },
+  { ch: 0, text: () => $t`侵入者は${doorSide(G.guide.door1)}の扉から入ってくる。光っているマスを押して、トラバサミを置こう`, hl: { tile: 'bear' }, place: ['bear', 'bear'], ok: () => guideHas('bear', 'bear') },
+  { ch: 0, text: $t`次は「落石」を選んで、トラバサミのすぐ先の光るマスに置こう`, hl: { slot: 'rock', tile: 'rock' }, place: ['rock', 'rock'], ok: () => guideHas('rock', 'rock') },
+  { ch: 0, text: $t`準備ができた。「侵入者を迎える」を押そう`, hl: { go: 1 }, ok: () => G.guide.called },
+  { ch: 0, text: $t`トラバサミで足を止めて、抜けた先で落石が当たれば「連続」。罠を続けて当てると得点が増える`, hl: { tile: 'rock' }, retry: () => G.bestCombo < 2, wait: 1.2, ok: () => G.bestCombo >= 2 },
+  { ch: 1, start: g => { guideStage(g, 'wall'); G.springDir = g.wallDir; rotateSpring(0); }, text: $t`次は、侵入者を壁にぶつける。「跳ね床」は、踏んだ侵入者を矢印の向きへ3マス飛ばす罠。下の罠ボタンから「跳ね床」を選ぼう`, hl: { slot: 'spring', arrow: 'wall', mark: 'wallHit' }, ok: () => G.selected === 'spring' },
+  { ch: 1, text: () => $t`光っているマスを押して、跳ね床を置こう。矢印は壁のある方（${dirName(G.guide.wallDir)}）に合わせてある（矢印の罠は、置くときに指を払った向きを向く）`, hl: { tile: 'wall', arrow: 'wall', mark: 'wallHit' }, place: ['spring', 'wall'], ok: () => guideHas('spring', 'wall', G.guide.wallDir) },
+  { ch: 1, text: $t`「侵入者を迎える」を押して、跳ね床を踏ませよう`, hl: { go: 1, arrow: 'wall', mark: 'wallHit' }, ok: () => G.guide.called },
+  { ch: 1, text: $t`飛んだ先が壁なら「激突！」で追加のダメージ。氷床で滑らせても、壁にぶつかる`, hl: { arrow: 'wall', mark: 'wallHit' }, retry: () => !(G.slams > 0), wait: 1.6, ok: () => (G.slams || 0) > 0 },
+  { ch: 2, start: g => guideStage(g, 'pit'), text: $t`光っている黒い穴が「奈落」。侵入者を落とせば、体力に関係なく一撃で倒せる`, hl: { mark: 'pitHit' }, ok: () => G.guide.t > 3.5 },
+  { ch: 2, text: () => $t`跳ね床を選び、光るマスから奈落の方（${dirName(G.guide.pitDir)}）へ指を払って置こう（PC はドラッグ。Q / E でも向きを回せる）`, hl: { slot: 'spring', tile: 'pit', arrow: 'pit', mark: 'pitHit' }, place: ['spring', 'pit'], ok: () => guideHas('spring', 'pit', G.guide.pitDir) },
+  { ch: 2, text: $t`「侵入者を迎える」を押そう`, hl: { go: 1, arrow: 'pit', mark: 'pitHit' }, ok: () => G.guide.called },
+  { ch: 2, text: $t`跳ね床で飛ばして奈落へ。重装兵は2マスしか飛ばないので、奈落のすぐ近くに置くと確実`, hl: { arrow: 'pit', mark: 'pitHit' }, retry: () => !(G.pitFalls > 0), wait: 1.6, ok: () => (G.pitFalls || 0) > 0 },
+  { ch: 3, start: g => guideStage(g, 'dev'), text: $t`最後は館の仕掛け。光っているシャンデリアを押してみよう。魔力いらずで、周り3x3に落ちる`, hl: { ch: 1 }, ok: () => G.devices.some(d => d.type === 'chandelier' && d.cd > 0) },
+  { ch: 3, text: $t`罠は組み合わせるとつながる。跳ね床や氷床で飛ばした先に罠、トラバサミの先に落石など。おすすめのつなぎ方と、セシルの「合成」の組み合わせ一覧は、光っている ≡（メニュー）→「遊び方」でいつでも見られる`, hl: { pause: 1 }, ok: () => G.guide.t > 6 },
+  { ch: 3, text: $t`これで基本はおしまい。弱点・合成・誘爆など、ほかの技は練習の一覧で1つずつ覚えよう`, hl: {}, ok: () => G.guide.t > 4 },
 ];
 function doorSide([x, y]) { return x === 0 ? $t`左` : x === COLS - 1 ? $t`右` : y === 0 ? $t`上` : $t`下`; }
-function guideSpawn() { const w = G.wave; G.wave = 1; spawn('knight'); G.wave = w; G.guide.spawned++; } // 左の扉から騎士を1人
+function guideSpawn() { // 決めた扉から騎士を1人
+  const g = G.guide, w = G.wave; G.wave = 1; spawn('knight'); G.wave = w; g.spawned++;
+  const f = G.foes[G.foes.length - 1], [x, y] = g.door || DOORS[0];
+  Object.assign(f, { tx: x, ty: y, nx: x, ny: y, x, y, door: [x, y], face: x === 0 ? 1 : -1, lastDir: x === 0 ? 1 : x === COLS - 1 ? 3 : y === ROWS - 1 ? 0 : 2 });
+}
 function updateGuide(dt) {
   const g = G.guide; if (!g) return;
   const st = GUIDE[g.i]; g.t += dt;
-  if (st && st.ok()) { g.i++; g.t = 0; sfx.introStep(); }
-  if (g.i === 4 && !G.foes.some(f => !f.dead && !(f.down > 0)) && g.t > 1.2 && G.bestCombo < 2) { guideSpawn(); g.t = 0; } // もう一度
-  const cur = GUIDE[Math.min(g.i, GUIDE.length - 1)];
-  const hlt = [cur.hl.tile && g[cur.hl.tile], cur.hl.ch && g.ch].filter(Boolean); // 光るマスが上半分なら、案内は下に出す
-  $('#guideBox').classList.toggle('low', hlt.some(([, y]) => y < ROWS / 2) || (g.i <= 4 && g.bear[1] < ROWS / 2)); // 罠を置いた場所も隠さない
-  $('#guideBox').hidden = false; $('#guideBox').innerHTML = `<span class="gstep">${Math.min(g.i + 1, GUIDE.length)} / ${GUIDE.length}</span>${typeof cur.text === 'function' ? cur.text() : cur.text}`;
+  if (st && st.ok()) {
+    g.okT += dt;
+    if (!st.wait || g.okT >= st.wait) { g.i++; g.t = 0; g.okT = 0; g.called = false; g.dirTip = null; sfx.introStep(); const nx = GUIDE[g.i]; if (nx && nx.start) nx.start(g); }
+  } else if (st && st.retry && st.retry() && g.t > 1.2) { // うまくいかなかったら呼び直す
+    const live = G.foes.filter(f => !f.dead && !(f.down > 0));
+    if (!live.length || g.t > 15) { for (const f of live) burst(f.x, f.y, '#b8a9ef', 10, 90); G.foes = G.foes.filter(f => f.dead); guideSpawn(); g.t = 0; }
+  }
+  if (st && st.place) { // 向きのちがう矢印の罠を置いたら、直し方を出す
+    const p = g[st.place[1]], t = p && G.traps.get(p.join(','));
+    if (t && t.type === st.place[0] && TRAPS[t.type].dir && !st.ok() && g.dirTip !== t) { g.dirTip = t; say($t`矢印の向きがちがう。置いた跳ね床の上で、光る矢印の方へもう一度指を払おう（Q / E でも回せる）`, 4); sfx.bad(); }
+  }
+  const cur = GUIDE[Math.min(g.i, GUIDE.length - 1)], hl = cur.hl;
+  const hlt = [hl.tile && g[hl.tile], hl.ch && g.ch, hl.mark && g[hl.mark], ...(hl.arrow && g[hl.arrow + 'Fly'] || [])].filter(Boolean); // 光るマスが上半分なら、案内は下に出す
+  if (cur.ch === 0 && g.i <= 4 && g.bear) hlt.push(g.bear); // 罠を置いた場所も隠さない
+  const up = hlt.filter(([, y]) => y < ROWS / 2).length, down = hlt.length - up;
+  $('#guideBox').classList.toggle('low', up > down || (up && !down));
+  $('#guideBox').hidden = false; $('#guideBox').innerHTML = `<span class="gstep">${cur.ch + 1} / ${GUIDE_CH.length}</span><b class="gch">${GUIDE_CH[cur.ch]}</b>${typeof cur.text === 'function' ? cur.text() : cur.text}`;
   document.querySelectorAll('.guide-hl').forEach(e => e.classList.remove('guide-hl'));
-  if (cur.hl.slot) { const b = document.querySelector(`.slot[data-type="${cur.hl.slot}"]`); if (b) b.classList.add('guide-hl'); }
-  if (cur.hl.go) $('#btnGo').classList.add('guide-hl');
-  if (cur.hl.pause) $('#btnPause').classList.add('guide-hl');
-  $('#goText').textContent = $t`侵入者を迎える`; $('#goSec').textContent = g.i < 3 ? '…' : '!';
-  $('#dockHint').textContent = $t`チュートリアル`;
+  if (hl.slot && G.selected !== hl.slot) { const b = document.querySelector(`.slot[data-type="${hl.slot}"]`); if (b) b.classList.add('guide-hl'); }
+  if (hl.go) $('#btnGo').classList.add('guide-hl');
+  if (hl.pause) $('#btnPause').classList.add('guide-hl');
+  $('#goText').textContent = $t`侵入者を迎える`; $('#goSec').textContent = hl.go ? '!' : '…';
+  $('#dockHint').textContent = $t`チュートリアル ${cur.ch + 1} / ${GUIDE_CH.length}`;
 }
-function drawGuide() { // 光らせるマス
+function drawGuide() { // 光らせるマス・置く向きの矢印・飛ぶ道・ぶつかる場所
   const g = G.guide; if (!g || runMode !== 'training') return;
   const cur = GUIDE[Math.min(g.i, GUIDE.length - 1)].hl, a = .55 + .45 * Math.sin(G.time * 6);
   const tiles = [cur.tile && g[cur.tile], cur.ch && g.ch].filter(Boolean);
+  if (cur.arrow && g[cur.arrow]) { // 飛ぶ道（点線）と、置く向きの矢印
+    const [x, y] = g[cur.arrow], d = g[cur.arrow + 'Dir'], [dx, dy] = DIRS[d], fly = g[cur.arrow + 'Fly'] || [], cx = x * T + T / 2, cy = y * T + T / 2;
+    ctx.save(); ctx.strokeStyle = `rgba(251,240,201,${.5 + .3 * a})`; ctx.lineWidth = 3; ctx.setLineDash([7, 7]); ctx.lineDashOffset = -G.time * 24;
+    ctx.beginPath(); ctx.moveTo(cx, cy); for (const [a2, b2] of fly) ctx.lineTo(a2 * T + T / 2, b2 * T + T / 2); ctx.stroke(); ctx.setLineDash([]);
+    const L = T * (.55 + .12 * Math.sin(G.time * 5)), ex = cx + dx * L, ey = cy + dy * L, px = -dy, py = dx;
+    ctx.fillStyle = `rgba(255,214,120,${.75 + .25 * a})`; ctx.strokeStyle = 'rgba(40,20,20,.85)'; ctx.lineWidth = 2.5; ctx.shadowColor = '#e0c47e'; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.moveTo(cx + px * 5, cy + py * 5); ctx.lineTo(ex - dx * 9 + px * 5, ey - dy * 9 + py * 5); ctx.lineTo(ex - dx * 9 + px * 13, ey - dy * 9 + py * 13); ctx.lineTo(ex + dx * 6, ey + dy * 6);
+    ctx.lineTo(ex - dx * 9 - px * 13, ey - dy * 9 - py * 13); ctx.lineTo(ex - dx * 9 - px * 5, ey - dy * 9 - py * 5); ctx.lineTo(cx - px * 5, cy - py * 5); ctx.closePath(); ctx.stroke(); ctx.fill();
+    ctx.restore();
+  }
+  if (cur.mark && g[cur.mark]) { // ぶつかる壁・落ちる奈落
+    const [x, y] = g[cur.mark], pit = cur.mark === 'pitHit';
+    ctx.save(); ctx.strokeStyle = `rgba(255,140,110,${a})`; ctx.lineWidth = 4; ctx.shadowColor = '#ff8a6e'; ctx.shadowBlur = 14; ctx.setLineDash([6, 4]);
+    ctx.strokeRect(x * T + 4, y * T + 4, T - 8, T - 8); ctx.setLineDash([]);
+    ctx.fillStyle = `rgba(255,140,110,${a * .16})`; ctx.fillRect(x * T + 4, y * T + 4, T - 8, T - 8);
+    const ly = y <= 1 ? y * T + T + 18 : y * T - 8;
+    outlined(pit ? $t`奈落` : $t`壁`, x * T + T / 2, ly, 15, '#ffd2c2');
+    ctx.restore();
+  }
   for (const [x, y] of tiles) {
-    ctx.save(); ctx.strokeStyle = `rgba(255,226,122,${a})`; ctx.lineWidth = 4; ctx.shadowColor = '#e8c46a'; ctx.shadowBlur = 14;
+    ctx.save(); ctx.strokeStyle = `rgba(248,225,144,${a})`; ctx.lineWidth = 4; ctx.shadowColor = '#e0c47e'; ctx.shadowBlur = 14;
     ctx.strokeRect(x * T + 3, y * T + 3, T - 6, T - 6);
-    ctx.fillStyle = `rgba(255,226,122,${a * .18})`; ctx.fillRect(x * T + 3, y * T + 3, T - 6, T - 6);
-    ctx.font = `900 ${Math.round(20 * TS)}px serif`; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(255,240,190,${a})`; ctx.fillText('▼', x * T + T / 2, y * T - 4 - Math.abs(Math.sin(G.time * 4)) * 6);
+    ctx.fillStyle = `rgba(248,225,144,${a * .18})`; ctx.fillRect(x * T + 3, y * T + 3, T - 6, T - 6);
+    ctx.font = `900 ${Math.round(20 * TS)}px serif`; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(251,240,201,${a})`; ctx.fillText('▼', x * T + T / 2, y * T - 4 - Math.abs(Math.sin(G.time * 4)) * 6);
     ctx.restore();
   }
 }
@@ -2480,7 +2575,12 @@ function say(text, dur = 1.8) { G.msg = text; G.msgT = dur; }
 function chirinSay(text, dur = 2.4) { say($t`チリン「${text}」`, dur); } // 鍵束の精チリンのひとこと（盤面の下の帯に出す）
 function placeTrap(x, y, type) {
   const def = TRAPS[type];
-  if (G.guide && runMode === 'training') { const st = GUIDE[G.guide.i]; const want = st && st.hl.tile && G.guide[st.hl.tile]; if (G.guide.i < 3 && (!want || want[0] !== x || want[1] !== y || type !== st.hl.slot && G.guide.i === 2 || G.guide.i === 1 && type !== 'bear')) { say($t`光っているマスに置こう`); sfx.bad(); return; } }
+  if (G.guide && runMode === 'training') { // チュートリアル: 決めたマスに決めた罠だけ置ける
+    const st = GUIDE[G.guide.i], pl = st && st.place, want = pl && G.guide[pl[1]];
+    if (!pl || !want) { say(st && st.hl.go ? $t`光っている「侵入者を迎える」を押そう` : st && st.hl.slot ? $t`まず光っている罠ボタンを押そう` : $t`いまは罠を置かずに、光っている場所を見よう`); sfx.bad(); return; }
+    if (want[0] !== x || want[1] !== y) { say($t`光っているマスに置こう`); sfx.bad(); return; }
+    if (type !== pl[0]) { say($t`まず下の罠ボタンから「${TRAPS[pl[0]].name}」を選ぼう`); sfx.bad(); return; }
+  }
   if (!canPlace(x, y)) { say($t`そこには置けない`); sfx.bad(); return; }
   const key = x + ',' + y; let old = G.traps.get(key);
   if (old && old.free) { G.traps.delete(key); old = null; } // ノエルの氷床の上には、ふつうに置ける
@@ -3419,7 +3519,7 @@ function tryStep(d) {
 }
 function updateHero(dt) {
   const h = G.hero;
-  if (G.guide && G.guide.i <= 4 && runMode === 'training') return; // チュートリアルの途中は動かずに待つ
+  if (G.guide && runMode === 'training') return; // チュートリアルのあいだは動かずに待つ
   h.inv = Math.max(0, h.inv - dt); h.hurt = Math.max(0, h.hurt - dt); h.joy = Math.max(0, (h.joy || 0) - dt);
   h.confused = Math.max(0, h.confused - dt); h.idle = Math.max(0, h.idle - dt); h.bubbleT = Math.max(0, h.bubbleT - dt);
   if (h.joy > 0 && !h.moving) return; // 喜んでいる間はその場で跳ねる
@@ -3544,6 +3644,7 @@ function updateFoe(f, dt) {
         addText(f.x, f.y - 1.1, $t`奈落へ！`, '#b8a8c8', 22); G.nightPit = (G.nightPit || 0) + 1; G.pitFalls = (G.pitFalls || 0) + 1; if (G.nightPit >= 5) achieve('pit'); G.score += 300 * Math.max(1, G.combo);
         if (!fl.counted) trapSuccess(); killFoe(f); finishFoe(f); G.shake = Math.max(G.shake, 7); sfx.pit(); if (runMode === 'endless') { const ty = f.type; later(2, () => { if (G.state === 'play') spawn(ty); }); } spr('pit', f.x, f.y, .7, 1.2); return;
       }
+      if (fl.slam) G.slams = (G.slams || 0) + 1; // 壁に激突した数
       if (fl.slam && fl.polish) { // ノエルの磨き上げた床: 勢いよくぶつかって目を回す
         addText(f.x, f.y - 1, $t`大激突！`, '#ffb38a', 22); hitFoe(f, 34); G.shake = Math.max(G.shake, 7); sfx.crash();
         if (!f.dead) f.stun = Math.max(f.stun, 1.5 * FOES[f.type].stunMul);
@@ -3570,7 +3671,7 @@ function updateFoe(f, dt) {
     if (drinkAt(f)) return;
   }
   const here = G.field[f.tx + f.ty * COLS]; let bestD = -1, bd = here < 0 ? 9999 : here;
-  const gp = G.guide && G.guide.i <= 4 && G.guide.path, gk = gp ? gp.findIndex(([a, b]) => a === f.tx && b === f.ty) : -1; // チュートリアル中は決めた道を通る
+  const gp = G.guide && G.guide.path, gk = gp ? gp.findIndex(([a, b]) => a === f.tx && b === f.ty) : -1; // チュートリアル中は決めた道を通る
   if (gk >= 0 && gk < gp.length - 1) { const [nx, ny] = gp[gk + 1]; bestD = DIRS.findIndex(([dx, dy]) => dx === nx - f.tx && dy === ny - f.ty); bd = -1; }
   const rev = f.rev > 0 && bd >= 0; let rv = -1; // さかさ鏡: いちばん遠ざかるマスへ
   for (const d of bd < 0 ? [] : shuffled()) {
@@ -7536,7 +7637,7 @@ $('#btnNext').addEventListener('click', () => { audio(); showOv(null); startWave
 $('#btnResume').addEventListener('click', () => setPause(false));
 $('#btnGo').addEventListener('click', () => {
   if (runMode !== 'training' || G.intro) { beginDefense(); return; }
-  if (G.guide) { if (G.guide.i === 3) { audio(); G.phase = 1; guideSpawn(); sfx.door(); } else { say($t`光っている場所を先に押そう`); sfx.bad(); } return; }
+  if (G.guide) { const st = GUIDE[G.guide.i]; if (st && st.hl.go) { audio(); G.phase = 1; G.guide.called = true; guideSpawn(); sfx.door(); } else { say($t`光っている場所を先に押そう`); sfx.bad(); } return; }
   audio(); if (G.phase === 0) G.phase = 1; // トレーニング: 3種類を1体ずつ呼ぶ
   for (const ty of ['knight', 'thief', 'heavy']) spawn(ty); sfx.door();
 });
