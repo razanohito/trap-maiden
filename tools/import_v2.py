@@ -38,6 +38,55 @@ HEIGHT = {"lily": .9, "mina": .94, "noel": .9, "cecil": .9, "knight": .74, "thie
 HEAD = {"lily": (.2, .42), "mina": (.27, .46), "noel": (.2, .42), "cecil": (.2, .42), "thief": (.3, .4)}  # (元の頭の割合, 盤面での割合)
 
 
+def _ring_colored(lab: np.ndarray, sat: np.ndarray, mn: np.ndarray, skip: np.ndarray) -> np.ndarray:
+    """塊ごとに、まわり 2 画素の輪のうち「色の付いた画素（髪・肌・服の色や線）」の割合を返す。skip の画素は数えない"""
+    n = int(lab.max())
+    out = np.zeros(n + 1)
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        if sl is None:
+            continue
+        sl2 = tuple(slice(max(s.start - 3, 0), s.stop + 3) for s in sl)
+        comp = lab[sl2] == i
+        ring = ndimage.binary_dilation(comp, iterations=2) & ~comp & ~skip[sl2]
+        if ring.any():
+            out[i] = ((sat[sl2][ring] > 24) | (mn[sl2][ring] < 160)).mean()
+    return out
+
+
+def inner_gaps(a: np.ndarray, bg: np.ndarray) -> np.ndarray:
+    """外の背景とつながっていない背景（髪と首・腕のすき間、巻き髪の内側、毛束の間の細いすき間）を見つける。
+    2026-12-20 リリィの髪のすき間に紙の白が残り、逆にエプロンや袖の白に穴があいていたので作り直した。
+    - 背景の紙は 251 以上のほぼ真っ白。エプロン・フリルの白は 243〜248 で少し暗い
+    - 細いすき間は小さくて暗めの白になるが、まわりを髪の色（ピンク・紫）や線に囲まれている。
+      エプロンの明るいところは、まわりも白いフリルなので見分けられる
+    - 目の光はまわりが色付きでも、外の背景から遠いので残す"""
+    mn = a.min(2)
+    sat = a.max(2) - mn
+    lab, n = ndimage.label((mn >= 247) & ~bg)
+    gap = np.zeros_like(bg)
+    if n:
+        idx = np.arange(1, n + 1)
+        size = ndimage.sum(np.ones_like(lab), lab, idx)
+        mean = ndimage.mean(mn, lab, idx)
+        big = idx[(size > 40) & (mean >= 251)]          # 大きなすき間（首の横・腕と髪の間）
+        gap = np.isin(lab, big)
+        dist = ndimage.distance_transform_edt(~(bg | gap))
+        mind = ndimage.minimum(dist, lab, idx)
+        col = _ring_colored(lab, sat, mn, np.zeros_like(bg))[1:]
+        thin = idx[(size >= 3) & (col > .5) & (mind < 40) & ~np.isin(idx, big)]  # 髪に囲まれた小さなすき間
+        gap |= np.isin(lab, thin)
+    # 毛束の間の 2〜3 画素の細いすき間（白と線が混ざって 232〜246 くらい。色味はない）
+    out = bg | gap
+    lab3, n3 = ndimage.label((mn >= 232) & (sat <= 16) & ~out)
+    if n3:
+        idx3 = np.arange(1, n3 + 1)
+        size3 = ndimage.sum(np.ones_like(lab3), lab3, idx3)
+        mind3 = ndimage.minimum(ndimage.distance_transform_edt(~out), lab3, idx3)
+        col3 = _ring_colored(lab3, sat, mn, out)[1:]
+        gap |= np.isin(lab3, idx3[(size3 >= 2) & (mind3 < 30) & (col3 > .7)])
+    return gap
+
+
 def cut_white(img: Image.Image, drop_side_bits: bool = False) -> Image.Image:
     """外周からつながっている白い背景を抜く。エプロンやフリルの白は線で囲まれているので残る。
     drop_side_bits: 左右の端に触れている小さなかけら（隣の人物の髪や羽根飾り）を消す"""
@@ -47,26 +96,16 @@ def cut_white(img: Image.Image, drop_side_bits: bool = False) -> Image.Image:
     lab, _ = ndimage.label(white)
     border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
     bg = np.isin(lab, border[border > 0])
-    # 髪と腕のすき間・巻き髪の内側など、まわりを囲まれた背景も抜く。背景は紙より明るい真っ白（エプロンの白は 243 前後で少し暗い）なので明るさで見分ける
-    pure = a.min(2) > 246
-    lab2, n2 = ndimage.label(pure & ~bg)
-    if n2:
-        idx = np.arange(1, n2 + 1)
-        size = ndimage.sum(np.ones_like(lab2), lab2, idx)
-        mean = ndimage.mean(a.min(2), lab2, idx)
-        holes = idx[(size > 40) & (mean >= 251)]
-        bg |= np.isin(lab2, holes)
-        # 外の背景の近く（40画素以内）にある小さな白（巻き髪の内側の細いすき間）も抜く。顔の中の目の光は外から遠いので残る
-        dist = ndimage.distance_transform_edt(~bg)
-        mind = ndimage.minimum(dist, lab2, idx)
-        small = idx[(size > 6) & (mean >= 249.5) & (mind < 40) & ~np.isin(idx, holes)]
-        bg |= np.isin(lab2, small)
+    bg |= inner_gaps(a, bg)
     alpha = np.where(bg, 0, 255).astype(np.uint8)
     # ふち（背景から3画素以内）: 白と混ざった画素を「白からどれだけ離れているか」で透かし、混ざった白を色から取り除く。
     # こうしないと暗い背景の上で髪の先・線の外側に白いふちが残る
     near = ndimage.binary_dilation(bg, iterations=3) & ~bg
     light = a.min(2).astype(float)
     k = np.clip((250 - light) / 70, 0, 1)  # 250 以上は背景と同じ白、180 以下は不透明
+    # 色味のない明るいふち（紙の白と線が混ざったところ）はもっと強く透かす。髪のピンクなど色の付いたふちはそのまま
+    gray = (a.max(2) - a.min(2)) <= 22
+    k = np.where(gray, np.clip((235 - light) / 60, 0, 1), k)
     alpha[near] = (k[near] * 255).astype(np.uint8)
     rgb = a.astype(float)
     kk = np.maximum(k, 1e-3)[..., None]
