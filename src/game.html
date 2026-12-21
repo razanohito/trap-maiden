@@ -1342,6 +1342,12 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
   <canvas id="edCv" aria-hidden="true"></canvas>
   <button class="btn sub" id="edSkip" type="button">スキップ</button>
 </div>
+<div class="overlay tutask" id="ovTutAsk" role="dialog" aria-modal="true" aria-labelledby="tutAskT" hidden>
+  <div class="dlgcard"><div class="dlgbody"><h3 id="tutAskT">チュートリアルも飛ばしますか？</h3>
+    <p>罠の置き方と、壁にぶつける・奈落に落とすコツを、4つの手順で練習できます（数分）。あとからタイトルの「トレーニング」でも遊べます。</p>
+    <div class="dlgacts"><button class="btn sub" id="tutAskSkip" type="button">飛ばす</button><button class="btn" id="tutAskPlay" type="button">チュートリアルを遊ぶ</button></div></div></div>
+</div>
+<style>#ovTutAsk{z-index:46}#ovTutAsk .dlgcard{width:min(460px,100%)}#ovTutAsk h3{margin:0;font:800 20px/1.3 var(--f-display);color:var(--berry)}#ovTutAsk p{margin:0;font-size:14px;line-height:1.6;color:var(--ink)}</style>
 <div class="overlay story" id="ovStory" role="dialog" aria-label="おはなし" hidden>
   <div class="sbg" id="storyBg"></div>
   <div class="scast" id="storyCast" aria-hidden="true"></div>
@@ -6178,11 +6184,16 @@ addEventListener('keydown', e => {
 function startIntro0(replay) {
   (COMIC_ON ? openComic : f => f())(() => playStory('intro1', skipped => {
     if (replay) { playStory('intro2', () => openStoryList()); return; }
-    if (skipped) { markSeen('intro2'); toStage1(); return; }
-    storyTut = true; lesson = LESSONS[0]; runMode = 'training'; trainingMap = 0; startRun('lily', lesson.traps, true);
+    if (skipped) { askTut(); return; } // おはなしを飛ばしても、チュートリアルは遊ぶか聞く
+    startTut();
   }));
 }
-function afterTutorial() { storyTut = false; $('#btnSkipTut').hidden = true; playStory('intro2', () => toStage1()); }
+let tutQuiet = false; // おはなしを飛ばした人には、チュートリアルのあとのおはなしも出さない
+function startTut() { storyTut = true; lesson = LESSONS[0]; runMode = 'training'; trainingMap = 0; startRun('lily', lesson.traps, true); }
+function askTut() { $('#ovTutAsk').hidden = false; try { $('#tutAskPlay').focus({ preventScroll: true }); } catch (e) {} }
+$('#tutAskPlay').addEventListener('click', () => { $('#ovTutAsk').hidden = true; tutQuiet = true; startTut(); });
+$('#tutAskSkip').addEventListener('click', () => { $('#ovTutAsk').hidden = true; markSeen('intro2'); toStage1(); });
+function afterTutorial() { storyTut = false; $('#btnSkipTut').hidden = true; if (tutQuiet) { tutQuiet = false; markSeen('intro2'); toStage1(); return; } playStory('intro2', () => toStage1()); }
 function toStage1() { runMode = 'stage'; runStage = 1; sel.char = 'lily'; openStages(); } // 導入のあとは見取り図（大広間の 20:00）から始める
 // ステージに入る前（章のはじめ）とクリアしたあと（夜明け・章の終わり・結び）の場面
 // 自動テスト（webdriver）ではおはなしを挟まない（?story を付けたときだけ流す）
