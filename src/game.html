@@ -1723,7 +1723,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', setViewport
 
 const tileAt = (x, y) => (x < 0 || y < 0 || x >= COLS || y >= ROWS) ? '#' : MAP[y][x];
 const isFloor = (x, y) => { const c = tileAt(x, y); return c === '.' || c === '^' || c === 'c'; };
-const canPlace = (x, y) => tileAt(x, y) === '.';
+const canPlace = (x, y) => tileAt(x, y) === '.' && !stakedAt(x, y); // 杭打ち騎士の杭の周りには置けない
 const foeWalk = (x, y) => tileAt(x, y) === 'D' || isFloor(x, y);
 const lerp = (a, b, p) => a + (b - a) * p;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -2578,7 +2578,7 @@ function endFlick(e, cancel) {
   const f = flick; flick = null;
   if (cancel || G.state !== 'play' || paused) return;
   const old = G.traps.get(f.x + ',' + f.y);
-  if (f.dir >= 0 && old && old.type === G.selected) { // 置いてある罠の上でフリック: 向きだけ変える（撤去はしない）
+  if (f.dir >= 0 && old && old.type === G.selected && !old.seal && !stakedAt(f.x, f.y)) { // 置いてある罠の上でフリック: 向きだけ変える（撤去はしない）
     if (old.dir !== f.dir) { old.dir = f.dir; old.anim = .25; sfx.place(); say($t`${TRAPS[old.type].name}の向きを変えた`); }
     return;
   }
@@ -2598,8 +2598,10 @@ function placeTrap(x, y, type) {
     if (want[0] !== x || want[1] !== y) { say($t`光っているマスに置こう`); sfx.bad(); return; }
     if (type !== pl[0]) { say($t`まず下の罠ボタンから「${TRAPS[pl[0]].name}」を選ぼう`); sfx.bad(); return; }
   }
+  if (stakedAt(x, y)) { say($t`杭が打たれていて置けない（杭打ち騎士を倒すと抜ける）`); sfx.bad(); return; }
   if (!canPlace(x, y)) { say($t`そこには置けない`); sfx.bad(); return; }
   const key = x + ',' + y; let old = G.traps.get(key);
+  if (old && old.seal) { say($t`封印された罠は動かせない（封じ手の盗賊を倒すと解ける）`); sfx.bad(); return; }
   if (old && old.free) { G.traps.delete(key); old = null; } // ノエルの氷床の上には、ふつうに置ける
   if (old && (old.type === type || (old.type === 'fusion' && old.parts.includes(type)))) {
     const back = Math.floor(old.paid / 2);
@@ -2716,6 +2718,7 @@ function startWave(n, opt = {}) {
   const a = Math.round(q.length * .3), b = Math.round(q.length * .6);
   G.phaseQ = [q.slice(0, a), q.slice(a, b), q.slice(b)];
   if (opt.stage && opt.stage % 5 === 0 && FOES['boss' + opt.stage / 5]) G.phaseQ[2].unshift('boss' + opt.stage / 5); // 章の最後のステージには頭目
+  G.skillPlan = skillPlan(n, opt); G.stakes = []; for (const tr of G.traps.values()) tr.seal = null;
   G.phase = 0; G.phaseBonus = 0; G.spawnQueue = []; G.clearT = -1; G.nightCombo = 0; G.nightCrash = 0; G.nightPit = 0; G.nightHurt = false; G.items = []; G.itemT = 8;
   G.nightLen = G.nightT = 50 + 3 * (n - 1); G.prepT = 25;
   G.state = 'play';
@@ -2758,6 +2761,153 @@ function clearNight(wiped) {
   }
   G.spawnQueue = []; if (bgmBuf.dawn) playBgm('dawn'); else if (G.wave < LAST_NIGHT) sfx.dawn(); else sfx.kill();
 }
+// ---------- 罠封じの侵入者（2026-12-22 峻さん: 後半の敵に「置けなくする・罠を1つ封印・ノックバック封じ」） ----------
+// 後半（ステージ21〜、裏40、チャレンジ第6夜〜）の騎士・盗賊・重装兵の一部が持つ。足もとの色の輪と頭上の印で見分ける。
+// どれも使う前に「！」で構える（騎士・盗賊は1.2秒、重装兵は1秒）。その間に足止めや吹き飛ばし・ダメージを当てると阻止できる。
+const SKILLS = {
+  stake:  { base: 'knight', name: $t`杭打ち騎士`, color: '#e5925e', charge: 1.2, hint: $t`止まって杭を打つ。杭の周り3x3には罠を置けず、置いてある罠も動かせない。構えている間に罠を当てれば止められ、倒すと杭が抜ける` },
+  seal:   { base: 'thief',  name: $t`封じ手の盗賊`, color: '#8fd6c6', charge: 1.2, hint: $t`近くでいちばんよく働いている罠を1つ封印し、12秒作動しなくする。構えている間に罠を当てれば止められ、倒すと封印が解ける` },
+  anchor: { base: 'heavy',  name: $t`踏ん張り兵`, color: '#e8c862', charge: 1,   hint: $t`ときどき盾を構え、6秒のあいだ自分と隣の侵入者を飛ばせなくする（跳ね床・氷床・爆風・玉突きなど）。ダメージは通る` },
+};
+const SKILL_OF = { knight: 'stake', thief: 'seal', heavy: 'anchor' };
+const SEAL_TIME = 12, STAKE_TIME = 20, ANCHOR_TIME = 6, ANCHOR_CD = 9, SKILL_RETRY = 3;
+// その夜に能力持ちを何人ずつ出すか（{ 騎士: 2, … }）。能力は 杭→封印→踏ん張り の順に出はじめる
+function skillPlan(n, opt) {
+  if (opt.training || runMode === 'endless' || runMode === 'edit') return {};
+  let s, from, cnt;
+  if (opt.stage) { s = opt.stage; from = opt.hard ? [1, 6, 11] : [21, 26, 31]; cnt = opt.hard ? (s >= 26 ? 3 : s >= 11 ? 2 : 1) : s >= 36 ? 3 : s >= 31 ? 2 : 1; }
+  else if (runMode === 'challenge') { s = n; from = [6, 7, 8]; cnt = n >= 9 ? 2 : 1; }
+  else return {};
+  const plan = {};
+  ['stake', 'seal', 'anchor'].forEach((k, i) => { if (s >= from[i]) plan[SKILLS[k].base] = cnt; });
+  return plan;
+}
+function assignSkill(f) {
+  const p = G.skillPlan, k = SKILL_OF[f.type];
+  if (!p || !k || !(p[f.type] > 0) || FOES[f.type].boss) return;
+  const left = G.spawnQueue.filter(t => t === f.type).length + G.phaseQ.slice(G.phase).flat().filter(t => t === f.type).length; // このあと来る同じ侵入者
+  if (left >= p[f.type] && Math.random() > .45) return; // 残りが足りなくなるまでは半分くらいの確率で
+  p[f.type]--; f.skill = k; f.sk = { charge: 0, chargeMax: 1, next: G.time + (k === 'anchor' ? 2.5 : 1.5), used: false, target: null };
+  const S = SKILLS[k];
+  if (!stats['skill_' + k]) { stats['skill_' + k] = 1; try { localStorage.setItem('trapoflily-stats', JSON.stringify(stats)); } catch (e) {} banner(S.name, S.hint); } // はじめて出たときだけ説明
+  else addText(f.x, f.y - 1.6, S.name, S.color, 14);
+}
+const stakedAt = (x, y) => !!G && !!G.stakes && G.stakes.some(k => Math.abs(k.x - x) <= 1 && Math.abs(k.y - y) <= 1);
+// 踏ん張り兵の盾の内（自分と隣のマス）。倒れている体は対象外
+const anchored = f => !f.dead && !(f.down > 0) && G.foes.some(g => g.skill === 'anchor' && g.anchorT > G.time && !g.dead && !(g.down > 0) && Math.max(Math.abs(g.x - f.x), Math.abs(g.y - f.y)) <= 1.2);
+const pushLocked = f => (f.boss && FOES[f.type].noPush) || anchored(f);
+// 封じ手の盗賊がねらう罠: 2マス以内で、その夜いちばん多く作動した罠（同じなら高い罠）
+function sealTarget(f) {
+  let best = null, bv = -1;
+  for (const tr of G.traps.values()) {
+    if (tr.free || tr.seal || tr.type === 'caltrop' || Math.abs(tr.x - f.tx) + Math.abs(tr.y - f.ty) > 2) continue;
+    const v = (tr.hits || 0) * 100 + (tr.paid || 0);
+    if (v > bv) { bv = v; best = tr; }
+  }
+  return best;
+}
+// 杭を打つ場所: 扉から2マス以上入って、近く（3x3）に罠があるか、5マス以上入ったところ
+function stakeOk(f) {
+  const d = Math.abs(f.tx - f.door[0]) + Math.abs(f.ty - f.door[1]);
+  if (d < 2 || stakedAt(f.tx, f.ty)) return false;
+  if (d >= 5) return true;
+  for (const tr of G.traps.values()) if (!tr.free && Math.abs(tr.x - f.tx) <= 1 && Math.abs(tr.y - f.ty) <= 1) return true;
+  return false;
+}
+// 毎フレーム（足止め・飛ばされ中は呼ばれない）。構えている間は true（その場で止まる）
+function skillTick(f, dt) {
+  const sk = f.sk;
+  if (sk.charge > 0) { sk.charge -= dt; if (sk.charge <= 0) skillFire(f); return true; }
+  if (f.moving || sk.used || G.time < sk.next || G.phase === 0) return false;
+  if (f.skill === 'seal') { const tr = sealTarget(f); if (!tr) return false; sk.target = tr; }
+  else if (f.skill === 'stake' && !stakeOk(f)) return false;
+  sk.charge = sk.chargeMax = SKILLS[f.skill].charge;
+  addText(f.x, f.y - 1.7, '!', SKILLS[f.skill].color, 24); sfx.flaw();
+  return true;
+}
+// 構えている間に足止め・吹き飛ばし・ダメージを受けた: 阻止（少しあとでまた狙う）
+function skillCancel(f) {
+  const sk = f.sk; if (!sk || !(sk.charge > 0)) return;
+  sk.charge = 0; sk.target = null; sk.next = G.time + SKILL_RETRY;
+  G.score += 200 * Math.max(1, G.combo); G.skillStops = (G.skillStops || 0) + 1;
+  addText(f.x, f.y - 1.5, $t`阻止！`, '#fdf4e5', 17); burst(f.x, f.y, SKILLS[f.skill].color, 10, 110);
+}
+function skillFire(f) {
+  const sk = f.sk, S = SKILLS[f.skill]; sk.charge = 0;
+  if (f.skill === 'stake') {
+    G.stakes.push({ x: f.tx, y: f.ty, owner: f, until: G.time + STAKE_TIME, t0: G.time }); sk.used = true;
+    addText(f.x, f.y - 1.5, $t`杭を打った！`, S.color, 17); G.shake = Math.max(G.shake, 3); sfx.spear(); burst(f.x, f.y, '#b98a5a', 12, 90);
+  } else if (f.skill === 'seal') {
+    const tr = sk.target; sk.target = null;
+    if (!tr || G.traps.get(tr.x + ',' + tr.y) !== tr || tr.seal || Math.abs(tr.x - f.tx) + Math.abs(tr.y - f.ty) > 2) { sk.next = G.time + 1; return; } // ねらった罠が無くなった
+    tr.seal = { until: G.time + SEAL_TIME, owner: f, t0: G.time }; sk.used = true;
+    G.fx.push({ type: 'link', x0: f.x, y0: f.y, x: tr.x, y: tr.y, t: 0, dur: .5 });
+    addText(tr.x, tr.y - 1.1, $t`罠を封じた！`, S.color, 17); sfx.flaw(); burst(tr.x, tr.y, S.color, 14, 110);
+  } else {
+    f.anchorT = G.time + ANCHOR_TIME; sk.next = G.time + ANCHOR_TIME + ANCHOR_CD;
+    addText(f.x, f.y - 1.6, $t`踏ん張り！`, S.color, 17); sfx.spear(); burst(f.x, f.y, S.color, 12, 100);
+  }
+}
+// 杭と封印の時間切れ・持ち主が倒れたら解く
+function skillWorld() {
+  if (!G.stakes) return;
+  const gone = o => !o || o.dead || o.down > 0;
+  for (let i = G.stakes.length - 1; i >= 0; i--) { const k = G.stakes[i]; if (G.time > k.until || gone(k.owner)) { G.stakes.splice(i, 1); addText(k.x, k.y - 1, $t`杭が抜けた`, '#d9c7a6', 14); burst(k.x, k.y, '#b98a5a', 8, 80); } }
+  for (const tr of G.traps.values()) if (tr.seal && (G.time > tr.seal.until || gone(tr.seal.owner))) { tr.seal = null; addText(tr.x, tr.y - 1, $t`封印が解けた`, '#8fd6c6', 14); burst(tr.x, tr.y, '#8fd6c6', 10, 90); }
+}
+function sealedNote(tr) { if (G.time - (tr.sealNoteT ?? -9) > .8) { tr.sealNoteT = G.time; addText(tr.x, tr.y - 1, $t`封印中`, '#8fd6c6', 14); } }
+// 盤面の絵: 杭の3x3、封印された罠、踏ん張りの盾
+function drawSkillField() {
+  if (!G.stakes) return;
+  const t = G.time;
+  for (const k of G.stakes) {
+    const a = .16 + .05 * Math.sin(t * 3 + k.x);
+    ctx.save(); ctx.fillStyle = `rgba(229,146,94,${a})`; ctx.fillRect((k.x - 1) * T + 2, (k.y - 1) * T + 2, 3 * T - 4, 3 * T - 4);
+    ctx.strokeStyle = 'rgba(229,146,94,.75)'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeRect((k.x - 1) * T + 2, (k.y - 1) * T + 2, 3 * T - 4, 3 * T - 4); ctx.setLineDash([]);
+    for (let yy = -1; yy <= 1; yy++) for (let xx = -1; xx <= 1; xx++) { if ((!xx && !yy) || !isFloor(k.x + xx, k.y + yy)) continue; const cx = (k.x + xx) * T + T / 2, cy = (k.y + yy) * T + T / 2; ctx.strokeStyle = 'rgba(229,146,94,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - 6, cy - 6); ctx.lineTo(cx + 6, cy + 6); ctx.moveTo(cx + 6, cy - 6); ctx.lineTo(cx - 6, cy + 6); ctx.stroke(); }
+    const px = k.x * T + T / 2, py = k.y * T + T / 2 + 10, rise = Math.min(1, (t - k.t0) * 6); // 杭（木の柱に赤い布）
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ell(px, py + 2, 8, 3);
+    ctx.fillStyle = '#7a5434'; ctx.fillRect(px - 3, py - 26 * rise, 6, 26 * rise); ctx.fillStyle = '#5b3d25'; ctx.fillRect(px + 1, py - 26 * rise, 2, 26 * rise);
+    ctx.fillStyle = '#c9473f'; ctx.beginPath(); ctx.moveTo(px + 3, py - 24 * rise); ctx.lineTo(px + 14, py - 20 * rise + Math.sin(t * 6) * 2); ctx.lineTo(px + 3, py - 16 * rise); ctx.closePath(); ctx.fill();
+    const left = Math.max(0, (k.until - t) / STAKE_TIME); ctx.strokeStyle = 'rgba(253,244,229,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py - 34, 6, -Math.PI / 2, -Math.PI / 2 + left * 6.283); ctx.stroke();
+    ctx.restore();
+  }
+  for (const tr of G.traps.values()) if (tr.seal) {
+    const cx = tr.x * T + T / 2, cy = tr.y * T + T / 2, left = Math.max(0, (tr.seal.until - t) / SEAL_TIME);
+    ctx.save(); ctx.fillStyle = 'rgba(16,24,28,.55)'; ctx.fillRect(tr.x * T + 3, tr.y * T + 3, T - 6, T - 6);
+    ctx.strokeStyle = '#8fd6c6'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.setLineDash([5, 3]); // 鎖のばつ印
+    ctx.beginPath(); ctx.moveTo(cx - 16, cy - 16); ctx.lineTo(cx + 16, cy + 16); ctx.moveTo(cx + 16, cy - 16); ctx.lineTo(cx - 16, cy + 16); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#2f4a47'; ctx.strokeStyle = '#8fd6c6'; ctx.lineWidth = 2; ctx.fillRect(cx - 7, cy - 4, 14, 11); ctx.strokeRect(cx - 7, cy - 4, 14, 11); // 錠前
+    ctx.beginPath(); ctx.arc(cx, cy - 4, 5, Math.PI, 0); ctx.stroke();
+    ctx.strokeStyle = 'rgba(143,214,198,.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, 19, -Math.PI / 2, -Math.PI / 2 + left * 6.283); ctx.stroke();
+    ctx.restore();
+  }
+  for (const f of G.foes) if (f.skill === 'anchor' && f.anchorT > t && !f.dead && !(f.down > 0)) {
+    const px = f.x * T + T / 2, py = f.y * T + T / 2 + 14, a = .45 + .2 * Math.sin(t * 5);
+    ctx.save(); ctx.globalAlpha = a * .35; ctx.fillStyle = '#e8c862'; ell(px, py, T * 1.45, T * .62);
+    ctx.globalAlpha = a; ctx.strokeStyle = '#e8c862'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, py, T * 1.45, T * .62, 0, 0, 7); ctx.stroke(); ctx.restore();
+  }
+}
+// 侵入者の足もとの輪と、頭の上の印（杭・錠前・盾）と構えの目盛り
+function drawSkillMark(f, under) {
+  if (!f.skill || f.dead || f.down > 0) return;
+  const S = SKILLS[f.skill], t = G.time, px = f.x * T + T / 2, footY = f.y * T + T / 2 + 18;
+  ctx.save();
+  if (under) { ctx.globalAlpha = .55 + .2 * Math.sin(t * 4 + f.seed); ctx.strokeStyle = S.color; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, footY, 16, 6, 0, 0, 7); ctx.stroke(); ctx.restore(); return; }
+  const hy = footY - (f.type === 'heavy' ? 82 : 72) - f.z, r = 9;
+  ctx.fillStyle = 'rgba(14,10,15,.85)'; ctx.beginPath(); ctx.arc(px + 15, hy, r, 0, 7); ctx.fill(); ctx.strokeStyle = S.color; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = S.color; ctx.strokeStyle = S.color;
+  if (f.skill === 'stake') { ctx.fillRect(px + 13.5, hy - 6, 3, 11); ctx.beginPath(); ctx.moveTo(px + 16.5, hy - 6); ctx.lineTo(px + 21, hy - 4); ctx.lineTo(px + 16.5, hy - 2); ctx.fill(); }
+  else if (f.skill === 'seal') { ctx.fillRect(px + 10.5, hy - 1, 9, 6); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(px + 15, hy - 1, 3, Math.PI, 0); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.moveTo(px + 9.5, hy - 5); ctx.lineTo(px + 20.5, hy - 5); ctx.lineTo(px + 20.5, hy); ctx.quadraticCurveTo(px + 20, hy + 5, px + 15, hy + 7); ctx.quadraticCurveTo(px + 10, hy + 5, px + 9.5, hy); ctx.closePath(); ctx.fill(); }
+  const sk = f.sk;
+  if (sk && sk.charge > 0) { // 構えの目盛り（満ちたら発動）
+    const k = 1 - sk.charge / sk.chargeMax;
+    ctx.strokeStyle = '#fdf4e5'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px + 15, hy, r + 3, -Math.PI / 2, -Math.PI / 2 + k * 6.283); ctx.stroke();
+    if (f.skill === 'seal' && sk.target) { ctx.globalAlpha = .5 + .4 * Math.sin(t * 14); ctx.setLineDash([5, 4]); ctx.strokeStyle = S.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, footY - 20); ctx.lineTo(sk.target.x * T + T / 2, sk.target.y * T + T / 2); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  ctx.restore();
+}
 function spawn(type) {
   const open = DOORS.slice(0, Math.min(DOORS.length, G.wave));
   const [x, y] = open[(Math.random() * open.length) | 0];
@@ -2765,6 +2915,7 @@ function spawn(type) {
   if (def.boss) later(0, () => { const bf = G.foes.find(g => g.type === type && !g.boss); if (bf) bossSpawned(bf); });
   G.foes.push({ type, hp, maxhp: hp, tx:x, ty:y, nx:x, ny:y, x, y, z:0, prog:0, moving:false,
     speed: def.speed * (1 + .03 * (G.wave - 1)) * (G.hard === 'fast' ? 1.25 : 1), stun:0, slow:0, poison:0, ptick:1, fly:null, face:x === 0 ? 1 : -1, flash:0, dead:false, deadT:0, seed: Math.random() * 9, door: [x, y], lastDir: x === 0 ? 1 : x === COLS - 1 ? 3 : y === ROWS - 1 ? 0 : 2 });
+  assignSkill(G.foes[G.foes.length - 1]);
 }
 
 // ---------- 罠の効果 ----------
@@ -2911,6 +3062,7 @@ function comboFinish(n) {
 }
 function hitFoe(f, base) {
   if (f.dead) return;
+  if (f.sk && f.sk.charge > 0) skillCancel(f);
   let aff = (G.hitSrc && AFF[f.type] && AFF[f.type][G.hitSrc]) || 1;
   if (isBoss(f) && !(f.down > 0)) { aff = bossAff(f, aff); if (!aff) { f.flash = .1; if (G.time - (f.dodgeT ?? -9) > .6) { f.dodgeT = G.time; addText(f.x, f.y - 1.4, $t`かわした！`, '#c7bbf2', 15); } return; } }
   if (f.down > 0) { // 倒れている侵入者への追い打ち: ダメージは無いが得点が入り、倒れている時間が少し延びる
@@ -3109,9 +3261,10 @@ function later(t, fn) { G.later.push({ t, fn }); }
 function triggerAt(x, y, f, chained) {
   const tr = G.traps.get(x + ',' + y);
   if (!tr || tr.cd > 0 || f.dead) return;
+  if (tr.seal) { sealedNote(tr); return; } // 封じ手の盗賊に封印された罠
   if (tr.type === 'remote') return; // 起爆樽は押したときだけ
   if (f.down > 0 && (tr.type === 'fusion' ? tr.parts : [tr.type]).some(t => t === 'cage' || t === 'warp' || t === 'bell' || t === 'mirror')) return; // 倒れた体では動かない罠
-  tr.cdMax = tr.cd = tr.type === 'fusion' ? Math.max(trapCd(tr.parts[0]), trapCd(tr.parts[1])) * 1.15 : trapCd(tr.type); tr.anim = .35;
+  tr.cdMax = tr.cd = tr.type === 'fusion' ? Math.max(trapCd(tr.parts[0]), trapCd(tr.parts[1])) * 1.15 : trapCd(tr.type); tr.anim = .35; tr.hits = (tr.hits || 0) + 1;
   if (chained) {
     G.score += 50 * Math.max(1, G.combo); G.chains = (G.chains || 0) + 1; addText(x, y - 1.1, $t`連鎖！`, '#f1d98e', 22);
     if (f.trapXY && (f.trapXY[0] !== x || f.trapXY[1] !== y)) G.fx.push({ type: 'link', x0: f.trapXY[0], y0: f.trapXY[1], x, y, t: 0, dur: .55 });
@@ -3161,6 +3314,7 @@ function bellSpot(x, y, dir) {
 function tapRemote(x, y) {
   const rt = G.traps.get(x + ',' + y);
   if (!rt || rt.type !== 'remote' || rt.cd > 0) return false;
+  if (rt.seal) { sealedNote(rt); return true; }
   detonate(rt); return true;
 }
 // 起爆樽を押した: 導火線は短く、すぐ爆発
@@ -3184,6 +3338,7 @@ function pullTarget(x, y, dir) {
 // 引き紐で罠を動かす。上に侵入者がいればその侵入者に、いなければ動ける罠だけ空でも動く
 function pullFire(t2) {
   if (G.traps.get(t2.x + ',' + t2.y) !== t2 || t2.cd > 0) return;
+  if (t2.seal) { sealedNote(t2); return; }
   const g = G.foes.find(o => !o.dead && !o.fly && Math.round(o.x) === t2.x && Math.round(o.y) === t2.y);
   if (t2.type === 'remote') { detonate(t2); return; }
   if (g) { triggerAt(t2.x, t2.y, g, true); return; }
@@ -3361,7 +3516,7 @@ function fireTrapBody(tr, ty, x, y, f) {
     sfx.cageFall(); trapSuccess(); hitFoe(f, 10); spr('pit', x, y, .5, 1); burst(x, y, '#8a6a4a', 10, 90);
     if (f.dead) return;
     const [ex, ey] = chuteSpot(x, y, tr.dir, true);
-    if ((ex === x && ey === y) || (f.boss && FOES[f.type].noPush)) { if (!(f.down > 0)) f.stun = Math.max(f.stun, .8 * FOES[f.type].stunMul); return; }
+    if ((ex === x && ey === y) || pushLocked(f)) { if (!(f.down > 0)) f.stun = Math.max(f.stun, .8 * FOES[f.type].stunMul); return; }
     f.moving = false; f.stun = 0; f.lurch = null;
     f.x = ex; f.y = ey; // 出口の真上へ。上から落ちてくる
     f.fly = { fx: ex, fy: ey, tx: ex, ty: ey, t: 0, dur: .45, slam: false, fall: false, drop: true, dir: tr.dir ?? 1, body: f.down > 0 };
@@ -3618,6 +3773,7 @@ function drinkAt(f) {
 function updateFoe(f, dt) {
   f.flash = Math.max(0, f.flash - dt);
   if (f.dead) { f.deadT += dt; return; }
+  if (f.sk && f.sk.charge > 0 && (f.fly || f.stun > 0 || f.down > 0 || f.caged > 0)) skillCancel(f); // 構えを崩された
   if (f.boss) bossTick(f, dt);
   if (f.slow > 0) f.slow -= dt;
   if (f.caged > 0) f.caged -= dt;
@@ -3635,9 +3791,9 @@ function updateFoe(f, dt) {
     f.poison -= dt; f.ptick -= dt;
     if (f.ptick <= 0) { f.ptick = 1; poisonTick(f); if (f.dead) return; }
   }
-  if (f.fly && f.boss && FOES[f.type].noPush && !f.fly.back) { // 軽業師は飛ばされない
+  if (f.fly && !f.fly.back && pushLocked(f)) { // 軽業師と、踏ん張り兵の盾の内は飛ばされない
     f.fly = null; f.tx = f.nx = Math.round(f.x); f.ty = f.ny = Math.round(f.y); f.x = f.tx; f.y = f.ty; f.z = 0; f.moving = false; f.stun = Math.max(f.stun, .25);
-    if (G.time - (f.dodgeT ?? -9) > .6) { f.dodgeT = G.time; addText(f.x, f.y - 1.4, $t`ひらり`, '#c7bbf2', 15); }
+    if (G.time - (f.dodgeT ?? -9) > .6) { f.dodgeT = G.time; addText(f.x, f.y - 1.4, f.boss ? $t`ひらり` : $t`踏ん張り！`, f.boss ? '#c7bbf2' : '#e8c862', 15); }
   }
   if (f.fly) {
     const fl = f.fly; fl.t += dt; const p = Math.min(1, fl.t / fl.dur);
@@ -3679,6 +3835,7 @@ function updateFoe(f, dt) {
     return;
   }
   if (f.stun > 0) { f.stun -= dt; if (f.stun <= 0 && f.lurch != null) { const d = f.lurch; f.lurch = null; shove(f, d); } return; }
+  if (f.sk && skillTick(f, dt)) return; // 能力の構え
   if (f.moving) {
     const fstep = dt * f.speed * (f.slow > 0 ? .5 : 1);
     f.prog += fstep; f.walk = (f.walk || 0) + fstep;
@@ -3714,6 +3871,7 @@ function updateFoe(f, dt) {
 }
 function update(dt) {
   G.time += dt;
+  skillWorld();
   cutinCheck();
   if (G.later.length) { const due = G.later.filter(l => (l.t -= dt) <= 0); G.later = G.later.filter(l => l.t > 0); for (const l of due) l.fn(); }
   G.mana = Math.min(stat.maxMana(), G.mana + stat.regen() * dt);
@@ -4368,7 +4526,7 @@ function drawCage(px, footY, D, left = 1) { // 捕獲の檻（鉄の格子と丸
   ctx.restore();
 }
 function downAlpha(f) { return f.down < .5 && Math.floor(G.time * 16) % 2 ? .35 : .85; } // 倒れた侵入者は消える前に点滅
-function drawFoe(f) { if (f.boss) { drawBoss(f); return; } drawFoeBase(f); }
+function drawFoe(f) { if (f.boss) { drawBoss(f); return; } drawSkillMark(f, true); drawFoeBase(f); drawSkillMark(f, false); }
 function drawFoeBase(f) {
   const t = G.time, px = f.x * T + T / 2, gy = f.y * T + T / 2 + 2, py = gy - f.z;
   const sc = f.type === 'heavy' ? 1.18 : 1;
@@ -4666,6 +4824,7 @@ function draw() {
   ctx.drawImage(bg, 0, 0, W, H);
   drawTorches();
   drawTraps();
+  drawSkillField();
   drawItems();
   drawGuide();
   drawPreview();
@@ -5151,6 +5310,14 @@ const HELP = [
   { t: TRAPS.remote.name, anim: 'remote', d: $t`踏まれても爆発しない。好きなときに盤面の樽を押すと、周り3x3が爆発する。逃げる子も巻き込むので注意。赤い輪が速く光ったら押しどき。`, draw() { pvDraw(hcMain, 'remote', pvNow()); } },
   { t: TRAPS.hourglass.name, anim: 'hourglass', d: $t`踏まれると数字が出て、3秒後に十字の5マスへ石が落ちる。踏んだ侵入者は遅くなるので、後から来た侵入者もまとめて当たる。`, draw() { pvDraw(hcMain, 'hourglass', pvNow()); } },
   { t: TRAPS.pull.name, anim: 'pull', d: $t`踏まれると、矢印の先（5マス以内）にある罠を作動させる。落石・火柱・振り子刃・樽などは、上に誰もいなくても動く。トラバサミや檻は空振りする。`, draw() { pvDraw(hcMain, 'pull', pvNow()); } },
+  { t: $t`罠を封じる侵入者（後半）`, d: $t`ステージ21から（裏40とチャレンジ第6夜からも）、足もとに色の輪と頭に印のある侵入者が出てくる。杭打ち騎士（橙・杭の印）は止まって杭を打ち、周り3x3に罠を置けなくする（20秒か、倒すまで）。封じ手の盗賊（青緑・錠前の印）は、近くでいちばんよく働いている罠を1つ封印し、12秒作動しなくする（倒すと解ける）。踏ん張り兵（金・盾の印）はときどき盾を構え、6秒のあいだ自分と隣の侵入者を飛ばせなくする（ダメージは通る）。どれも使う前に「！」で構えるので、その間に罠を当てれば阻止できる。同じ置き方だけに頼らず、罠を散らしておこう。`,
+    draw() { const g = miniGrid(9, 3), ring = (x, y, c) => { const [cx, cy] = g.at(x, y); hc.strokeStyle = c; hc.lineWidth = 5; hc.beginPath(); hc.ellipse(cx, cy + 26, 30, 11, 0, 0, 7); hc.stroke(); };
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { const [cx, cy] = g.at(x, y); hc.fillStyle = 'rgba(229,146,94,.22)'; hc.fillRect(cx - 38, cy - 38, 76, 76); if (x !== 1 || y !== 1) { hc.strokeStyle = 'rgba(229,146,94,.7)'; hc.lineWidth = 4; hc.beginPath(); hc.moveTo(cx - 12, cy - 12); hc.lineTo(cx + 12, cy + 12); hc.moveTo(cx + 12, cy - 12); hc.lineTo(cx - 12, cy + 12); hc.stroke(); } }
+      ring(1, 1, '#e5925e'); miniFoe(g, 1, 1); miniLabel(g, 1, 2.35, $t`置けない`, '#e5925e');
+      miniTrap(g, 'fire', 4, 1); { const [cx, cy] = g.at(4, 1); hc.strokeStyle = '#8fd6c6'; hc.lineWidth = 6; hc.setLineDash([10, 6]); hc.beginPath(); hc.moveTo(cx - 30, cy - 30); hc.lineTo(cx + 30, cy + 30); hc.moveTo(cx + 30, cy - 30); hc.lineTo(cx - 30, cy + 30); hc.stroke(); hc.setLineDash([]); }
+      ring(4, 0, '#8fd6c6'); miniFoe(g, 4, 0); miniLabel(g, 4, 2.35, $t`封印`, '#8fd6c6');
+      { const [cx, cy] = g.at(7, 1); hc.fillStyle = 'rgba(232,200,98,.22)'; hc.beginPath(); hc.ellipse(cx, cy + 20, 110, 48, 0, 0, 7); hc.fill(); hc.strokeStyle = '#e8c862'; hc.lineWidth = 4; hc.stroke(); }
+      ring(7, 1, '#e8c862'); miniFoe(g, 7, 1); miniFoe(g, 8, 1); miniLabel(g, 7.5, 2.35, $t`飛ばない`, '#e8c862'); } },
   { t: $t`館の仕掛け`, d: $t`シャンデリア（周り3x3）と槍の石像（上下左右）は、押すと発動する。魔力はいらないが、使うとしばらく待つ。トゲ床は踏んだ侵入者を傷つける。侵入者が近づいたら押そう。大広間や地下牢にあるワイン樽の隣を通った侵入者は、立ち止まって3秒ほど飲み、そのあとしばらく千鳥足で遅くなる。飲んでいる間は動かないので、罠を当てる好機。樽は12秒で満ちる（樽のまわりの赤い輪が残り時間）。`,
     draw() { const g = miniGrid(9, 3);
       for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) miniTile(g, x, y, 'glow');
@@ -7771,7 +7938,7 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-if (location.hostname === '127.0.0.1') window.__wanakan = { get G() { return G; }, mt: { get m() { return mastery; }, saveMastery, mUp, mLv, mDirs, mLureStep, openGrow, setGrowTab, COLS }, lang: LANG, missing: () => [...missing], api: { tapTile: (x, y) => tapRemote(x, y), face: () => faceShown, playStory, storySkip, openStoryList, storyState: () => story && { ids: story.ids.slice(), si: story.si, li: story.li, wait: story.wait }, storySeen: () => Object.assign({}, storySeen), sfx, doors: () => DOORS.map(d => d.slice()), activateDevice, deviceReach, update, startRun, startWave, beginDefense, placeTrap, trapCd, isFav, triggerAt, gameOver, showTrain: () => openTrain(), view: () => ({ VW, VH, VX, VY }), setMap: i => { setMap(i); }, setRun: (m, n) => { runMode = m; runStage = n; }, mapName: () => MAPS[mapIdx].name, editTool: k => { etool = k; }, editAt: (x, y) => editAt({ x, y }), customRow: y => MAPS[CUSTOM_MAP].rows[y], showAch: () => { renderAch(); showOv('ovAch'); }, bgm: () => [bgmKey, !!bgmVoice, Object.keys(bgmBuf).join('+'), AC && AC.state].join(' '), setPaused: v => { paused = v; }, UPS, upCost, TRAPS, CHARS, CHAR_ORDER, TRAP_ORDER, trapCost, isFloor, canPlace, foeWalk, bfs, DIRS, stat, smartL, GEARS, PATHS, gearOf, gearToggle, gearSlots, bondN, bondLv, bondAdd, pathUps, charBonus, comboWin, openGrow, setGrowTab, renderConfirm, beatBoss: k => { stats['boss_' + k] = 1; }, setSelChar: c => { sel.char = c; } } };
+if (location.hostname === '127.0.0.1') window.__wanakan = { get G() { return G; }, mt: { get m() { return mastery; }, saveMastery, mUp, mLv, mDirs, mLureStep, openGrow, setGrowTab, COLS }, lang: LANG, missing: () => [...missing], api: { tapTile: (x, y) => tapRemote(x, y), face: () => faceShown, playStory, storySkip, openStoryList, storyState: () => story && { ids: story.ids.slice(), si: story.si, li: story.li, wait: story.wait }, storySeen: () => Object.assign({}, storySeen), sfx, doors: () => DOORS.map(d => d.slice()), activateDevice, deviceReach, update, startRun, startWave, beginDefense, placeTrap, trapCd, isFav, triggerAt, gameOver, showTrain: () => openTrain(), view: () => ({ VW, VH, VX, VY }), setMap: i => { setMap(i); }, setRun: (m, n) => { runMode = m; runStage = n; }, mapName: () => MAPS[mapIdx].name, editTool: k => { etool = k; }, editAt: (x, y) => editAt({ x, y }), customRow: y => MAPS[CUSTOM_MAP].rows[y], showAch: () => { renderAch(); showOv('ovAch'); }, bgm: () => [bgmKey, !!bgmVoice, Object.keys(bgmBuf).join('+'), AC && AC.state].join(' '), setPaused: v => { paused = v; }, UPS, upCost, TRAPS, CHARS, CHAR_ORDER, TRAP_ORDER, trapCost, isFloor, canPlace, foeWalk, bfs, DIRS, stat, smartL, GEARS, PATHS, gearOf, gearToggle, gearSlots, bondN, bondLv, bondAdd, pathUps, charBonus, comboWin, openGrow, setGrowTab, renderConfirm, skillPlan, hitFoe, stakedAt, beatBoss: k => { stats['boss_' + k] = 1; }, setSelChar: c => { sel.char = c; } } };
 })();
 </script>
 
