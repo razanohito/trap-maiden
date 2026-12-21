@@ -1049,6 +1049,15 @@ section.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 #ovOver .result-top > div{flex:1;min-width:0}
 @media (orientation:portrait){#ovOver .result-top .kv{height:clamp(90px,22vh,200px)}}
 @media (orientation:portrait){#ovOver.win .result-top h2,#ovOver.lose .result-top h2{padding:2px 12px;font-size:clamp(18px,5.4vw,30px)}}
+/* 狭い画面で見出しがはみ出す・数字の行が折り返す・下の文がボタンに重なる、を直す */
+#ovOver .result-top h2{overflow-wrap:anywhere;max-width:100%}
+@media (orientation:portrait) and (max-width:440px){#ovOver.win .result-top h2,#ovOver.lose .result-top h2{font-size:clamp(15px,4.4vw,30px);padding:2px 10px}}
+#ovOver .pbody{overflow-y:auto;overflow-x:hidden}
+#ovOver .result span,#ovOver .result b{white-space:nowrap}
+@media (orientation:portrait){#ovOver .result-top .kv{height:clamp(80px,17vh,170px)}}
+@media (orientation:portrait) and (max-width:400px){#ovOver .result{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (orientation:landscape) and (min-width:600px){#ovOver .result{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:520px){#ovOver .result-top .kv{height:clamp(56px,18vh,96px)}#ovOver .rbig > div{padding:3px 4px}#ovOver .pbody{gap:6px}#ovOver .result{font-size:11px}#ovOver .result b{font-size:12px}}
 .rbig .st{font-size:1.2em}
 @media (max-width:380px){.panel > .phead .back{font-size:0;gap:0;padding-right:4px}}
 @media (orientation:portrait) and (max-height:640px){.tmenu{gap:8px}.tmenu .btn{min-height:50px;font-size:18px}#btnStage{min-height:54px;font-size:20px}.tminor button i{width:38px;height:38px;font-size:16px}}
@@ -2514,7 +2523,7 @@ addEventListener('keydown', e => {
   const k = e.code;
   if (!$('#ovHelp').hidden) { if (k === 'Escape' || k === 'KeyP') { e.preventDefault(); closeHelp(); } return; }
   if (G.state !== 'play') return;
-  if (G.intro && !paused && k !== 'KeyP' && k !== 'Escape') { e.preventDefault(); endIntro(); return; }
+  if (G.intro && !paused && k !== 'KeyP') { e.preventDefault(); if (k === 'Escape') endIntro(); else introNext(); return; }
   if (k === 'KeyP' || (k === 'Escape' && !G.intro)) { setPause(!paused); e.preventDefault(); return; }
   if (paused) return;
   if (k in DIGIT) { selectTrap(G.loadout[DIGIT[k]], true); return; }
@@ -2531,7 +2540,7 @@ document.addEventListener('keydown', e => { if (G.cutin && (e.key === ' ' || e.k
 cv.addEventListener('pointerdown', e => {
   if (G.state === 'edit') { editAt(pointerTile(e)); return; }
   if (G.state !== 'play' || paused) return;
-  if (G.intro) { endIntro(); return; } // 紹介を飛ばす
+  if (G.intro) { const r = cv.getBoundingClientRect(); introTap((e.clientX - r.left) / r.width * VW, (e.clientY - r.top) / r.height * VH); return; } // 紹介: 押すと次へ（右上はまとめて飛ばす）
   const p = pointerTile(e); G.hover = p;
   const dv = G.devices.find(d => d.x === p.x && d.y === p.y);
   if (dv) { activateDevice(dv); return; }
@@ -2625,11 +2634,11 @@ function placeTrap(x, y, type) {
 
 // ---------- 夜（ウェーブ） ----------
 // 部屋のギミック紹介。マスを順に光らせて一言ずつ説明する（盤面の時間は止まる）
-const INTRO_STEP = .85;
+const introDur = text => Math.min(6, 1.6 + [...text].length * (LANG === 'en' ? .045 : .1)); // 読み切れる長さ（押せばすぐ次へ）
 function startIntro(mi) {
   const tiles = ch => { const out = []; MAP.forEach((row, y) => [...row].forEach((c, x) => { if (c === ch) out.push([x, y]); })); return out; };
-  const steps = [{ title: MAPS[mi].name, text: $t`この部屋の仕掛け`, tiles: [], dur: .9 }];
-  const add = (t, text) => { if (t.length) steps.push({ text, tiles: t, dur: INTRO_STEP }); };
+  const steps = [{ title: MAPS[mi].name, text: $t`この部屋の仕掛け`, tiles: [], dur: 1.8 }];
+  const add = (t, text) => { if (t.length) steps.push({ text, tiles: t, dur: introDur(text) }); };
   add(DOORS.map(d => d.slice()), $t`侵入者はこの扉から入ってくる`);
   add(tiles('O'), $t`奈落：跳ね床や氷床で落とせば一撃`);
   add(tiles('^'), $t`トゲ床：踏んだ侵入者が傷つく`);
@@ -2638,12 +2647,13 @@ function startIntro(mi) {
   add([mapStart(mi)], $t`${CH().name}はここから`);
   G.intro = { t: 0, steps, idx: 0 }; sfx.introStep();
 }
-function endIntro() { if (!G.intro) return; G.intro = null; G.banner = 2.4; }
+function endIntro() { if (!G.intro) return; G.intro = null; G.banner = G.bannerDur || 2.4; }
+function introNext() { const it = G.intro; if (!it) return; it.t = 0; it.idx++; if (it.idx >= it.steps.length) endIntro(); else sfx.introStep(); }
+function introTap(vx, vy) { const r = G.intro && G.intro.skipR; if (r && vx >= r[0] - 8 && vx <= r[0] + r[2] + 8 && vy <= r[1] + r[3] + 10) endIntro(); else introNext(); } // 右上の札はまとめて飛ばす
 function updateIntro(dt) {
   const it = G.intro; it.t += dt;
   if (it.t < it.steps[it.idx].dur) return;
-  it.t = 0; it.idx++;
-  if (it.idx >= it.steps.length) endIntro(); else sfx.introStep();
+  introNext();
 }
 function drawIntro() {
   const it = G.intro, st = it.steps[it.idx], p = Math.min(1, it.t / .25), t = G.time;
@@ -2661,18 +2671,19 @@ function drawIntro() {
     const by = [VH - bh - 8, 28 * TS, VH / 2 - bh / 2, VH * .3, VH * .7 - bh].find(y0 => !hides(y0)) ?? VH - bh - 8; // 光らせるマスを隠さない位置に出す
     ctx.fillStyle = 'rgba(14,10,16,.85)'; ctx.fillRect(0, by, VW, bh);
     ctx.fillStyle = '#c9a24a'; ctx.fillRect(0, by, VW, 2); ctx.fillRect(0, by + bh - 2, VW, 2);
-    wrapText(st.text, VW / 2, by + bh / 2, 17, '#fff4e0');
+    ctx.save(); ctx.font = `700 ${Math.round(12 * TS)}px ${FF}, sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = `rgba(235,217,158,${.55 + .35 * Math.sin(t * 4)})`; ctx.fillText($t`押すと次へ ▼`, VW - 8 * TS, by + bh - 3); ctx.restore();
+    wrapText(st.text, VW / 2, by + bh / 2 - 3 * TS, 17, '#fff4e0');
   }
   ctx.globalAlpha = 1;
   const n = it.steps.length, dw = 10 * TS; // 進み具合の点
   for (let i = 0; i < n; i++) { ctx.fillStyle = i <= it.idx ? '#f1d98e' : 'rgba(241,217,142,.3)'; ctx.beginPath(); ctx.arc(14 * TS + i * dw, 14 * TS, 3 * TS, 0, 7); ctx.fill(); }
   ctx.font = `800 ${Math.round(14 * TS)}px ${FF}, sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  const sw = ctx.measureText($t`押すと飛ばす ▶▶`).width + 16 * TS;
+  const sw = ctx.measureText($t`まとめて飛ばす ▶▶`).width + 16 * TS; it.skipR = [VW - sw - 6, 3 * TS, sw, 22 * TS];
   ctx.fillStyle = 'rgba(14,10,16,.8)'; ctx.fillRect(VW - sw - 6, 3 * TS, sw, 22 * TS); ctx.strokeStyle = 'rgba(201,162,74,.8)'; ctx.lineWidth = 1; ctx.strokeRect(VW - sw - 6, 3 * TS, sw, 22 * TS);
-  ctx.fillStyle = `rgba(255,244,224,${.8 + .2 * Math.sin(t * 3)})`; ctx.fillText($t`押すと飛ばす ▶▶`, VW - 6 - 8 * TS, 14 * TS);
+  ctx.fillStyle = `rgba(255,244,224,${.8 + .2 * Math.sin(t * 3)})`; ctx.fillText($t`まとめて飛ばす ▶▶`, VW - 6 - 8 * TS, 14 * TS);
   ctx.restore();
 }
-function banner(title, sub) { G.bannerTitle = title; G.bannerSub = sub; G.banner = 2.4; }
+function banner(title, sub) { G.bannerTitle = title; G.bannerSub = sub; G.banner = G.bannerDur = Math.min(5, Math.max(2.4, 1.2 + [...(sub || '')].length * (LANG === 'en' ? .035 : .075))); } // 文が長いほど長く出す
 // 夜 = 準備フェイズ → フェイズ1〜3。夜明け（時間切れ）か全滅でクリア
 function startWave(n, opt = {}) {
   Object.assign(G.hero, { doze: 0, peek: null, trip: 0, freeze: 0, confused: 0, idle: 0 }); // 弱点や混乱を次の夜に持ち越さない
@@ -4620,7 +4631,7 @@ function drawHudCanvas() {
   }
   if (G.intro) { drawIntro(); return; }
   if (G.banner > 0) {
-    const a = Math.min(1, G.banner / .5, (2.4 - G.banner) / .3);
+    const a = Math.min(1, G.banner / .5, ((G.bannerDur || 2.4) - G.banner) / .3);
     ctx.globalAlpha = a;
     const bh = 44 * TS;
     ctx.fillStyle = 'rgba(26,20,30,.62)'; ctx.fillRect(0, VH / 2 - bh, VW, bh * 2);
@@ -5340,7 +5351,7 @@ function drawComic(flip = true) {
   const say = $('#comicSay'), small = fs < 13; // 横長のコマをスマホで見ると吹き出しの字が小さいので、下にも同じセリフを出す
   say.innerHTML = pn.b.map(b => `<span><b>${esc(b[4])}</b>${LANG === 'en' ? ` “${esc(b[5])}”` : `「${esc(b[5])}」`}</span>`).join('');
   if (say.classList.contains('show') !== small && flip) { say.classList.toggle('show', small); return drawComic(false); }
-  $('#comicPg').textContent = $t`${pi + 1} / ${COMIC.length} ページ`;
+  $('#comicPg').textContent = `${comicI + 1} / ${COMIC_STEPS.length}`; // 「次へ」を押す回数で数える（ページ数で数えると 3/3 のまま進んでしまう）
   $('#comicPrev').disabled = comicI === 0;
   $('#comicNext').textContent = comicI === COMIC_STEPS.length - 1 ? $t`おわり` : $t`次へ`;
 }
