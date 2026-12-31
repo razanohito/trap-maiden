@@ -5381,6 +5381,14 @@ function renderCharDetail() {
 // 選択まわりの立ち絵は真顔か笑顔だけ。ミナの通常絵はあくびなので笑顔を使う
 const SEL_FACE = { mina: 'happy' };
 function selFace(art) { return ART[`portrait_${art}${SEL_FACE[art] ? '_' + SEL_FACE[art] : ''}`] || ART[`portrait_${art}`]; }
+function fitFace(img, art) { // 横長の枠で絵を上ぞろえにすると、帽子の大きいミーナは顔が枠の下にはみ出す。顔の上端が枠の少し下に来るように縦位置をずらす
+  const go = () => { const box = img.parentElement, iw = img.naturalWidth, ih = img.naturalHeight; if (!box || !iw || !ih) return;
+    const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
+    const sh = ih * Math.max(bw / iw, bh / ih); if (sh <= bh + 1) { img.style.objectPosition = '50% 0'; return; }
+    const ty = (FACE_CROP[art] || [.5, 0])[1], top = Math.max(0, ty - .06) * sh, p = Math.min(1, top / (sh - bh));
+    img.style.objectPosition = `50% ${(p * 100).toFixed(1)}%`; };
+  if (img.complete) requestAnimationFrame(go); else img.addEventListener('load', go, { once: true });
+}
 function fitPickNames() { // 罠の名前が「…」で切れないように、入りきらない名前だけ字を小さくする
   document.querySelectorAll('#trapGrid .pick .n').forEach(n => { n.style.fontSize = ''; let fs = parseFloat(getComputedStyle(n).fontSize); n.style.whiteSpace = ''; n.style.lineHeight = ''; while (n.scrollWidth > n.clientWidth && fs > 9) { fs -= .5; n.style.fontSize = fs + 'px'; } if (n.scrollWidth > n.clientWidth) { n.style.whiteSpace = 'normal'; n.style.lineHeight = '1.05'; n.style.fontSize = '10px'; } });
 }
@@ -5392,7 +5400,7 @@ function renderSelect() {
     b.type = 'button'; b.className = 'cpick' + (sel.char === id ? ' on' : ''); b.id = 'pick-' + id;
     b.setAttribute('aria-pressed', sel.char === id); b.setAttribute('aria-label', `${ch.name}（${ch.title}）`);
     let ic;
-    if (ch.art && selFace(ch.art)) { ic = document.createElement('div'); ic.className = 'ph'; ic.innerHTML = `<img alt="" src="${selFace(ch.art)}">`; }
+    if (ch.art && selFace(ch.art)) { ic = document.createElement('div'); ic.className = 'ph'; ic.innerHTML = `<img alt="" src="${selFace(ch.art)}">`; fitFace(ic.firstChild, ch.art); }
     else { ic = document.createElement('canvas'); ic.className = 'face'; ic.width = 84; ic.height = 84; const c = ic.getContext('2d'); c.scale(2, 2); drawCharIcon(c, ch.look, 21, 22, 1.3); }
     b.append(ic);
     b.insertAdjacentHTML('beforeend', $t`<span class="fv"><span>得意</span></span><span class="n">${ch.name}</span><span class="t">${ch.title}</span>`);
@@ -6426,6 +6434,7 @@ function openCharDlg() { // 押した子の詳しい説明（得意・弱点）�
   $('#charDlgPh').innerHTML = pic ? `<img alt="" src="${pic}">` : '';
   $('#charDlgPh').hidden = !pic;
   $('#charDlg').hidden = false;
+  const fi = $('#charDlgPh img'); if (fi) fitFace(fi, ch.art);
   const h = $('#charDetail .hd b'); if (h) h.id = 'charDlgName';
   try { $('#btnNext1').focus({ preventScroll: true }); } catch (e) {}
 }
